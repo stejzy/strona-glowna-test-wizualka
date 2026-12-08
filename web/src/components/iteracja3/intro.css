@@ -1,0 +1,231 @@
+/*
+ * Iteracja 3 – ekran ładowania (IntroLoader.tsx) i wejście hero.
+ * .i3-root[data-intro="wait"]  – stan początkowy (pod ekranem ładowania): nagłówek nad ekranem, słowa tytułu pod maską,
+ *                                 zdjęcie zasłonięte kafelkami;
+ * .i3-root[data-intro="play"]  – stan końcowy z przejściami: nagłówek wsuwa się od góry, tytuł wysuwa się od dołu
+ *                                 słowo po słowie, potem zakreślenie, opis i przyciski, zdjęcie odsłania się kafelkami.
+ */
+
+/* ───────── Ekran ładowania ───────── */
+
+.i3-loader {
+  --tile: max(48px, 100vw / 24); /* nadpisywane z JS dokładnym rozmiarem kafelka */
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: var(--bg);
+  pointer-events: none;
+}
+/* Przy rozsypaniu tło znika od razu – ekran zasłaniają już tylko kostki, które gasną po kolei. */
+.i3-loader:is([data-phase="exit"], [data-phase="move"]) {
+  background: transparent;
+}
+
+/* Kostki mozaiki (½×½, 1×1, 2×2 pola); położenie i rozmiar ustawia JS. */
+.i3-lc {
+  position: absolute;
+  background: var(--bg);
+}
+.i3-lcFill {
+  position: absolute;
+  inset: -1px; /* zakładka na sąsiada: przy ułamkowym skalowaniu (np. 125%) nie widać szwów między kostkami */
+  background: var(--acc);
+  opacity: 0;
+  transition: opacity 0.12s linear;
+}
+.i3-loader:is([data-phase="exit"], [data-phase="move"]) .i3-lc {
+  visibility: hidden;
+  transition: visibility 0s linear var(--d);
+}
+
+/* Dwie środkowe kostki (na środku ekranu, w kolorze tła): kontur nazwy wypełniany od dołu falą. */
+.i3-loaderLabel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--tile) * 2);
+  height: var(--tile);
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  background: var(--bg);
+  color: var(--ink);
+}
+.i3-loader[data-phase="exit"] .i3-loaderLabel {
+  visibility: hidden;
+  transition: visibility 0s linear 600ms;
+}
+.i3-ldFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.i3-ldFill text {
+  font-size: 46px;
+  font-weight: 700;
+  letter-spacing: -1.5px;
+}
+.i3-ldFillOutline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1px;
+  transition: stroke-opacity 0.4s ease;
+}
+.i3-ldFillSolid {
+  fill: var(--ink);
+}
+.i3-loader:is([data-phase="done"], [data-phase="move"], [data-phase="exit"]) .i3-ldFillOutline {
+  stroke-opacity: 0;
+}
+.i3-ldFillCount {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted, #8a8a8a);
+  transition: opacity 0.3s ease;
+}
+.i3-loader:is([data-phase="done"], [data-phase="move"], [data-phase="exit"]) .i3-ldFillCount {
+  opacity: 0;
+  transition-delay: 0.3s; /* „100%” zostaje chwilę po wypełnieniu, potem gaśnie */
+}
+
+/* Po wypełnieniu nazwa wylatuje z etykiety do nagłówka (transform ustawia JS), etykieta znika pod nią. */
+.i3-loaderLabel {
+  transition:
+    background-color 0.3s ease,
+    visibility 0s linear 600ms; /* jak w regule wyjścia: nazwa zdąży zgasnąć */
+}
+.i3-loader:is([data-phase="move"], [data-phase="exit"]) .i3-loaderLabel {
+  overflow: visible;
+  background-color: transparent;
+}
+.i3-ldFill {
+  overflow: visible;
+}
+.i3-loader[data-phase="exit"] .i3-ldFill {
+  opacity: 0;
+}
+/* Napis w nagłówku czeka ukryty, aż doleci do niego nazwa z ekranu ładowania. */
+.i3-root[data-intro] .i3-logo {
+  transition: color 0.35s ease;
+}
+.i3-root[data-logo="hidden"] .i3-logo {
+  color: transparent;
+}
+
+/* ───────── Wejście hero: stan początkowy ───────── */
+
+.i3-root[data-intro="wait"] .i3-header {
+  transform: translateY(-100%);
+}
+.i3-root[data-intro="wait"] :is(.i3-dither, .i3-waves) {
+  opacity: 0;
+}
+.i3-root[data-intro="wait"] .i3-wi {
+  transform: translateY(110%);
+}
+.i3-root[data-intro="wait"] :is(.i3-lead, .i3-actions) {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.i3-root[data-intro="wait"] .i3-image {
+  scale: 1.08;
+}
+
+/*
+ * Słowa tytułu: maska z zapasem na ogonki liter (ą, ę, y, j) i na boki – ujemny letter-spacing kończy pudełko
+ * słowa przed krawędzią ostatniej litery (e, y), więc bez zapasu byłaby przycięta. Ujemne marginesy znoszą zapas,
+ * żeby odstępy między słowami się nie zmieniły.
+ */
+.i3-w {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0 0.1em 0.14em;
+  margin: 0 -0.1em -0.14em;
+  vertical-align: top;
+}
+.i3-wi {
+  display: inline-block;
+}
+
+/* Zakreślenie „pracują na Twój biznes.” rysowane gradientem, żeby mogło się rozciągnąć od lewej. */
+.i3-root[data-intro] .i3-titleMark {
+  background: linear-gradient(var(--acc), var(--acc)) no-repeat 0 0 / 100% 100%;
+}
+.i3-root[data-intro="wait"] .i3-titleMark {
+  background-size: 0% 100%;
+}
+
+/* Kafelki na zdjęciu (kolor tła), znikają po kolei. */
+.i3-photoTiles {
+  position: absolute;
+  inset: 0;
+  z-index: 3; /* nad zdjęciem (1) i krążącymi plakietkami (0 / 2) */
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  align-content: start;
+  overflow: hidden;
+  pointer-events: none;
+}
+.i3-photoTiles > span {
+  aspect-ratio: 1;
+  background: var(--bg);
+}
+/* Krążące plakietki (OrbitTiles): pojawiają się, gdy kafelki odsłaniają zdjęcie. filter, nie opacity – opacity
+   steruje JS (głębia), a opacity na warstwie .i3-orbit tworzyłaby kontekst warstw i plakietki nie chowałyby się za postacią. */
+.i3-root[data-intro="wait"] .i3-orbitTile {
+  filter: opacity(0);
+}
+.i3-root[data-intro="play"] .i3-orbitTile {
+  transition: filter 0.7s ease 1s;
+}
+.i3-root[data-intro="wait"] .i3-orbit3d {
+  opacity: 0;
+}
+.i3-root[data-intro="play"] .i3-orbit3d {
+  transition: opacity 0.8s ease 1s;
+}
+.i3-root[data-intro="play"] .i3-photoTiles > span {
+  opacity: 0;
+  transition: opacity 0.12s linear calc(0.5s + var(--d));
+}
+
+/* ───────── Wejście hero: przejścia ───────── */
+
+.i3-root[data-intro="play"] .i3-header {
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s;
+}
+.i3-root[data-intro="play"] :is(.i3-dither, .i3-waves) {
+  transition: opacity 0.9s ease 0.4s;
+}
+.i3-root[data-intro="play"] .i3-wi {
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.3s + var(--w) * 55ms);
+}
+.i3-root[data-intro="play"] .i3-titleMark {
+  transition: background-size 0.6s cubic-bezier(0.75, 0, 0.2, 1) 0.95s;
+}
+.i3-root[data-intro="play"] .i3-lead {
+  transition:
+    opacity 0.8s ease 0.8s,
+    transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.8s;
+}
+.i3-root[data-intro="play"] .i3-actions {
+  transition:
+    opacity 0.8s ease 0.92s,
+    transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.92s;
+}
+.i3-root[data-intro="play"] .i3-image {
+  transition: scale 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .i3-root[data-intro] *,
+  .i3-loader * {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}

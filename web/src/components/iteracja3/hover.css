@@ -1,0 +1,183 @@
+/*
+ * Iteracja 3 – animacje hover przycisków „Kontakt” i „Bezpłatna konsultacja” („kurtyna i rolka”) oraz linku
+ * „Zobacz ofertę”.
+ * Budowa przycisku (Hero.tsx → HoverLayers):
+ *   .i3-fill   – czarne wypełnienie pod treścią,
+ *   .i3-label  – napis w dwóch warstwach liter: .i3-labelA (spoczynek, czarny) i .i3-labelB (hover, biały),
+ *   .i3-arrowBox – czarny kwadrat ze strzałką; jego położenie opisują --box-r i --box-s (hero.css).
+ * Na urządzeniach bez kursora (dotyk) animacje hover są wyłączone.
+ */
+
+.i3-hbtn {
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-io: cubic-bezier(0.75, 0, 0.2, 1);
+  --on: #fff;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.i3-hbtn > .i3-label,
+.i3-hbtn > .i3-arrowBox {
+  position: relative;
+  z-index: 1;
+}
+
+.i3-fill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--ink);
+  pointer-events: none;
+}
+
+.i3-label {
+  display: inline-grid;
+  line-height: 1.3;
+  white-space: nowrap;
+  clip-path: inset(0 -4px); /* litery wjeżdżające z dołu / wyjeżdżające w górę są przycinane do wysokości wiersza */
+}
+.i3-labelRow {
+  grid-area: 1 / 1;
+}
+.i3-labelB {
+  color: var(--on);
+}
+.i3-ch {
+  display: inline-block;
+}
+
+.i3-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.i3-arrowBox {
+  overflow: hidden;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.i3-arrowBox svg {
+  overflow: visible;
+}
+/* Obrót strzałki robimy na grupie wewnątrz SVG, nie na elemencie <svg>: geometria SVG jest rysowana wektorowo
+   w ułamkowych pozycjach, więc kreski nie przeskakują między pikselami (obrót całego <svg> albo jego warstwy
+   na GPU dawał „drganie”, zwłaszcza przy skalowaniu ekranu 125%). */
+.i3-arrowIcon {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transition: transform 0.3s var(--ease-out);
+}
+
+/* Stan końcowy: przycisk czarny, kwadrat w kolorze przycisku (--btn), a strzałka płynnie unosi się „w górę” (obrót o 45°). */
+@media (hover: hover) {
+  .i3-hbtn:is(:hover, :focus-visible) .i3-arrowBox {
+    background: var(--btn);
+    color: var(--ink);
+    transition-delay: 0.2s;
+  }
+  .i3-hbtn:is(:hover, :focus-visible) .i3-arrowIcon {
+    transform: rotate(-45deg);
+    transition: transform 0.5s cubic-bezier(0.33, 1, 0.68, 1) 0.2s; /* łagodnie, bez „dobicia” */
+  }
+}
+
+/* ───────── Kurtyna i rolka ───────── */
+/* Czerń podnosi się od dołu; napis przewija się litera po literze (czarne litery wyjeżdżają w górę, białe wjeżdżają
+   od dołu), strzałka unosi się w górę. */
+
+.i3-fill {
+  transform: translateY(101%);
+  transition: transform 0.3s var(--ease-io);
+}
+.i3-hbtn .i3-ch {
+  transition: transform 0.32s var(--ease-out) calc(var(--i) * 12ms);
+}
+.i3-hbtn .i3-labelB .i3-ch {
+  transform: translateY(110%);
+}
+@media (hover: hover) {
+  .i3-hbtn:is(:hover, :focus-visible) .i3-fill {
+    transform: none;
+    transition-duration: 0.4s;
+  }
+  .i3-hbtn:is(:hover, :focus-visible) .i3-labelA .i3-ch {
+    transform: translateY(-110%);
+    transition: transform 0.4s var(--ease-out) calc(var(--i) * 22ms);
+  }
+  .i3-hbtn:is(:hover, :focus-visible) .i3-labelB .i3-ch {
+    transform: none;
+    transition: transform 0.4s var(--ease-out) calc(60ms + var(--i) * 22ms);
+  }
+}
+
+/* ───────── Link „Zobacz ofertę” ───────── */
+/* Po najechaniu czerń rośnie od linii podkreślenia w blok, a napis przewija się jak w przyciskach:
+   czarne litery wyjeżdżają w górę, pogrubione błękitne wjeżdżają od dołu. Blok (::before) wystaje poza link,
+   więc nic w układzie się nie przesuwa; smugę z tła link wciąga jak przyciski (data-dither-sink). */
+
+.i3-link {
+  position: relative;
+  isolation: isolate;
+}
+.i3-link::before {
+  content: "";
+  position: absolute;
+  inset: -3px -8px -5px;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--ink);
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  transition: transform 0.35s cubic-bezier(0.75, 0, 0.2, 1);
+}
+.i3-linkLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 1.5px;
+  background: currentColor;
+  transition: opacity 0.2s;
+}
+.i3-link .i3-labelB {
+  color: var(--acc);
+  font-weight: 700;
+}
+.i3-link .i3-ch {
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 12ms);
+}
+.i3-link .i3-labelB .i3-ch {
+  transform: translateY(110%);
+}
+@media (hover: hover) {
+  .i3-link:is(:hover, :focus-visible)::before {
+    transform: none;
+  }
+  .i3-link:is(:hover, :focus-visible) .i3-linkLine {
+    opacity: 0;
+  }
+  .i3-link:is(:hover, :focus-visible) .i3-labelA .i3-ch {
+    transform: translateY(-110%);
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 22ms);
+  }
+  .i3-link:is(:hover, :focus-visible) .i3-labelB .i3-ch {
+    transform: none;
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) calc(60ms + var(--i) * 22ms);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .i3-link *,
+  .i3-link::before,
+  .i3-hbtn * {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    animation: none !important;
+  }
+}

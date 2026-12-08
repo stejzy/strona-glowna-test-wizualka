@@ -1,0 +1,258 @@
+@import "tailwindcss";
+
+/* Paleta i kroje z kierunku 1 – Creative Engineering Studio */
+@theme {
+  --color-ink: #111111;
+  --color-paper: #f4f2ed;
+  --color-paper-2: #eceae4;
+  --color-card: #fbfaf7;
+  --color-line: #d6d3cb;
+  --color-muted: #55524b;
+  --color-orange: #ff4d00;
+  --color-orange-deep: #ee4700;
+  --color-rust: #c93c00;
+  --color-peach: #f3cdb9;
+
+  --font-sans: var(--font-archivo), "Arial", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-paper);
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-orange);
+  outline-offset: 3px;
+}
+
+/*
+ * Hero na desktopie: nagłówek + hero zajmują dokładnie wysokość okna, więc opis i przyciski
+ * są zawsze widoczne na pierwszym ekranie. Tytuł skaluje się do miejsca, które zostaje
+ * (cqh = wysokość sekcji hero) i do szerokości obszaru treści (cqw): najdłuższa linia ma wypełnić szerokość,
+ * ale się nie zawijać. --title-em = szerokość najdłuższej linii w em – ustawia ją HeroSection (stała TITLE),
+ * więc po zmianie tytułu wystarczy podmienić tam jedną liczbę. Limit 236px jak w projekcie.
+ * --hero-reserve: ile wysokości sekcji zajmuje wszystko poza tytułem (odstępy + opis z przyciskami).
+ * Style poza warstwami Tailwinda – wygrywają z klasami utility na desktopie.
+ */
+@media (min-width: 821px) {
+  .hero-fold {
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+    min-height: 600px;
+  }
+  .hero-fit {
+    flex: 1 1 0;
+    min-height: 0;
+    container-type: size;
+    --hero-reserve: 210px;
+  }
+  .hero-fit-title {
+    /* --title-h: wysokość bloku tytułu w em (2 linie = 1,78), --title-max: górny limit. Oba nadpisuje układ do lewej (3 linie). */
+    font-size: clamp(
+      48px,
+      min(calc(100cqw / var(--title-em)), calc((100cqh - var(--hero-reserve)) / var(--title-h, 1.78))),
+      var(--title-max, 236px)
+    );
+  }
+  .hero-fit-gap {
+    margin-top: clamp(20px, 6cqh, 72px);
+  }
+}
+
+/* Łopotanie flagi na mecie */
+.flag-wave {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  animation: flag-wave 1.8s ease-in-out infinite;
+}
+
+@keyframes flag-wave {
+  0%,
+  100% {
+    transform: skewY(0deg) scaleX(1);
+  }
+  50% {
+    transform: skewY(-5deg) scaleX(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flag-wave {
+    animation: none;
+  }
+}
+
+/* ───────── Kategoria „K3Flow” (odmiany klasycznego hero) ───────── */
+
+/*
+ * Napis w kolorze akcentu (logo, rotujące słowo, pomarańczowy tytuł). Zwykle po prostu kolor tekstu; w kolorach-
+ * gradientach (kategoria „Kolor”, warianty G1–G5) dostaje gradient: --k3-text-bg wycięty do liter, --k3-text-fill: transparent.
+ */
+.k3-accent-text {
+  background-image: var(--k3-text-bg, none);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: var(--k3-text-fill, currentColor);
+}
+
+/* Strumień (tło wariantów 6 i 7): impulsy płynące po liniach (pathLength = 1000). */
+.k3-pulse {
+  animation: k3-pulse 9s linear infinite;
+}
+@keyframes k3-pulse {
+  from {
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/*
+ * 9 · Karty realizacji (k3/cards): talia (6) i kolaż (9). Każdy pokaz wypełnia pole po prawej i robi z niego
+ * kontener (cqw/cqh). Karta (WorkCard): wysokość 0,735 × szerokość, szklana teczka na dole zdjęcia.
+ */
+
+/*
+ * Szklana teczka (WorkCard glass) – jeden element, kształt z warstw maski (sumowanych):
+ * pasek z zaokrąglonym prawym górnym rogiem + zakładka z zaokrąglonymi górnymi rogami + wklęsłe połączenie.
+ * --t wysokość zakładki, --r promień zaokrągleń, --w szerokość zakładki, --b wysokość paska (cqw = szerokość karty).
+ * Wysokość elementu = --t + --b. Pozycje warstw tylko w długościach (bez %), żeby nie liczyć ich względem rozmiaru warstwy.
+ */
+.k3-folder-glass {
+  --t: 2.2cqw;
+  --r: 1.1cqw;
+  --w: 34cqw;
+  --b: 11cqw;
+  --fill: linear-gradient(#000 0 0);
+  --mask:
+    var(--fill) 0 calc(var(--t) + var(--r) - 0.5px) / 100% calc(var(--b) - var(--r) + 0.5px),
+    var(--fill) 0 var(--t) / calc(100% - var(--r) + 0.5px) calc(var(--r) + 0.5px),
+    radial-gradient(circle farthest-side at 0 100%, #000 96%, transparent) right 0 top var(--t) / var(--r) var(--r),
+    var(--fill) 0 calc(var(--r) - 0.5px) / var(--w) calc(var(--t) - var(--r) + 1px),
+    var(--fill) calc(var(--r) - 0.5px) 0 / calc(var(--w) - 2 * var(--r) + 1px) calc(var(--r) + 0.5px),
+    radial-gradient(circle farthest-side at 100% 100%, #000 96%, transparent) 0 0 / var(--r) var(--r),
+    radial-gradient(circle farthest-side at 0 100%, #000 96%, transparent) calc(var(--w) - var(--r)) 0 / var(--r) var(--r),
+    radial-gradient(circle farthest-side at 100% 0, transparent 96%, #000) calc(var(--w) - 0.5px) calc(var(--t) - var(--r) + 0.5px) / calc(var(--r) + 0.5px) var(--r);
+  -webkit-mask: var(--mask);
+  -webkit-mask-repeat: no-repeat;
+  mask: var(--mask);
+  mask-repeat: no-repeat;
+}
+
+/*
+ * 6 · Talia rozłożona wachlarzem („money spread”). Pole .k3-deck sięga w lewo do tytułu i w pionie do krawędzi
+ * sekcji (wymiary ustawia Deck.tsx). --w szerokość karty, --h jej wysokość; schodek między kartami to
+ * --sx (część szerokości) i --sy (część wysokości) – tyle widać z prawej i z dołu każdej tylnej karty.
+ * Karta i: left = x0 + i·dx, top = y0 + i·dy, obrót --a0 + i·--da (przednia przechylona w lewo, tylna w prawo).
+ * --slide: o ile (część szerokości) karta wysuwa się w prawo pod kursorem – tyle miejsca zostaje wolne po prawej,
+ * więc wachlarz stoi bardziej w lewo. --w: tyle, żeby karta + 4 schodki + wysunięcie zmieściły się w polu;
+ * --fit zostawia margines na rogi obróconych kart. --x0/--y0 wyśrodkowują całość (z wysunięciem).
+ */
+.k3-deck {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  perspective: 2200px;
+}
+.k3-card {
+  --sx: 0.25;
+  --sy: 0.25;
+  --a0: -9deg;
+  --da: 4.5deg;
+  --slide: 0.3;
+  --fit: 0.94;
+  --w: min(
+    calc(var(--fit) * 100cqh / (0.735 * (1 + 4 * var(--sy)))),
+    calc(var(--fit) * 100cqw / (1 + 4 * var(--sx) + var(--slide))),
+    600px
+  );
+  --h: calc(var(--w) * 0.735);
+  --dx: calc(var(--w) * var(--sx));
+  --dy: calc(var(--h) * var(--sy));
+  --x0: calc((100cqw - var(--w) * (1 + var(--slide)) - 4 * var(--dx)) / 2);
+  --y0: calc((100cqh - var(--h) - 4 * var(--dy)) / 2);
+  position: absolute;
+  width: var(--w);
+  left: calc(var(--x0) + var(--i) * var(--dx));
+  top: calc(var(--y0) + var(--i) * var(--dy));
+  transform: rotateY(-8deg) rotate(calc(var(--a0) + var(--i) * var(--da)));
+  transform-origin: 50% 50%;
+}
+/* Wąskie, wysokie pole (ekrany ~1200–1400 px): wachlarz bardziej w pionie, żeby karty nie malały. */
+@container (aspect-ratio < 1) {
+  .k3-card {
+    --sx: 0.12;
+    --sy: 0.32;
+    --da: 3.5deg;
+    --a0: -7deg;
+    --slide: 0.22;
+  }
+}
+/*
+ * Pod kursorem karta wychodzi spod poprzednich – płynnie zależnie od miejsca w talii (i = 0…4):
+ * przednia tylko unosi się do góry (--lift), każda następna mniej w górę i bardziej w prawo, ostatnia tylko
+ * w prawo (--slide), bez przeskoków między kartami. Przesunięcie wzdłuż osi karty; % w X = jej szerokość, w Y = jej wysokość.
+ */
+.k3-card-slide {
+  --lift: -5%;
+  transition: translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.k3-card:hover .k3-card-slide,
+.k3-card:focus-within .k3-card-slide {
+  translate: calc(var(--slide) * 100% * var(--i) / 4) calc(var(--lift) * (4 - var(--i)) / 4);
+}
+
+/* Wsuwanie z prawego górnego rogu: tylne karty pierwsze, przednia na końcu (procenty = rozmiar karty). */
+.k3-card-in {
+  animation: k3-deal 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc((4 - var(--i)) * 120ms + 200ms);
+}
+@keyframes k3-deal {
+  from {
+    translate: 170% -190%;
+    rotate: 14deg;
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+/* Powolne unoszenie się i opadanie (kolaż). */
+.k3-bob {
+  animation: k3-bob 6s ease-in-out infinite alternate;
+}
+@keyframes k3-bob {
+  from {
+    transform: translateY(-5px);
+  }
+  to {
+    transform: translateY(5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k3-card-in,
+  .k3-bob {
+    animation: none;
+  }
+  .k3-card-slide {
+    transition: none;
+  }
+  .k3-pulse {
+    display: none;
+    animation: none;
+  }
+}
