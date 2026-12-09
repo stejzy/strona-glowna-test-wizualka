@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { LOGO_HEIGHT, LOGO_TOP, LOGO_WIDTH, LogoShapes } from "./Logo";
 
 /**
  * Ekran ładowania (inspiracja: voltlites.com): mozaika kostek różnej wielkości, która w rytmie postępu wypełnia się
@@ -10,14 +11,22 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * macierzy Bayera (jak raster w tle hero), a hero dostaje data-intro="play" i odpala swoje wejście (intro.css).
  *
  * Postęp: czas (co najmniej MIN_MS, żeby animacja zdążyła się rozegrać) ograniczony przez faktyczne ładowanie:
- * fonty, zdjęcie hero i zdarzenie load. Do czasu ich wczytania licznik zatrzymuje się na 92%.
+ * fonty i widoczne zdjęcie hero. Do czasu ich wczytania postęp zatrzymuje się na 92%.
+ * Tylko pierwsze wejście w sesji; klik, klawisz, kółko albo dotyk kończą ładowanie od razu.
+ * Powrót w tej samej sesji i „ogranicz ruch” – bez ekranu ładowania (skrypt w Hero.tsx + intro.css).
  */
 
-const MIN_MS = 2800;
-const MAX_MS = 9000; // bezpiecznik: po takim czasie kończymy bez względu na zasoby
+const MIN_MS = 1200;
+const MAX_MS = 4000; // bezpiecznik: po takim czasie kończymy bez względu na zasoby
 const TICK_MS = 60; // kostki zapalają się skokowo, co tyle ms
-const FILLED_HOLD_MS = 700; // chwila na wypełnionym logo przed przelotem
-const MOVE_MS = 1000; // przelot logo na miejsce w nagłówku
+const FILLED_HOLD_MS = 250; // chwila na wypełnionym logo przed przelotem
+const MOVE_MS = 700; // przelot logo na miejsce w nagłówku
+const SEEN_KEY = "i3-intro-seen"; // sessionStorage: ekran ładowania tylko przy pierwszym wejściu w sesji
+/** Logo w etykiecie (viewBox 200 × 100): szerokość 160 j., wyśrodkowane; fala wypełnia je od y ≈ 72 do 16. */
+const LD_LOGO_SCALE = 160 / LOGO_WIDTH;
+const LD_LOGO_TRANSFORM = `translate(${(200 - LOGO_WIDTH * LD_LOGO_SCALE) / 2} ${
+  50 - (LOGO_HEIGHT / 2 + LOGO_TOP) * LD_LOGO_SCALE
+}) scale(${LD_LOGO_SCALE})`;
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 /** Mozaika: szansa na kostkę 2×2 i na podział pola na cztery małe kostki (reszta to kostki 1×1). */
 const BIG_CHANCE = 0.22;
@@ -130,7 +139,7 @@ function flyToHeaderLogo(svg: SVGSVGElement, letters: SVGGraphicsElement, root: 
   const ty = target.top - shiftY + target.height / 2;
   const scale = target.width / from.width;
   svg.style.transformOrigin = `${fx - box.left}px ${fy - box.top}px`;
-  svg.style.transition = `transform ${MOVE_MS}ms cubic-bezier(0.65, 0, 0.25, 1), opacity 0.35s ease`;
+  svg.style.transition = `transform ${MOVE_MS}ms var(--ease-in-out), opacity 0.35s ease`;
   svg.style.transform = `translate(${tx - fx}px, ${ty - fy}px) scale(${scale})`;
 }
 
@@ -139,10 +148,9 @@ function LoaderRun({ onFinish }: { onFinish: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const cellsRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLDivElement>(null);
-  const countRef = useRef<HTMLSpanElement>(null);
   const waveRef = useRef<SVGPathElement>(null);
   const fillSvgRef = useRef<SVGSVGElement>(null);
-  const fillTextRef = useRef<SVGTextElement>(null);
+  const fillTextRef = useRef<SVGGElement>(null);
   const [phase, setPhase] = useState<Phase>("load");
 
   useEffect(() => {
@@ -151,6 +159,23 @@ function LoaderRun({ onFinish }: { onFinish: () => void }) {
     const labelEl = labelRef.current;
     const root = el?.closest<HTMLElement>(".i3-root");
     if (!el || !cellsEl || !labelEl || !root) return;
+
+    // Powrót w tej samej sesji albo „ogranicz ruch”: bez ekranu ładowania, od razu wejście hero.
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem(SEEN_KEY) !== null;
+    } catch {}
+    if (seen || root.dataset.introSkip !== undefined || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // Dwie klatki: stan „wait” musi zostać raz wyliczony, inaczej przejścia wejścia się nie odpalą.
+      // onFinish dopiero razem z „play” – wcześniejsze odmontowanie anulowałoby tę klatkę w sprzątaniu.
+      let raf = requestAnimationFrame(() => {
+        raf = requestAnimationFrame(() => {
+          root.dataset.intro = "play";
+          onFinish();
+        });
+      });
+      return () => cancelAnimationFrame(raf);
+    }
 
     // Mozaika zależy od rozmiaru okna, więc kostki tworzymy dopiero tutaj, bezpośrednio w DOM.
     const random = seededRandom(MOSAIC_SEED);
@@ -191,16 +216,16 @@ function LoaderRun({ onFinish }: { onFinish: () => void }) {
     const prevOverflow = html.style.overflow;
     html.style.overflow = "hidden";
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const minMs = reduceMotion ? 500 : MIN_MS;
-
     // Zasoby, na które czekamy.
     let fontsOk = !document.fonts;
     let imgOk = false;
-    let loadOk = document.readyState === "complete";
     document.fonts?.ready.then(() => (fontsOk = true));
-    // Zdjęcia wszystkich wariantów tła (widać jedno, ale przełącznik może od razu pokazać drugie).
-    const pending = new Set(Array.from(root.querySelectorAll<HTMLImageElement>(".i3-image")).filter((img) => !img.complete));
+    // Tylko widoczne zdjęcie (ukryty wariant nie blokuje wejścia).
+    const pending = new Set(
+      Array.from(root.querySelectorAll<HTMLImageElement>(".i3-image")).filter(
+        (img) => img.getClientRects().length > 0 && !img.complete,
+      ),
+    );
     imgOk = pending.size === 0;
     for (const img of pending) {
       const ok = () => {
@@ -210,8 +235,6 @@ function LoaderRun({ onFinish }: { onFinish: () => void }) {
       img.addEventListener("load", ok, { once: true });
       img.addEventListener("error", ok, { once: true });
     }
-    const onLoad = () => (loadOk = true);
-    window.addEventListener("load", onLoad, { once: true });
 
     // Kostki: zapalona powierzchnia = postęp (przy 100% wszystkie). Doganiamy cel o połowę różnicy na krok,
     // żeby gęstość nadążała za postępem także przy rzadszych klatkach.
@@ -236,34 +259,41 @@ function LoaderRun({ onFinish }: { onFinish: () => void }) {
     let raf = 0;
     let finished = false;
     const timers: number[] = [];
+    // Użytkownik nie czeka na animację: klik, klawisz, kółko albo dotyk kończą ładowanie od razu.
+    let skip = false;
+    const onSkip = () => (skip = true);
+    const skipEvents = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
+    for (const type of skipEvents) window.addEventListener(type, onSkip, { passive: true });
 
     // Gotowa nazwa leci do nagłówka, mozaika się rozsypuje, hero wchodzi.
     const move = () => {
+      try {
+        sessionStorage.setItem(SEEN_KEY, "1");
+      } catch {}
       const svg = fillSvgRef.current;
       const letters = fillTextRef.current;
       if (svg && letters) flyToHeaderLogo(svg, letters, root);
       setPhase("move");
       root.dataset.intro = "play";
       html.style.overflow = prevOverflow;
-      const moveMs = reduceMotion ? 0 : MOVE_MS;
+      const moveMs = MOVE_MS;
       timers.push(
         // Nazwa doleciała: napis w nagłówku pojawia się w jej miejsce.
         window.setTimeout(() => {
           delete root.dataset.logo;
           setPhase("exit");
         }, moveMs),
-        window.setTimeout(onFinish, moveMs + 400),
+        window.setTimeout(onFinish, moveMs + 300),
       );
     };
 
     const frame = (now: number) => {
       const elapsed = now - t0;
-      const ready = fontsOk && imgOk && loadOk;
-      const timeP = easeInOut(Math.min(1, elapsed / minMs));
-      const pct = elapsed >= MAX_MS ? 100 : Math.floor(Math.min(timeP * 100, ready ? 100 : 92));
+      const ready = fontsOk && imgOk;
+      const timeP = easeInOut(Math.min(1, elapsed / MIN_MS));
+      const pct = skip || elapsed >= MAX_MS ? 100 : Math.floor(Math.min(timeP * 100, ready ? 100 : 92));
       const p = pct / 100;
 
-      if (countRef.current) countRef.current.textContent = `${pct}%`;
       if (waveRef.current) {
         // Poziom „cieczy”: spod liter (y ≈ 72) ponad ich górę (y ≈ 16); fala przesuwa się w poziomie.
         const y = 72 - p * 56;
@@ -279,7 +309,7 @@ function LoaderRun({ onFinish }: { onFinish: () => void }) {
         // Nazwa wypełniona: chwila na pełnej nazwie, potem przelot do nagłówka.
         finished = true;
         setPhase("done");
-        timers.push(window.setTimeout(move, reduceMotion ? 300 : FILLED_HOLD_MS));
+        timers.push(window.setTimeout(move, skip ? 0 : FILLED_HOLD_MS));
       }
       if (!finished) raf = requestAnimationFrame(frame);
     };
@@ -288,7 +318,7 @@ function LoaderRun({ onFinish }: { onFinish: () => void }) {
     return () => {
       cancelAnimationFrame(raf);
       timers.forEach((t) => window.clearTimeout(t));
-      window.removeEventListener("load", onLoad);
+      for (const type of skipEvents) window.removeEventListener(type, onSkip);
       html.style.overflow = prevOverflow;
       cellsEl.replaceChildren();
       delete root.dataset.logo;
@@ -305,23 +335,16 @@ function LoaderRun({ onFinish }: { onFinish: () => void }) {
               <path ref={waveRef} d={WAVE_PATH} transform="translate(0 76)" />
             </clipPath>
           </defs>
-          <text x="100" y="66" textAnchor="middle" className="i3-ldFillOutline">
-            K3Flow
-          </text>
-          <text
-            ref={fillTextRef}
-            x="100"
-            y="66"
-            textAnchor="middle"
-            className="i3-ldFillSolid"
-            clipPath="url(#i3-ldWaveClip)"
-          >
-            K3Flow
-          </text>
+          <g className="i3-ldFillOutline" transform={LD_LOGO_TRANSFORM}>
+            <LogoShapes />
+          </g>
+          {/* Fala w układzie etykiety, logo przeskalowane wewnątrz – inaczej clipPath skalowałby się razem z nim. */}
+          <g ref={fillTextRef} className="i3-ldFillSolid" clipPath="url(#i3-ldWaveClip)">
+            <g transform={LD_LOGO_TRANSFORM}>
+              <LogoShapes />
+            </g>
+          </g>
         </svg>
-        <span ref={countRef} className="i3-ldFillCount">
-          0%
-        </span>
       </div>
     </div>
   );

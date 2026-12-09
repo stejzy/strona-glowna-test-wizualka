@@ -17,6 +17,15 @@
   background: var(--bg);
   pointer-events: none;
 }
+/* Powrót w tej samej sesji albo „ogranicz ruch” (skrypt w Hero.tsx): ekranu ładowania nie ma. */
+.i3-root[data-intro-skip] .i3-loader {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .i3-loader {
+    display: none;
+  }
+}
 /* Przy rozsypaniu tło znika od razu – ekran zasłaniają już tylko kostki, które gasną po kolei. */
 .i3-loader:is([data-phase="exit"], [data-phase="move"]) {
   background: transparent;
@@ -60,15 +69,10 @@
   width: 100%;
   height: 100%;
 }
-.i3-ldFill text {
-  font-size: 46px;
-  font-weight: 700;
-  letter-spacing: -1.5px;
-}
 .i3-ldFillOutline {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 1px;
+  stroke-width: 2.7px; /* logo jest przeskalowane ×0,37 (LD_LOGO_SCALE w IntroLoader.tsx) – ok. 1 j. etykiety */
   transition: stroke-opacity 0.4s ease;
 }
 .i3-ldFillSolid {
@@ -76,21 +80,6 @@
 }
 .i3-loader:is([data-phase="done"], [data-phase="move"], [data-phase="exit"]) .i3-ldFillOutline {
   stroke-opacity: 0;
-}
-.i3-ldFillCount {
-  position: absolute;
-  right: 6px;
-  bottom: 4px;
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted, #8a8a8a);
-  transition: opacity 0.3s ease;
-}
-.i3-loader:is([data-phase="done"], [data-phase="move"], [data-phase="exit"]) .i3-ldFillCount {
-  opacity: 0;
-  transition-delay: 0.3s; /* „100%” zostaje chwilę po wypełnieniu, potem gaśnie */
 }
 
 /* Po wypełnieniu nazwa wylatuje z etykiety do nagłówka (transform ustawia JS), etykieta znika pod nią. */
@@ -128,9 +117,17 @@
 .i3-root[data-intro="wait"] .i3-wi {
   transform: translateY(110%);
 }
-.i3-root[data-intro="wait"] :is(.i3-lead, .i3-actions) {
+.i3-root[data-intro="wait"] .i3-lead {
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(12px);
+}
+.i3-root[data-intro="wait"] .i3-actions {
+  opacity: 0;
+  transform: translateY(8px);
+}
+/* Niewidoczne w czasie ładowania – nie łapią kliknięć (ekran ładowania przepuszcza zdarzenia). */
+.i3-root[data-intro="wait"] :is(.i3-header, .i3-actions) {
+  visibility: hidden;
 }
 .i3-root[data-intro="wait"] .i3-image {
   scale: 1.08;
@@ -181,51 +178,70 @@
   filter: opacity(0);
 }
 .i3-root[data-intro="play"] .i3-orbitTile {
-  transition: filter 0.7s ease 1s;
+  transition: filter 600ms ease 900ms;
 }
 .i3-root[data-intro="wait"] .i3-orbit3d {
   opacity: 0;
 }
 .i3-root[data-intro="play"] .i3-orbit3d {
-  transition: opacity 0.8s ease 1s;
+  transition: opacity 600ms ease 900ms;
 }
 .i3-root[data-intro="play"] .i3-photoTiles > span {
   opacity: 0;
-  transition: opacity 0.12s linear calc(0.5s + var(--d));
+  transition: opacity 0.12s linear calc(300ms + var(--d));
 }
 
 /* ───────── Wejście hero: przejścia ───────── */
+/* Od data-intro="play" (ms): nagłówek 0–700 (razem z przelotem logo), słowa tytułu wierszami 100–1200,
+   opis 520–1120, przyciski 600–1200, zakreślenie 750–1250; tło, zdjęcie, kafelki i plakietki to dekoracja. */
 
 .i3-root[data-intro="play"] .i3-header {
-  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s;
+  transition: transform var(--dur-flight) var(--ease-out);
 }
 .i3-root[data-intro="play"] :is(.i3-dither, .i3-waves) {
-  transition: opacity 0.9s ease 0.4s;
+  transition: opacity 900ms ease 200ms;
 }
 .i3-root[data-intro="play"] .i3-wi {
-  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.3s + var(--w) * 55ms);
+  transition: transform var(--dur-hero) var(--ease-out) calc(100ms + var(--l) * 120ms + var(--k) * 30ms);
 }
 .i3-root[data-intro="play"] .i3-titleMark {
-  transition: background-size 0.6s cubic-bezier(0.75, 0, 0.2, 1) 0.95s;
+  transition: background-size 500ms var(--ease-in-out) 750ms;
 }
 .i3-root[data-intro="play"] .i3-lead {
   transition:
-    opacity 0.8s ease 0.8s,
-    transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.8s;
+    opacity var(--dur-reveal) ease 520ms,
+    transform var(--dur-reveal) var(--ease-out) 520ms;
 }
 .i3-root[data-intro="play"] .i3-actions {
   transition:
-    opacity 0.8s ease 0.92s,
-    transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.92s;
+    opacity var(--dur-reveal) ease 600ms,
+    transform var(--dur-reveal) var(--ease-out) 600ms;
 }
 .i3-root[data-intro="play"] .i3-image {
-  transition: scale 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s;
+  transition: scale 1200ms var(--ease-out) 200ms;
 }
 
+/* „Ogranicz ruch”: nic się nie przesuwa ani nie skaluje; treść krótko się rozjaśnia, wszystko naraz. */
 @media (prefers-reduced-motion: reduce) {
+  .i3-root[data-intro] :is(.i3-header, .i3-wi, .i3-lead, .i3-actions) {
+    transform: none !important;
+  }
+  .i3-root[data-intro] .i3-image {
+    scale: none !important;
+  }
+  .i3-root[data-intro] .i3-photoTiles {
+    display: none;
+  }
+  .i3-root[data-intro="wait"] :is(.i3-header, .i3-title, .i3-imageBox) {
+    opacity: 0;
+  }
   .i3-root[data-intro] *,
   .i3-loader * {
     transition-duration: 0s !important;
     transition-delay: 0s !important;
+  }
+  /* Wyższa specyficzność niż reguła wyżej – te elementy zachowują krótkie rozjaśnienie. */
+  .i3-root[data-intro] :is(.i3-header, .i3-title, .i3-lead, .i3-actions, .i3-imageBox, .i3-dither, .i3-waves) {
+    transition: opacity 200ms ease !important;
   }
 }

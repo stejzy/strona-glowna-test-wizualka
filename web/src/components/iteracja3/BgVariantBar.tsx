@@ -1,23 +1,36 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { BG_VARIANTS, TILES_MODES, setBgVariant, setTilesMode, useBgVariant, useTilesMode } from "./bgVariant";
+import {
+  BG_VARIANTS,
+  PHOTO_MODES,
+  TILES_MODES,
+  setBgVariant,
+  setPhotoMode,
+  setTilesMode,
+  useBgVariant,
+  useOrbitAllowed,
+  usePhotoMode,
+  useTilesMode,
+} from "./bgVariant";
 
 /**
- * Pasek prototypu: wariant tła hero (inny niż 1 trafia na .i3-root jako data-bg, style w hero.css)
- * oraz plakietki wokół postaci (ze zdjęcia albo krążące – OrbitTiles).
+ * Pasek prototypu: wariant tła hero (trafia na .i3-root jako data-bg, style w hero.css), zdjęcie (nowe albo
+ * poprzednie – data-photo-mode) oraz plakietki wokół postaci (ze zdjęcia albo krążące – OrbitTiles).
  */
 export function BgVariantBar() {
   const ref = useRef<HTMLDivElement>(null);
   const variant = useBgVariant();
   const tiles = useTilesMode();
+  const photo = usePhotoMode();
+  const orbitAllowed = useOrbitAllowed();
 
   useEffect(() => {
     const root = ref.current?.closest<HTMLElement>(".i3-root");
     if (!root) return;
-    if (variant === "1") delete root.dataset.bg;
-    else root.dataset.bg = variant;
-  }, [variant]);
+    root.dataset.bg = variant;
+    root.dataset.photoMode = photo;
+  }, [variant, photo]);
 
   return (
     <div ref={ref} className="i3-bgBar">
@@ -35,6 +48,20 @@ export function BgVariantBar() {
           </button>
         ))}
       </div>
+      <div className="i3-bgBarGroup" role="group" aria-label="Zdjęcie">
+        <span className="i3-bgBarTitle">Zdjęcie</span>
+        {PHOTO_MODES.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            className="i3-bgBarBtn"
+            aria-pressed={photo === m.id}
+            onClick={() => setPhotoMode(m.id)}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
       <div className="i3-bgBarGroup" role="group" aria-label="Plakietki">
         <span className="i3-bgBarTitle">Plakietki</span>
         {TILES_MODES.map((m) => (
@@ -43,6 +70,8 @@ export function BgVariantBar() {
             type="button"
             className="i3-bgBarBtn"
             aria-pressed={tiles === m.id}
+            // Krążące plakietki tylko przy obecnym zdjęciu, tłach 2–4 i na komputerze (useOrbitAllowed).
+            disabled={m.id !== "photo" && !orbitAllowed}
             onClick={() => setTilesMode(m.id)}
           >
             {m.label}

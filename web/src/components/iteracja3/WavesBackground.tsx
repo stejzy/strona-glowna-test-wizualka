@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { afterIntro } from "./afterIntro";
 import { useBgVariant } from "./bgVariant";
 
 /**
@@ -12,9 +13,10 @@ import { useBgVariant } from "./bgVariant";
  *   w grafit wariantu 2) – i powoli płyną od rogu ku lewemu dolnemu rogowi. Każda linia zachowuje swój kształt,
  *   tylko się oddala (przy rogu, poza ekranem, dochodzą nowe), a fale lekko przesuwają się wzdłuż łuków;
  * - wariant 4: linie stoją w miejscu (jak w wariancie 2), a przez nie przechodzi fala koloru: od rogu ku lewemu
- *   dolnemu rogowi biegną płynne pasma niebieskiego (dwie fale o różnej długości i tempie – nie powtarza się
+ *   dolnemu rogowi biegną płynne pasma akcentu (dwie fale o różnej długości i tempie – nie powtarza się
  *   mechanicznie), poza nimi linie są grafitowe; im dalej od rogu, tym fala słabsza. Linie rysujemy raz do
  *   osobnego canvasu, a co klatkę nakładamy na nie kolor (source-in z gradientem radialnym) – tanio.
+ *   Fala trwa WAVE_LIFE_S, potem gaśnie i pętla staje – ruch w tle nie konkuruje z czytaniem.
  *
  * Animacje ~30 kl./s, pauza poza ekranem i w ukrytej karcie; przy „ogranicz ruch” stoją.
  */
@@ -30,7 +32,7 @@ const WEIGHTS = [0.6, 0.3, 0.1];
 const DRIFT_MUL = [1, 1.7, 2.6];
 
 const INK = [12, 21, 24];
-const BLUE = [24, 138, 214]; // niebieski linii (warianty 3 i 4)
+const BLUE = [22, 160, 174]; // ciemniejszy stopień akcentu (#72e1ea, ten sam odcień) – linie wariantów 3 i 4
 const BLUE_ALPHA = 0.8; // krycie niebieskich linii (jaśniejsze niż grafit, więc mocniej kryją)
 
 /* Wariant 3. */
@@ -40,11 +42,13 @@ const FLOW = 0.05; // rad/s – przesuwanie się fal wzdłuż łuków
 
 /* Wariant 4: fale koloru – [długość (px), tempo (px/s), udział]. */
 const COLOR_WAVES = [
-  [360, 46, 0.65],
-  [230, 31, 0.35],
+  [360, 23, 0.65],
+  [230, 15.5, 0.35],
 ] as const;
 const WAVE_SHARPNESS = 2.4; // >1 – węższe grzbiety, szersze przerwy grafitu między nimi
-const WAVE_REACH = 0.9; // na jakiej części zasięgu fala gaśnie
+const WAVE_REACH = 0.6; // na jakiej części zasięgu fala gaśnie – trzyma się przy rogu, z dala od tytułu
+const WAVE_LIFE_S = 12; // po tylu sekundach fala gaśnie (ostatnie WAVE_FADE_S) i pętla się zatrzymuje
+const WAVE_FADE_S = 3;
 const WAVE_GAIN = 1.6; // siła koloru w grzbiecie fali
 const WAVE_STOPS = 180; // gęstość gradientu (punktów na cały promień)
 
@@ -140,6 +144,8 @@ function drawLines(canvas: HTMLCanvasElement, w: number, h: number, dpr: number,
  * okrągłe – każda linia przechodzi przez pasmo pod kątem, więc kolor płynie wzdłuż niej gradientem.
  */
 function paintColorWave(canvas: HTMLCanvasElement, mask: HTMLCanvasElement, w: number, h: number, dpr: number, time: number) {
+  // Obwiednia: pełna siła do WAVE_LIFE_S − WAVE_FADE_S, potem łagodnie do zera.
+  const life = Math.max(0, Math.min(1, (WAVE_LIFE_S - time) / WAVE_FADE_S));
   sizeCanvas(canvas, w, h, dpr);
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -160,7 +166,7 @@ function paintColorWave(canvas: HTMLCanvasElement, mask: HTMLCanvasElement, w: n
       crest += weight * Math.pow(c, WAVE_SHARPNESS);
     }
     const reach = Math.max(0, 1 - Math.pow(Math.min(1, rho / (rMax * WAVE_REACH)), 1.3)); // dalej od rogu – słabiej
-    const b = Math.min(1, crest * reach * WAVE_GAIN);
+    const b = Math.min(1, crest * reach * WAVE_GAIN) * life;
     const rgb = BLUE.map((c, k) => Math.round(INK[k] + (c - INK[k]) * b));
     const alpha = LINE_ALPHA + (BLUE_ALPHA - LINE_ALPHA) * b;
     g.addColorStop(p, `rgba(${rgb.join(", ")}, ${alpha.toFixed(3)})`);
@@ -172,6 +178,65 @@ function paintColorWave(canvas: HTMLCanvasElement, mask: HTMLCanvasElement, w: n
   ctx.globalCompositeOperation = "source-over";
 }
 
+/** Rysowanie i pętla animacji linii; zwraca sprzątanie. */
+function startWaves(wrap: HTMLDivElement, mode: "static" | "moving" | "colorWave"): () => void {
+  const canvas = document.createElement("canvas");
+  wrap.appendChild(canvas);
+  const mask = mode === "colorWave" ? document.createElement("canvas") : null;
+  let width = 0;
+  let height = 0;
+  let time = 0;
+  const dpr = () => Math.min(2, window.devicePixelRatio || 1);
+  const draw = () => {
+    if (width <= 0 || height <= 0) return;
+    if (mask) paintColorWave(canvas, mask, width, height, dpr(), time);
+    else drawLines(canvas, width, height, dpr(), mode === "moving" ? "blue" : "ink", time);
+  };
+
+  let resizeRaf = 0;
+  // ResizeObserver woła się od razu po podłączeniu, a potem przy każdej zmianie rozmiaru hero.
+  const ro = new ResizeObserver(() => {
+    cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(() => {
+      ({ width, height } = wrap.getBoundingClientRect());
+      if (mask && width > 0 && height > 0) drawLines(mask, width, height, dpr(), "mask", 0);
+      draw();
+    });
+  });
+  ro.observe(wrap);
+
+  // Warianty 3 i 4: pętla animacji.
+  let raf = 0;
+  let io: IntersectionObserver | null = null;
+  if (mode !== "static" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let onScreen = true;
+    io = new IntersectionObserver(([entry]) => (onScreen = entry.isIntersecting));
+    io.observe(wrap);
+    let prev = performance.now();
+    let last = 0;
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.1, (now - prev) / 1000);
+      prev = now;
+      if (!onScreen || document.hidden) return;
+      time += dt;
+      if (now - last < FRAME_MS) return;
+      last = now;
+      draw();
+      if (mode === "colorWave" && time >= WAVE_LIFE_S) cancelAnimationFrame(raf); // fala zgasła – dalej same linie
+    };
+    raf = requestAnimationFrame(tick);
+  }
+
+  return () => {
+    ro.disconnect();
+    io?.disconnect();
+    cancelAnimationFrame(resizeRaf);
+    cancelAnimationFrame(raf);
+    canvas.remove();
+  };
+}
+
 export function WavesBackground({ className }: { className?: string }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const variant = useBgVariant();
@@ -181,59 +246,13 @@ export function WavesBackground({ className }: { className?: string }) {
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap || !active) return;
-    const canvas = document.createElement("canvas");
-    wrap.appendChild(canvas);
-    const mask = mode === "colorWave" ? document.createElement("canvas") : null;
-    let width = 0;
-    let height = 0;
-    let time = 0;
-    const dpr = () => Math.min(2, window.devicePixelRatio || 1);
-    const draw = () => {
-      if (width <= 0 || height <= 0) return;
-      if (mask) paintColorWave(canvas, mask, width, height, dpr(), time);
-      else drawLines(canvas, width, height, dpr(), mode === "moving" ? "blue" : "ink", time);
-    };
-
-    let resizeRaf = 0;
-    // ResizeObserver woła się od razu po podłączeniu, a potem przy każdej zmianie rozmiaru hero.
-    const ro = new ResizeObserver(() => {
-      cancelAnimationFrame(resizeRaf);
-      resizeRaf = requestAnimationFrame(() => {
-        ({ width, height } = wrap.getBoundingClientRect());
-        if (mask && width > 0 && height > 0) drawLines(mask, width, height, dpr(), "mask", 0);
-        draw();
-      });
+    let stop: (() => void) | null = null;
+    const cancel = afterIntro(wrap, () => {
+      stop = startWaves(wrap, mode);
     });
-    ro.observe(wrap);
-
-    // Warianty 3 i 4: pętla animacji.
-    let raf = 0;
-    let io: IntersectionObserver | null = null;
-    if (mode !== "static" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      let onScreen = true;
-      io = new IntersectionObserver(([entry]) => (onScreen = entry.isIntersecting));
-      io.observe(wrap);
-      let prev = performance.now();
-      let last = 0;
-      const tick = (now: number) => {
-        raf = requestAnimationFrame(tick);
-        const dt = Math.min(0.1, (now - prev) / 1000);
-        prev = now;
-        if (!onScreen || document.hidden) return;
-        time += dt;
-        if (now - last < FRAME_MS) return;
-        last = now;
-        draw();
-      };
-      raf = requestAnimationFrame(tick);
-    }
-
     return () => {
-      ro.disconnect();
-      io?.disconnect();
-      cancelAnimationFrame(resizeRaf);
-      cancelAnimationFrame(raf);
-      canvas.remove();
+      cancel();
+      stop?.();
     };
   }, [active, mode]);
 

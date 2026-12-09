@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { afterIntro } from "./afterIntro";
+import { useBgVariant } from "./bgVariant";
 
 /**
  * Tło hero: wolno dryfująca „chmura” zamieniona w raster kropek (dithering macierzą Bayera 4×4)
@@ -391,6 +393,7 @@ function start(wrap: HTMLElement, isFramed: () => boolean, mobile: boolean): () 
  */
 export function DitherBackground({ className, framed = false }: { className?: string; framed?: boolean }) {
   const wrapRef = useRef<HTMLDivElement>(null);
+  const active = useBgVariant() === "1"; // raster tylko w wariancie 1 – inaczej bez kontekstu WebGL
   // Czytane przy każdej klatce – zmiana wariantu nie restartuje WebGL.
   const framedRef = useRef(framed);
   useEffect(() => {
@@ -399,7 +402,7 @@ export function DitherBackground({ className, framed = false }: { className?: st
 
   useEffect(() => {
     const wrap = wrapRef.current;
-    if (!wrap) return;
+    if (!wrap || !active) return;
     // Przy przejściu między desktopem a telefonem restartujemy tło w drugim trybie.
     const desktop = window.matchMedia("(min-width: 861px)");
     let stop: (() => void) | null = null;
@@ -407,13 +410,16 @@ export function DitherBackground({ className, framed = false }: { className?: st
       stop?.();
       stop = start(wrap, () => framedRef.current, !desktop.matches);
     };
-    sync();
-    desktop.addEventListener("change", sync);
+    const cancel = afterIntro(wrap, () => {
+      sync();
+      desktop.addEventListener("change", sync);
+    });
     return () => {
+      cancel();
       desktop.removeEventListener("change", sync);
       stop?.();
     };
-  }, []);
+  }, [active]);
 
   return <div ref={wrapRef} aria-hidden="true" className={className} />;
 }
