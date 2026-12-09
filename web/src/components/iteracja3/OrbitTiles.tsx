@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useTilesMode } from "./bgVariant";
+import { useOrbitAllowed, useTilesMode } from "./bgVariant";
 import { ORBIT_HOVER_SPEED, ORBIT_ICON_PATHS, ORBIT_REVOLUTION_S, ORBIT_TILES as TILES } from "./orbitData";
 
 /**
- * Plakietki krążące wokół postaci – wersja CSS (prototyp, porównanie z OrbitTiles3D). Każda plakietka to element HTML („szkło”: rozmycie tła, ramka i błękitna
- * poświata). Warstwa .i3-orbit leży obok pudełka zdjęcia, z tą samą geometrią, ale bez przycinania (hero.css), więc
+ * Plakietki krążące wokół postaci – wersja CSS (prototyp, porównanie z OrbitTiles3D). Każda plakietka to element HTML (jednolite tło, cienka
+ * ramka – bez szkła i poświaty). Warstwa .i3-orbit leży obok pudełka zdjęcia, z tą samą geometrią, ale bez przycinania (hero.css), więc
  * plakietki mogą wyjść poza jego brzegi. Pozycje liczy pętla rAF: plakietki jadą po pochylonej elipsie (widok lekko z góry),
  * z tyłu są mniejsze i bledsze, z przodu większe. Zdjęcie ma przezroczyste tło i z-index 1 (hero.css), więc plakietka
  * z tyłu (z-index 0) chowa się za postacią, a z przodu (z-index 2) przechodzi przed nią.
@@ -14,7 +14,9 @@ import { ORBIT_HOVER_SPEED, ORBIT_ICON_PATHS, ORBIT_REVOLUTION_S, ORBIT_TILES as
  */
 
 export function OrbitTiles() {
-  const mode = useTilesMode();
+  const allowed = useOrbitAllowed();
+  const tilesMode = useTilesMode();
+  const mode = allowed ? tilesMode : "photo";
   const wrapRef = useRef<HTMLDivElement>(null);
   const tileRefs = useRef<(HTMLSpanElement | null)[]>([]);
 

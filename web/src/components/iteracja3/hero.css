@@ -27,6 +27,15 @@
   --col: min(1280px, 100cqw - 2 * var(--gutter));
   /* Odstępy, tekst i przyciski skalują się z kolumną: pełny rozmiar przy 1280 px, mniejszy bliżej 861 px. */
   --pad: clamp(24px, var(--col) * 0.025, 32px);
+  /* Ruch: krzywe i czasy (tokeny design systemu). */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* wejścia, hover, odsłonięcia */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* ruch po ekranie: przelot logo, zakreślenie */
+  --dur-press: 160ms; /* nacisk przycisku */
+  --dur-hover: 200ms; /* kolor / tło przy hover, powrót po hover */
+  --dur-ui: 250ms; /* wejście stanu hover (kurtyna, rolka liter, strzałka) */
+  --dur-reveal: 600ms; /* opis, przyciski przy wejściu hero */
+  --dur-hero: 800ms; /* słowa tytułu */
+  --dur-flight: 700ms; /* przelot logo z ekranu ładowania do nagłówka, wjazd nagłówka */
 
   container-type: inline-size;
   position: relative;
@@ -47,6 +56,39 @@
 .i3-root :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
+}
+/* Elementy nagłówka stykają się z górną krawędzią ekranu – obrys do środka, inaczej jego góra jest ucięta.
+   Na czarnej kurtynie (fokus = stan hover) obrys w kolorze akcentu. */
+.i3-header :focus-visible {
+  outline-offset: -5px;
+}
+.i3-header .i3-hbtn:focus-visible {
+  outline-color: var(--acc);
+}
+.i3-root ::selection {
+  background: var(--acc);
+  color: var(--ink);
+}
+
+/* Link „Przejdź do treści”: niewidoczny, dopóki nie dostanie fokusu z klawiatury. */
+.i3-skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 60;
+  padding: 12px 16px;
+  background: var(--ink);
+  color: var(--bg) !important;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(calc(-100% - 16px));
+}
+.i3-skip:focus-visible {
+  transform: none;
+  outline-color: var(--acc);
+}
+.i3-hero:focus {
+  outline: none;
 }
 
 /* Kolumna treści: pionowe linie siatki po bokach. */
@@ -115,7 +157,8 @@
 .i3-root:is([data-bg="2"], [data-bg="3"], [data-bg="4"]) .i3-dither {
   display: none;
 }
-/* Każdy wariant ma swoje zdjęcie (HeroImage w Hero.tsx): raster – z kafelkami, oba warianty z liniami – sama postać. */
+/* Każdy wariant ma swoje zdjęcie (HeroImage w Hero.tsx): raster – z kafelkami, warianty z liniami – sama postać.
+   data-bg ustawia HTML z serwera (domyślnie 2) i skrypt przed pierwszym malowaniem (zapisany wybór). */
 .i3-root:not([data-bg="2"], [data-bg="3"], [data-bg="4"]) .i3-photo[data-photo="lines"],
 .i3-root:is([data-bg="2"], [data-bg="3"], [data-bg="4"]) .i3-photo[data-photo="raster"] {
   display: none;
@@ -175,6 +218,11 @@
 .i3-bgBarBtn:hover {
   background: var(--ph);
 }
+.i3-bgBarBtn:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+  background: transparent;
+}
 .i3-bgBarBtn[aria-pressed="true"] {
   background: var(--ink);
   color: var(--bg);
@@ -207,6 +255,12 @@
   letter-spacing: -0.03em;
   text-decoration: none;
 }
+/* Logo (Logo.tsx): wysokość = wersaliki napisu ok. 20 px, szerokość z proporcji viewBox. */
+.i3-logoMark {
+  display: block;
+  width: auto;
+  height: 20px;
+}
 
 .i3-spacer {
   flex: 1 1 auto;
@@ -235,12 +289,14 @@
   color: var(--ink) !important;
 }
 
+/* Kontakt w nagłówku – spokojniejszy niż główny przycisk w hero (jedno główne CTA na ekranie): bez wypełnienia,
+   tylko linia siatki i czarny kwadrat ze strzałką; po najechaniu ta sama kurtyna co w przycisku. */
 .i3-contact {
   display: flex;
   align-items: center;
   gap: 48px;
   padding: 0 16px 0 28px;
-  background: var(--btn);
+  border-left: 1px solid var(--line);
   font-weight: 600;
   font-size: 16px;
   letter-spacing: 0.04em;
@@ -350,6 +406,7 @@
   font-size: clamp(16px, var(--col) * 0.0149, 19px);
   line-height: 1.5;
   color: var(--body);
+  text-wrap: pretty; /* bez jednego słowa w ostatnim wierszu */
 }
 /* Krótszy opis tylko na telefonie (≤ 860 px). */
 .i3-leadMobile {
@@ -393,6 +450,12 @@
   font-size: var(--btn-font);
   text-decoration: none;
 }
+/* Pole dotyku min. 44 px wysokości bez zmiany wyglądu i układu (sam napis ma ok. 21 px). */
+.i3-link::before {
+  content: "";
+  position: absolute;
+  inset: -12px -10px;
+}
 
 .i3-rowEmpty {
   flex: none;
@@ -429,6 +492,15 @@
   width: min(50cqw, 99cqh);
   overflow: hidden;
   pointer-events: auto;
+}
+
+/*
+ * Zdjęcie: nowe (jedno dla wszystkich wariantów tła) albo poprzednie (raster / linie, reguły wyżej) – wybiera
+ * data-photo-mode na .i3-root (przełącznik „Zdjęcie” w pasku prototypu).
+ */
+.i3-root[data-photo-mode="new"] .i3-photo:not([data-photo="osoba"]),
+.i3-root:not([data-photo-mode="new"]) .i3-photo[data-photo="osoba"] {
+  display: none;
 }
 
 .i3-image {
@@ -472,15 +544,10 @@
   align-items: center;
   gap: 10px;
   padding: 7px 16px 7px 7px;
-  border: 1px solid rgb(114 225 234 / 0.75);
+  border: 1px solid rgb(12 21 24 / 0.16);
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.62);
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.35),
-    0 0 18px rgb(114 225 234 / 0.45),
-    0 8px 24px rgb(12 21 24 / 0.12);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: #f7f9f9;
+  box-shadow: 0 6px 16px rgb(12 21 24 / 0.08);
   color: var(--ink);
   font-size: 17px;
   font-weight: 500;
@@ -489,8 +556,8 @@
   will-change: transform, opacity;
 }
 .i3-orbitTileDark {
-  border-color: rgb(114 225 234 / 0.55);
-  background: rgb(12 21 24 / 0.8);
+  border-color: rgb(255 255 255 / 0.14);
+  background: var(--ink);
   color: #fff;
 }
 .i3-orbitIcon {
@@ -501,6 +568,102 @@
   border-radius: 8px;
   background: var(--acc);
   color: var(--ink);
+}
+
+/* ───────── Menu na telefonie (MobileMenu.tsx, natywny <dialog>) ───────── */
+
+.i3-menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0 0 24px;
+  border: 0;
+  box-sizing: border-box;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-inter-tight), "Arial", sans-serif;
+  opacity: 0;
+  translate: 0 -8px;
+  transition:
+    opacity var(--dur-hover) ease,
+    translate var(--dur-ui) var(--ease-out),
+    overlay var(--dur-ui) allow-discrete,
+    display var(--dur-ui) allow-discrete;
+}
+.i3-menu[open] {
+  display: flex;
+  opacity: 1;
+  translate: 0;
+}
+@starting-style {
+  .i3-menu[open] {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+.i3-menu::backdrop {
+  background: transparent;
+}
+.i3-menuHead {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  height: 64px;
+  border-bottom: 1px solid var(--line);
+}
+.i3-menuLogo {
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+.i3-menuClose {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.i3-menuNav {
+  display: flex;
+  flex-direction: column;
+}
+.i3-menuLink {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 28px;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+.i3-menuCta {
+  justify-content: space-between;
+  margin: auto 20px 0;
+  padding: 0 6px 0 20px;
+  --btn-h: 52px;
+  --btn-font: 16px;
+  --box-s: 36px;
+}
+.i3-menu :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -5px;
+}
+.i3-menuCta:focus-visible {
+  outline-offset: 3px;
 }
 
 /* ───────── Desktop: hero = dokładnie jeden ekran ───────── */
@@ -713,7 +876,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .i3-navLink {
+  .i3-navLink,
+  .i3-menu {
     transition: none;
   }
 }

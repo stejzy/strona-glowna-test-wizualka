@@ -6,11 +6,11 @@
  *   .i3-label  – napis w dwóch warstwach liter: .i3-labelA (spoczynek, czarny) i .i3-labelB (hover, biały),
  *   .i3-arrowBox – czarny kwadrat ze strzałką; jego położenie opisują --box-r i --box-s (hero.css).
  * Na urządzeniach bez kursora (dotyk) animacje hover są wyłączone.
+ * Czasy i krzywe: tokeny z .i3-root (hero.css). Wejście hover 250 ms, powrót 200 ms; rozrzut liter stały (120 ms),
+ * niezależnie od długości napisu (--i / --n ustawia Letters w Hero.tsx).
  */
 
 .i3-hbtn {
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-io: cubic-bezier(0.75, 0, 0.2, 1);
   --on: #fff;
   position: relative;
   isolation: isolate;
@@ -59,8 +59,8 @@
 .i3-arrowBox {
   overflow: hidden;
   transition:
-    background 0.2s,
-    color 0.2s;
+    background var(--dur-hover),
+    color var(--dur-hover);
 }
 .i3-arrowBox svg {
   overflow: visible;
@@ -71,32 +71,33 @@
 .i3-arrowIcon {
   transform-box: view-box;
   transform-origin: 50% 50%;
-  transition: transform 0.3s var(--ease-out);
+  transition: transform var(--dur-hover) var(--ease-out);
 }
 
-/* Stan końcowy: przycisk czarny, kwadrat w kolorze przycisku (--btn), a strzałka płynnie unosi się „w górę” (obrót o 45°). */
+/* Stan końcowy: przycisk czarny, kwadrat w kolorze przycisku (--btn), a strzałka unosi się „w górę” (obrót o 45°)
+   razem z kurtyną. */
 @media (hover: hover) {
   .i3-hbtn:is(:hover, :focus-visible) .i3-arrowBox {
     background: var(--btn);
     color: var(--ink);
-    transition-delay: 0.2s;
+    transition-delay: 60ms;
   }
   .i3-hbtn:is(:hover, :focus-visible) .i3-arrowIcon {
     transform: rotate(-45deg);
-    transition: transform 0.5s cubic-bezier(0.33, 1, 0.68, 1) 0.2s; /* łagodnie, bez „dobicia” */
+    transition: transform var(--dur-ui) var(--ease-out) 60ms;
   }
 }
 
 /* ───────── Kurtyna i rolka ───────── */
-/* Czerń podnosi się od dołu; napis przewija się litera po literze (czarne litery wyjeżdżają w górę, białe wjeżdżają
+/* Czerń podnosi się od dołu; napis przewija się jedną falą (czarne litery wyjeżdżają w górę, białe wjeżdżają
    od dołu), strzałka unosi się w górę. */
 
 .i3-fill {
   transform: translateY(101%);
-  transition: transform 0.3s var(--ease-io);
+  transition: transform var(--dur-hover) var(--ease-out);
 }
 .i3-hbtn .i3-ch {
-  transition: transform 0.32s var(--ease-out) calc(var(--i) * 12ms);
+  transition: transform var(--dur-hover) var(--ease-out) calc(var(--i) / var(--n) * 60ms);
 }
 .i3-hbtn .i3-labelB .i3-ch {
   transform: translateY(110%);
@@ -104,37 +105,26 @@
 @media (hover: hover) {
   .i3-hbtn:is(:hover, :focus-visible) .i3-fill {
     transform: none;
-    transition-duration: 0.4s;
+    transition-duration: var(--dur-ui);
   }
   .i3-hbtn:is(:hover, :focus-visible) .i3-labelA .i3-ch {
     transform: translateY(-110%);
-    transition: transform 0.4s var(--ease-out) calc(var(--i) * 22ms);
+    transition: transform var(--dur-ui) var(--ease-out) calc(var(--i) / var(--n) * 120ms);
   }
   .i3-hbtn:is(:hover, :focus-visible) .i3-labelB .i3-ch {
     transform: none;
-    transition: transform 0.4s var(--ease-out) calc(60ms + var(--i) * 22ms);
+    transition: transform var(--dur-ui) var(--ease-out) calc(40ms + var(--i) / var(--n) * 120ms);
   }
 }
 
 /* ───────── Link „Zobacz ofertę” ───────── */
-/* Po najechaniu czerń rośnie od linii podkreślenia w blok, a napis przewija się jak w przyciskach:
-   czarne litery wyjeżdżają w górę, pogrubione błękitne wjeżdżają od dołu. Blok (::before) wystaje poza link,
-   więc nic w układzie się nie przesuwa; smugę z tła link wciąga jak przyciski (data-dither-sink). */
+/* Akcja drugorzędna – lżejsza niż przycisk: napis przewija się jak w przyciskach (litery wjeżdżające są
+   pogrubione), a podkreślenie pogrubia się od dołu. Bez bloku tła, żeby link nie był cięższy od głównego CTA.
+   Smugę z tła link wciąga jak przyciski (data-dither-sink). */
 
 .i3-link {
   position: relative;
   isolation: isolate;
-}
-.i3-link::before {
-  content: "";
-  position: absolute;
-  inset: -3px -8px -5px;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--ink);
-  transform: scaleY(0);
-  transform-origin: 50% 100%;
-  transition: transform 0.35s cubic-bezier(0.75, 0, 0.2, 1);
 }
 .i3-linkLine {
   position: absolute;
@@ -143,39 +133,54 @@
   bottom: -3px;
   height: 1.5px;
   background: currentColor;
-  transition: opacity 0.2s;
+  transform-origin: 50% 100%;
+  transition: transform var(--dur-hover) var(--ease-out);
 }
 .i3-link .i3-labelB {
-  color: var(--acc);
   font-weight: 700;
 }
 .i3-link .i3-ch {
-  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 12ms);
+  transition: transform var(--dur-hover) var(--ease-out) calc(var(--i) / var(--n) * 60ms);
 }
 .i3-link .i3-labelB .i3-ch {
   transform: translateY(110%);
 }
 @media (hover: hover) {
-  .i3-link:is(:hover, :focus-visible)::before {
-    transform: none;
-  }
   .i3-link:is(:hover, :focus-visible) .i3-linkLine {
-    opacity: 0;
+    transform: scaleY(2);
+    transition-duration: var(--dur-ui);
   }
   .i3-link:is(:hover, :focus-visible) .i3-labelA .i3-ch {
     transform: translateY(-110%);
-    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 22ms);
+    transition: transform var(--dur-ui) var(--ease-out) calc(var(--i) / var(--n) * 120ms);
   }
   .i3-link:is(:hover, :focus-visible) .i3-labelB .i3-ch {
     transform: none;
-    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) calc(60ms + var(--i) * 22ms);
+    transition: transform var(--dur-ui) var(--ease-out) calc(40ms + var(--i) / var(--n) * 120ms);
   }
+}
+
+/* Fokus z klawiatury: od razu stan końcowy, bez animacji (Tab to częsta, szybka czynność). */
+@media (hover: hover) {
+  .i3-hbtn:focus-visible:not(:hover) :is(.i3-fill, .i3-ch, .i3-arrowBox, .i3-arrowIcon),
+  .i3-link:focus-visible:not(:hover) :is(.i3-ch, .i3-linkLine) {
+    transition-duration: 0s;
+    transition-delay: 0s;
+  }
+}
+
+/* Nacisk głównego przycisku: lekkie wciśnięcie (Kontakt w siatce nagłówka – bez, żeby nie odrywał się od linii). */
+.i3-button {
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.i3-button:active {
+  transform: scale(0.97);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .i3-link *,
-  .i3-link::before,
-  .i3-hbtn * {
+  .i3-hbtn *,
+  .i3-button {
     transition-duration: 0s !important;
     transition-delay: 0s !important;
     animation: none !important;

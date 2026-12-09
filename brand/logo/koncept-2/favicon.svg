@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="32" height="32" role="img">
+<title>K3Flow · Przepust</title>
+<style>.favicon-art { color: #0c1518; } @media (prefers-color-scheme: dark) { .favicon-art { color: #eef1f2; } }</style>
+<g class="favicon-art"><g fill="currentColor">
+<path d="M8 16H39C49 16 56 19.8 62.4 29.4L67 36.3C68.9 39.15 71 40 76 40H88V56H76C65.6 56 58.6 52.3 53 43.9L47.6 35.8C45.7 32.95 43.5 32 39 32H8Z"/>
+<path transform="rotate(180 48 48)" d="M8 16H39C49 16 56 19.8 62.4 29.4L67 36.3C68.9 39.15 71 40 76 40H88V56H76C65.6 56 58.6 52.3 53 43.9L47.6 35.8C45.7 32.95 43.5 32 39 32H8Z"/>
+</g></g>
+</svg>

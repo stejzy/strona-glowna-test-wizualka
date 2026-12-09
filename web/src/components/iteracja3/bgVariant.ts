@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { DEFAULT_BG, DEFAULT_PHOTO, DEFAULT_TILES } from "./config";
 
 /**
  * Ustawienia prototypu zapamiętywane w localStorage, wspólne dla przełącznika (BgVariantBar) i komponentów hero.
@@ -57,7 +58,7 @@ export const BG_VARIANTS: { id: BgVariant; label: string }[] = [
 const bgVariant = storedChoice<BgVariant>(
   "i3-bg",
   BG_VARIANTS.map((v) => v.id),
-  "1",
+  DEFAULT_BG,
   (stored) => (stored.startsWith("3") ? "2" : null), // „3” i „4” same są już poprawnymi wariantami
 );
 export const setBgVariant = bgVariant.set;
@@ -80,10 +81,53 @@ export const TILES_MODES: { id: TilesMode; label: string }[] = [
 const tilesMode = storedChoice<TilesMode>(
   "i3-tiles",
   TILES_MODES.map((m) => m.id),
-  "3d",
+  DEFAULT_TILES,
   (stored) => (stored === "orbit" ? "3d" : null), // zapis z wcześniejszej wersji przełącznika
 );
 export const setTilesMode = tilesMode.set;
 export function useTilesMode(): TilesMode {
   return useSyncExternalStore(subscribe, tilesMode.read, tilesMode.fallback);
+}
+
+/**
+ * Zdjęcie w hero: „new” – nowa postać (jedno zdjęcie dla wszystkich wariantów tła), „old” – poprzednie zdjęcia
+ * (raster: postać z kafelkami, linie: postać bez kafelków).
+ */
+export type PhotoMode = "new" | "old";
+
+export const PHOTO_MODES: { id: PhotoMode; label: string }[] = [
+  { id: "new", label: "Nowe" },
+  { id: "old", label: "Poprzednie" },
+];
+
+const photoMode = storedChoice<PhotoMode>(
+  "i3-photo",
+  PHOTO_MODES.map((m) => m.id),
+  DEFAULT_PHOTO,
+  (stored) => (stored === "real" ? "old" : null), // zapis z wcześniejszej wersji przełącznika
+);
+export const setPhotoMode = photoMode.set;
+export function usePhotoMode(): PhotoMode {
+  return useSyncExternalStore(subscribe, photoMode.read, photoMode.fallback);
+}
+
+/**
+ * Krążące plakietki mają sens tylko wokół postaci ze zdjęcia bez wtopionych plakietek: wyłączone przy poprzednim
+ * zdjęciu rastra (plakietki w pliku – byłyby podwójne) i na telefonie (etykiety ok. 9 px, nieczytelne).
+ */
+export function useOrbitAllowed(): boolean {
+  const bg = useBgVariant();
+  const photo = usePhotoMode();
+  const desktop = useSyncExternalStore(subscribeDesktop, readDesktop, () => true);
+  return desktop && (photo === "new" || bg !== "1");
+}
+
+const DESKTOP_QUERY = "(min-width: 861px)";
+function subscribeDesktop(onChange: () => void) {
+  const mq = window.matchMedia(DESKTOP_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+function readDesktop() {
+  return window.matchMedia(DESKTOP_QUERY).matches;
 }
