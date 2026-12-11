@@ -1,8 +1,11 @@
+import { ribbonStartsEarly } from "./introShared";
+
 /**
  * Ciężkie efekty (WebGL, canvas) startują dopiero, gdy hero zaczyna wejście (data-intro="play" na .i3-root)
  * i przeglądarka ma wolną chwilę – nie konkurują z ładowaniem ani z ekranem ładowania. Zwraca anulowanie.
+ * early – wstęga w wariantach intro „Wstęga” i „Skan” jest częścią ekranu ładowania, więc rusza od razu.
  */
-export function afterIntro(el: Element, start: () => void): () => void {
+export function afterIntro(el: Element, start: () => void, early = false): () => void {
   const root = el.closest<HTMLElement>(".i3-root");
   let observer: MutationObserver | null = null;
   let idle = 0;
@@ -16,7 +19,7 @@ export function afterIntro(el: Element, start: () => void): () => void {
     if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(() => start(), { timeout: 600 });
     else timer = window.setTimeout(start, 200);
   };
-  if (!root || root.dataset.intro === "play") {
+  if (!root || root.dataset.intro === "play" || (early && ribbonStartsEarly(root))) {
     schedule();
   } else {
     observer = new MutationObserver(() => {

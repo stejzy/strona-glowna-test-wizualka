@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { afterIntro } from "./afterIntro";
-import { useBgVariant } from "./bgVariant";
+import { useBgVariant, useColorKey } from "./bgVariant";
 
 /**
  * Linie tła hero – cienkie, nieregularne łuki rozchodzące się od prawego górnego rogu. Między liniami zwykłe tło,
@@ -31,7 +31,8 @@ const PHASES = [0.7, 2.3, 4.1];
 const WEIGHTS = [0.6, 0.3, 0.1];
 const DRIFT_MUL = [1, 1.7, 2.6];
 
-const INK = [12, 21, 24];
+const INK_DEFAULT = [12, 21, 24];
+let INK = INK_DEFAULT; // kolor linii z kolorystyki: --wave-rgb na .i3-root (hero.css), czytany przy starcie
 const BLUE = [22, 160, 174]; // ciemniejszy stopień akcentu (#72e1ea, ten sam odcień) – linie wariantów 3 i 4
 const BLUE_ALPHA = 0.8; // krycie niebieskich linii (jaśniejsze niż grafit, więc mocniej kryją)
 
@@ -54,12 +55,34 @@ const WAVE_STOPS = 180; // gęstość gradientu (punktów na cały promień)
 
 const FRAME_MS = 33;
 
-type Mode = "ink" | "blue" | "mask";
+type Mode = "ink" | "flat" | "blue" | "mask";
+
+/** Środek łuków względem prawego górnego rogu tła (px) – wspólny z wstęgą „Po liniach” (Ribbon.tsx). */
+export const WAVES_CENTER = { dx: 60, dy: -90 } as const;
+/** Promień pierwszej linii i odstęp między liniami (px). */
+export const WAVES_FIRST_R = 60;
+export const WAVES_GAP = GAP;
+/** Zakres kąta łuków (rad): od „w dół” do „w lewo”; u = 0..1 w waveRadius odpowiada temu zakresowi. */
+export const WAVES_T0 = (80 * Math.PI) / 180;
+export const WAVES_T1 = (192 * Math.PI) / 180;
+
+/**
+ * Promień linii n (bazowy promień r) w miejscu u wzdłuż łuku – nieregularne fale z trzech składowych; flow przesuwa
+ * fale wzdłuż łuków (wariant 3). Ten sam kształt powtarza wstęga „Po liniach” (Ribbon.tsx).
+ */
+export function waveRadius(r: number, n: number, u: number, flow = 0) {
+  const amp = AMP * Math.min(1, r / 520); // przy samym rogu łuki prawie gładkie
+  let off = 0;
+  for (let k = 0; k < 3; k++) {
+    off += WEIGHTS[k] * Math.sin(FREQS[k] * u * 2 * Math.PI + PHASES[k] + (n * DRIFT + flow) * DRIFT_MUL[k]);
+  }
+  return r + amp * off;
+}
 
 /** Geometria wspólna dla wszystkich wariantów: środek fal tuż za prawym górnym rogiem i zasięg. */
 function geometry(w: number, h: number) {
-  const cx = w + 60;
-  const cy = -90;
+  const cx = w + WAVES_CENTER.dx;
+  const cy = WAVES_CENTER.dy;
   return { cx, cy, rMax: Math.hypot(cx, h - cy) };
 }
 
@@ -75,7 +98,7 @@ function sizeCanvas(canvas: HTMLCanvasElement, w: number, h: number, dpr: number
 }
 
 /**
- * Rysuje linie. mode: „ink” – grafit (wariant 2), „blue” – niebieskie przy rogu (wariant 3),
+ * Rysuje linie. mode: „ink” – grafit (wariant 2), „flat” – grafit o stałym kryciu, bez zanikania (wariant 2b), „blue” – niebieskie przy rogu (wariant 3),
  * „mask” – czarne z samym zanikaniem z odległością (wariant 4: kolor nakłada się później).
  */
 function drawLines(canvas: HTMLCanvasElement, w: number, h: number, dpr: number, mode: Mode, time: number) {
@@ -89,8 +112,8 @@ function drawLines(canvas: HTMLCanvasElement, w: number, h: number, dpr: number,
 
   const { cx, cy, rMax } = geometry(w, h);
   // Łuki od „w dół” do „w lewo” z zapasem, żeby sięgały krawędzi.
-  const t0 = (80 * Math.PI) / 180;
-  const t1 = (192 * Math.PI) / 180;
+  const t0 = WAVES_T0;
+  const t1 = WAVES_T1;
 
   // Przesunięcie od rogu (tylko wariant 3; inaczej time = 0): linia n leży na promieniu 60 + (n − first)·GAP + offset.
   // Gdy przesunięcie przekroczy GAP, numeracja przeskakuje o jeden – każda linia zachowuje kształt (zależy od n),
@@ -102,10 +125,9 @@ function drawLines(canvas: HTMLCanvasElement, w: number, h: number, dpr: number,
 
   for (let i = 0; ; i++) {
     const n = first + i;
-    const r = 60 + i * GAP + offset;
+    const r = WAVES_FIRST_R + i * GAP + offset;
     if (r >= rMax) break;
-    const fade = Math.pow(1 - r / rMax, 0.85);
-    const amp = AMP * Math.min(1, r / 520); // przy samym rogu łuki prawie gładkie
+    const fade = mode === "flat" ? 1 : Math.pow(1 - r / rMax, 0.85);
     const steps = Math.max(24, Math.ceil((r * (t1 - t0)) / 8));
 
     let rgb = INK;
@@ -124,11 +146,7 @@ function drawLines(canvas: HTMLCanvasElement, w: number, h: number, dpr: number,
     for (let j = 0; j <= steps; j++) {
       const u = j / steps;
       const t = t0 + (t1 - t0) * u;
-      let off = 0;
-      for (let k = 0; k < 3; k++) {
-        off += WEIGHTS[k] * Math.sin(FREQS[k] * u * 2 * Math.PI + PHASES[k] + (n * DRIFT + flow) * DRIFT_MUL[k]);
-      }
-      const rr = r + amp * off;
+      const rr = waveRadius(r, n, u, flow);
       const x = cx + rr * Math.cos(t);
       const y = cy + rr * Math.sin(t);
       if (j === 0) ctx.moveTo(x, y);
@@ -179,7 +197,9 @@ function paintColorWave(canvas: HTMLCanvasElement, mask: HTMLCanvasElement, w: n
 }
 
 /** Rysowanie i pętla animacji linii; zwraca sprzątanie. */
-function startWaves(wrap: HTMLDivElement, mode: "static" | "moving" | "colorWave"): () => void {
+function startWaves(wrap: HTMLDivElement, mode: "static" | "flat" | "moving" | "colorWave"): () => void {
+  const rgb = getComputedStyle(wrap).getPropertyValue("--wave-rgb").trim().split(/[\s,]+/).map(Number);
+  INK = rgb.length === 3 && rgb.every((c) => Number.isFinite(c)) ? rgb : INK_DEFAULT;
   const canvas = document.createElement("canvas");
   wrap.appendChild(canvas);
   const mask = mode === "colorWave" ? document.createElement("canvas") : null;
@@ -190,7 +210,7 @@ function startWaves(wrap: HTMLDivElement, mode: "static" | "moving" | "colorWave
   const draw = () => {
     if (width <= 0 || height <= 0) return;
     if (mask) paintColorWave(canvas, mask, width, height, dpr(), time);
-    else drawLines(canvas, width, height, dpr(), mode === "moving" ? "blue" : "ink", time);
+    else drawLines(canvas, width, height, dpr(), mode === "moving" ? "blue" : mode === "flat" ? "flat" : "ink", time);
   };
 
   let resizeRaf = 0;
@@ -208,7 +228,7 @@ function startWaves(wrap: HTMLDivElement, mode: "static" | "moving" | "colorWave
   // Warianty 3 i 4: pętla animacji.
   let raf = 0;
   let io: IntersectionObserver | null = null;
-  if (mode !== "static" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if ((mode === "moving" || mode === "colorWave") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     let onScreen = true;
     io = new IntersectionObserver(([entry]) => (onScreen = entry.isIntersecting));
     io.observe(wrap);
@@ -240,8 +260,10 @@ function startWaves(wrap: HTMLDivElement, mode: "static" | "moving" | "colorWave
 export function WavesBackground({ className }: { className?: string }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const variant = useBgVariant();
-  const active = variant === "2" || variant === "3" || variant === "4";
-  const mode = variant === "3" ? "moving" : variant === "4" ? "colorWave" : "static";
+  const colors = useColorKey(); // zmiana kolorów – linie rysowane od nowa
+  // 2b: te same linie co 2, ale o stałym kolorze (bez zanikania); przycięcie do kolumny i brak maski – hero.css.
+  const active = variant === "2" || variant === "2b" || variant === "3" || variant === "4";
+  const mode = variant === "2b" ? "flat" : variant === "3" ? "moving" : variant === "4" ? "colorWave" : "static";
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -254,7 +276,7 @@ export function WavesBackground({ className }: { className?: string }) {
       cancel();
       stop?.();
     };
-  }, [active, mode]);
+  }, [active, mode, colors]);
 
   return <div ref={wrapRef} aria-hidden="true" className={className} />;
 }

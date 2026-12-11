@@ -1,18 +1,44 @@
 import { Fragment, type CSSProperties } from "react";
 import { getImageProps } from "next/image";
-import { Inter_Tight } from "next/font/google";
+import { Geist, Inter_Tight } from "next/font/google";
 import { BgVariantBar } from "./BgVariantBar";
 import { DitherBackground } from "./DitherBackground";
-import { DEFAULT_BG, DEFAULT_PHOTO, PRE_PAINT_SCRIPT } from "./config";
+import { Globe } from "./Globe";
+import {
+  DEFAULT_ACCENT,
+  DEFAULT_BG,
+  DEFAULT_CROSSES,
+  DEFAULT_FONT,
+  DEFAULT_LOGO_FONT,
+  DEFAULT_NAV,
+  DEFAULT_NAV_TEXT,
+  DEFAULT_PHOTO,
+  DEFAULT_RULE,
+  PRE_PAINT_SCRIPT,
+  DEFAULT_MARK,
+  DEFAULT_ROWS,
+  DEFAULT_HEADLINE,
+  DEFAULT_INTRO,
+  DEFAULT_GLASS,
+  DEFAULT_CONTACT,
+} from "./config";
 import { IntroLoader } from "./IntroLoader";
 import { Logo } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
+import { NavScramble } from "./NavScramble";
 import { OrbitTiles } from "./OrbitTiles";
 import { OrbitTiles3D } from "./OrbitTiles3D";
+import { Ribbon } from "./Ribbon";
+import { StripesBackground } from "./StripesBackground";
+import { TitleRotator } from "./TitleRotator";
 import { WavesBackground } from "./WavesBackground";
 import "./hero.css";
 import "./hover.css";
 import "./intro.css";
+
+/** Wariant tytułu „Tworzymy” – frazy w drugim wierszu, po kolei (TitleRotator). */
+// Podobnej długości (7,4–8,3 em), żeby na telefonie zawsze mieściły się w jednym wierszu (hero.css: .i3-rot).
+const HEADLINE_PHRASES = ["strony internetowe", "aplikacje webowe", "automatyzacje AI", "systemy na miarę"];
 
 const interTight = Inter_Tight({
   variable: "--font-inter-tight",
@@ -20,17 +46,62 @@ const interTight = Inter_Tight({
   weight: "variable", // wersja zmienna – grubość może płynnie przechodzić (hover linku „Zobacz ofertę”)
 });
 
-/** Znacznik „+” na przecięciu linii siatki. */
-function Cross({ side }: { side: "left" | "right" }) {
+// Drugi krój do porównania (pasek: Czcionka, data-font="geist"); ładowany zawsze, żeby przełączenie było od razu.
+const geist = Geist({
+  variable: "--font-geist",
+  subsets: ["latin", "latin-ext"],
+  weight: "variable",
+});
+
+const CROSS_ARM = 10; // zwykłe ramię (px)
+const CROSS_INNER = 18; // ramię do wnętrza kolumny w kształcie „dłuższe do wnętrza”
+const CROSS_CENTER = 14; // ramiona ku środkowi hero w kształcie „do środka” – delikatnie dłuższe
+const CROSS_HALF = CROSS_INNER; // kwadrat SVG 36 × 36, przecięcie w jego środku (hero.css: .i3-cross)
+
+/**
+ * Znacznik „+” na przecięciu linii siatki. Trzy kształty, widoczny wybiera CSS po data-crosses (pasek: Krzyżyki):
+ * - dłuższe do wnętrza – ramię ku środkowi kolumny 18 px, reszta 10 px; kolor czarny („ink”) albo akcentu („acc”)
+ *   na przemian, w szachownicę (warianty „Czarne i niebieskie”, „Ciemne”);
+ * - równe – wszystkie ramiona 10 px („Równe”, „Równe lżejsze”);
+ * - do środka – ramiona skierowane ku środkowi hero 14 px, reszta 10 px („Do środka”): w poziomie zawsze do wnętrza
+ *   kolumny, w pionie tylko na skrajnych liniach ramy – w dół pod nagłówkiem, w górę na najniższej (toward);
+ *   na liniach środkowych pion równy.
+ */
+function Cross({
+  side,
+  tone,
+  toward,
+}: {
+  side: "left" | "right";
+  tone: "ink" | "acc";
+  toward?: "down" | "up";
+}) {
+  const c = CROSS_HALF;
+  const inward = side === "left" ? 1 : -1;
+  const across = (inner: number) => {
+    const from = c - inward * CROSS_ARM;
+    const to = c + inward * inner;
+    return `M${Math.min(from, to)} ${c}H${Math.max(from, to)}`;
+  };
+  const upDown = (up: number, down: number) => `M${c} ${c - up}V${c + down}`;
+  const shapes = {
+    "i3-crossLong": across(CROSS_INNER) + upDown(CROSS_ARM, CROSS_ARM),
+    "i3-crossEven": across(CROSS_ARM) + upDown(CROSS_ARM, CROSS_ARM),
+    "i3-crossCenter":
+      across(CROSS_CENTER) +
+      upDown(toward === "up" ? CROSS_CENTER : CROSS_ARM, toward === "down" ? CROSS_CENTER : CROSS_ARM),
+  };
   return (
     <svg
       aria-hidden="true"
-      width="17"
-      height="17"
-      viewBox="0 0 17 17"
-      className={`i3-cross ${side === "left" ? "i3-crossLeft" : "i3-crossRight"}`}
+      width={2 * c}
+      height={2 * c}
+      viewBox={`0 0 ${2 * c} ${2 * c}`}
+      className={`i3-cross ${side === "left" ? "i3-crossLeft" : "i3-crossRight"} ${tone === "ink" ? "i3-crossInk" : "i3-crossAcc"}`}
     >
-      <path d="M8.5 0v17M0 8.5h17" stroke="currentColor" strokeWidth="1.5" />
+      {Object.entries(shapes).map(([shape, d]) => (
+        <path key={shape} className={shape} d={d} stroke="currentColor" strokeWidth="2" />
+      ))}
     </svg>
   );
 }
@@ -96,6 +167,27 @@ function PhotoTiles() {
 }
 
 /** Warstwy animacji hover: czarne wypełnienie i podwójny napis; dostępna nazwa w i3-sr. */
+/**
+ * Napis w dwóch warstwach liter do „rolki” po najechaniu (hover.css): A – spoczynek, B – wjeżdża od dołu. Siatka
+ * .i3-label bierze szerokość szerszej warstwy, więc pogrubienie warstwy B nie przesuwa układu. Link „Zobacz ofertę”
+ * i menu w nagłówku.
+ */
+function RollLabel({ text }: { text: string }) {
+  return (
+    <>
+      <span className="i3-label" aria-hidden="true">
+        <span className="i3-labelRow i3-labelA">
+          <Letters text={text} />
+        </span>
+        <span className="i3-labelRow i3-labelB">
+          <Letters text={text} />
+        </span>
+      </span>
+      <span className="i3-sr">{text}</span>
+    </>
+  );
+}
+
 function HoverLayers({ text }: { text: string }) {
   return (
     <>
@@ -147,6 +239,23 @@ const PHOTOS = [
     mobile: { src: "/iteracja3/hero-postac-2-mobile-kadr.webp", width: 684, height: 850 },
     orbit: { desktop: [0.5, 0.4, 0.32], mobile: [0.497, 0.457, 0.48] }, // 0.32: plakietki nie wchodzą na tytuł
   },
+  {
+    // Kadr z pliku 1152 × 864 przycięty do postaci (x 160–1003, y 55–864): ucięcie dolnych 25% wypada tuż pod
+    // skrzyżowanymi rękami. Na telefonie kadr kończy się trochę niżej rąk.
+    id: "duet",
+    alt: "Dwóch młodych mężczyzn: jeden w granatowej koszulce polo ze skrzyżowanymi rękami, drugi w białej koszulce",
+    desktop: { src: "/iteracja3/hero-duet.webp", width: 843, height: 809 },
+    mobile: { src: "/iteracja3/hero-duet-mobile-kadr.webp", width: 833, height: 662 },
+    orbit: { desktop: [0.5, 0.36, 0.46], mobile: [0.5, 0.4, 0.5] },
+  },
+  {
+    // To samo ujęcie co „lines”, ale w kolorze – te same wymiary i ten sam kadr na telefon.
+    id: "solo",
+    alt: "Młody mężczyzna w czarnej koszuli ze skrzyżowanymi rękami",
+    desktop: { src: "/iteracja3/hero-solo.webp", width: 864, height: 1152 },
+    mobile: { src: "/iteracja3/hero-solo-mobile-kadr.webp", width: 684, height: 850 },
+    orbit: { desktop: [0.5, 0.4, 0.32], mobile: [0.497, 0.457, 0.48] },
+  },
 ] as const;
 
 const IMAGE_COMMON = {
@@ -191,10 +300,23 @@ export function Hero() {
   return (
     // Atrybuty data-* podmienia skrypt przed pierwszym malowaniem (PRE_PAINT_SCRIPT) – stąd suppressHydrationWarning.
     <div
-      className={`i3-root ${interTight.variable}`}
+      className={`i3-root ${interTight.variable} ${geist.variable}`}
       data-intro="wait"
+      data-intro-mode={DEFAULT_INTRO}
       data-bg={DEFAULT_BG}
       data-photo-mode={DEFAULT_PHOTO}
+      data-accent={DEFAULT_ACCENT}
+      data-rule={DEFAULT_RULE}
+      data-crosses={DEFAULT_CROSSES}
+      data-nav={DEFAULT_NAV}
+      data-nav-text={DEFAULT_NAV_TEXT}
+      data-font={DEFAULT_FONT}
+      data-logo-font={DEFAULT_LOGO_FONT}
+      data-mark={DEFAULT_MARK}
+      data-rows={DEFAULT_ROWS}
+      data-headline={DEFAULT_HEADLINE}
+      data-glass={DEFAULT_GLASS}
+      data-contact={DEFAULT_CONTACT}
       suppressHydrationWarning
     >
       <script dangerouslySetInnerHTML={{ __html: PRE_PAINT_SCRIPT }} />
@@ -205,7 +327,7 @@ export function Hero() {
       <noscript
         dangerouslySetInnerHTML={{
           __html:
-            "<style>.i3-loader{display:none!important}.i3-photoTiles{display:none!important}" +
+            "<style>.i3-loader,.i3-introLayer{display:none!important}.i3-photoTiles{display:none!important}" +
             ".i3-root[data-intro] :is(.i3-header,.i3-wi,.i3-lead,.i3-actions,.i3-dither,.i3-waves,.i3-image)" +
             "{transform:none!important;opacity:1!important;scale:none!important;visibility:visible!important}" +
             ".i3-root[data-intro] .i3-titleMark{background-size:100% 100%!important}</style>",
@@ -220,23 +342,28 @@ export function Hero() {
           </a>
           <div className="i3-spacer" />
           <nav aria-label="Główna" className="i3-nav">
+            {/* Hover: celownik + napis według paska „Napis w menu” (data-nav-text, hover.css; szyfr – NavScramble). */}
             <a href="#uslugi" className="i3-navLink">
-              Usługi
+              <RollLabel text="Usługi" />
             </a>
             <a href="#projekty" className="i3-navLink">
-              Projekty
+              <RollLabel text="Projekty" />
             </a>
             <a href="#o-nas" className="i3-navLink">
-              O nas
+              <RollLabel text="O nas" />
+            </a>
+            <a href="#wycena" className="i3-navLink">
+              <RollLabel text="Wycena" />
             </a>
           </nav>
+          <NavScramble />
           <a href="#kontakt" className="i3-contact i3-hbtn" data-dither-sink>
             <HoverLayers text="Kontakt" />
             <ArrowBox />
           </a>
           <MobileMenu />
-          <Cross side="left" />
-          <Cross side="right" />
+          <Cross side="left" tone="acc" toward="down" />
+          <Cross side="right" tone="ink" toward="down" />
         </div>
       </header>
 
@@ -244,20 +371,37 @@ export function Hero() {
         {/* Warianty 2–4 tła: nieregularne linie od prawego górnego rogu na całej szerokości (hero.css);
             3 – niebieskie przy rogu i płynące ku lewemu dolnemu rogowi, 4 – stoją, a przechodzi przez nie fala koloru. */}
         <WavesBackground className="i3-waves" />
+        {/* Wariant 5 tła: pionowe pasy w odcieniach akcentu (StripesBackground.tsx). */}
+        <StripesBackground className="i3-stripes" />
         <div className="i3-rowTitle">
           <div className="i3-wrap i3-titleWrap" data-dither-frame="column">
             <h1 id="hero-title" className="i3-title">
               {/* Propozycja tekstu (PRODUCT.md: ostateczne teksty to otwarta decyzja): oferta + odbiorcy. */}
-              <Words text={"Strony, sklepy i\u00a0systemy"} line={0} /> <br className="i3-br" />
-              <Words text="rezerwacji dla salonów," line={1} /> <br className="i3-br" />
-              <span className="i3-titleMark">
-                <span className="i3-titleMarkText">
-                  <Words text={"gabinetów i\u00a0warsztatów."} line={2} />
+              <span className="i3-headClassic">
+                <Words text={"Strony, sklepy i\u00a0systemy"} line={0} /> <br className="i3-br" />
+                <Words text="rezerwacji dla salonów," line={1} /> <br className="i3-br" />
+                <span className="i3-titleMark">
+                  <span className="i3-titleMarkText">
+                    <Words text={"gabinetów i\u00a0warsztatów."} line={2} />
+                  </span>
+                </span>
+              </span>
+              {/* Wariant „Tworzymy” (pasek: Nagłówek): drugi wiersz zmienia się co kilka sekund; czytnik ekranu dostaje
+                  całe zdanie zamiast migającego tekstu. */}
+              <span className="i3-headRotate">
+                <span className="i3-sr">{`Tworzymy ${HEADLINE_PHRASES.slice(0, -1).join(", ")} i ${HEADLINE_PHRASES.at(-1)}.`}</span>
+                <span aria-hidden="true">
+                  <span className="i3-rotLine">
+                    <Words text="Tworzymy" line={0} />
+                  </span>
+                  <span className="i3-rotLine">
+                    <TitleRotator phrases={HEADLINE_PHRASES} first={<Words text={HEADLINE_PHRASES[0]} line={1} />} />
+                  </span>
                 </span>
               </span>
             </h1>
-            <Cross side="left" />
-            <Cross side="right" />
+            <Cross side="left" tone="ink" />
+            <Cross side="right" tone="acc" />
           </div>
         </div>
 
@@ -271,6 +415,8 @@ export function Hero() {
             <p className="i3-leadText i3-leadMobile">
               Rozmawiasz bezpośrednio z&nbsp;inżynierami, którzy piszą kod. Rezerwacje na naszym własnym systemie.
             </p>
+            <Cross side="left" tone="acc" />
+            <Cross side="right" tone="ink" />
           </div>
         </div>
 
@@ -280,20 +426,13 @@ export function Hero() {
               <HoverLayers text="Bezpłatna konsultacja" />
               <ArrowBox />
             </a>
-            {/* Napis w dwóch warstwach liter (rolka jak w wariancie 2 przycisków); warstwa B jest pogrubiona,
-                a siatka .i3-label bierze szerokość szerszej z nich, więc pogrubienie nie przesuwa układu. */}
+            {/* Rolka liter jak w przyciskach; warstwa B pogrubiona (RollLabel). */}
             <a href="#uslugi" className="i3-link" data-dither-sink>
-              <span className="i3-label" aria-hidden="true">
-                <span className="i3-labelRow i3-labelA">
-                  <Letters text="Zobacz ofertę" />
-                </span>
-                <span className="i3-labelRow i3-labelB">
-                  <Letters text="Zobacz ofertę" />
-                </span>
-              </span>
-              <span className="i3-sr">Zobacz ofertę</span>
+              <RollLabel text="Zobacz ofertę" />
               <span className="i3-linkLine" aria-hidden="true" />
             </a>
+            <Cross side="left" tone="ink" toward="up" />
+            <Cross side="right" tone="acc" toward="up" />
           </div>
         </div>
 
@@ -303,9 +442,16 @@ export function Hero() {
 
         <div className="i3-imageLayer">
           <div className="i3-imageWrap">
+            {/* Albo skręcona wstęga WebGL (Zdjęcie: „Wstęga”) – na całą kolumnę, nie tylko w polu zdjęcia. */}
+            <Ribbon />
+            {/* Szkło z rozmyciem nad wstęgą w pasach po bokach kolumny (pasek: Szkło „Rozmyte”, hero.css). */}
+            <div className="i3-sideGlass" data-side="left" aria-hidden="true" />
+            <div className="i3-sideGlass" data-side="right" aria-hidden="true" />
             {/* data-dither-fade: proporcja wys./szer. kadru zdjęcia mobilnego (670/781) – tło gaśnie od czubka postaci */}
             <div className="i3-imageBox" data-dither-fade="0.858">
               <HeroImage />
+              {/* Zamiast osoby: obracająca się kula ziemska (Zdjęcie: „Glob”, domyślnie). */}
+              <Globe />
               <PhotoTiles />
             </div>
             {/* Krążące plakietki (prototyp, przełącznik „Plakietki” w pasku) – obok pudełka zdjęcia, bez przycinania. */}

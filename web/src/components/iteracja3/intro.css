@@ -151,7 +151,7 @@
 
 /* Zakreślenie „pracują na Twój biznes.” rysowane gradientem, żeby mogło się rozciągnąć od lewej. */
 .i3-root[data-intro] .i3-titleMark {
-  background: linear-gradient(var(--acc), var(--acc)) no-repeat 0 0 / 100% 100%;
+  background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / 100% 100%;
 }
 .i3-root[data-intro="wait"] .i3-titleMark {
   background-size: 0% 100%;
@@ -244,4 +244,286 @@
   .i3-root[data-intro] :is(.i3-header, .i3-title, .i3-lead, .i3-actions, .i3-imageBox, .i3-dither, .i3-waves) {
     transition: opacity 200ms ease !important;
   }
+}
+
+/* ───────── Warianty intro 1–5 (IntroVariants.tsx, pasek: Intro) ───────── */
+/*
+ * Warstwy wszystkich wariantów są w HTML; widać tylko tę z data-intro-mode. Mozaika (.i3-loader) – tylko przy „mosaic”.
+ * Po końcu (data-intro-end), przy powrocie w sesji i przy „ogranicz ruch” żadnej warstwy nie ma.
+ */
+.i3-root:not([data-intro-mode="mosaic"]) .i3-loader {
+  display: none;
+}
+.i3-introLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+.i3-root[data-intro-mode="grid"] .i3-introGrid,
+.i3-root[data-intro-mode="ribbon"] .i3-introRibbon,
+.i3-root[data-intro-mode="curtain"] .i3-introCurtain,
+.i3-root[data-intro-mode="terminal"] .i3-introTerm,
+.i3-root[data-intro-mode="scan"] .i3-introScan {
+  display: block;
+}
+.i3-root:is([data-intro-skip], [data-intro-end]) .i3-introLayer {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .i3-introLayer {
+    display: none !important;
+  }
+}
+
+/* ── 1 · Siatka: prawdziwe linie i krzyżyki schowane, rysują się ich kopie w warstwie ── */
+.i3-root[data-intro-mode="grid"]:not([data-intro-skip]):not([data-intro-end]) {
+  --line: transparent;
+}
+.i3-root[data-intro-mode="grid"]:not([data-intro-skip]):not([data-intro-end]) .i3-cross:not(.i3-igCross) {
+  visibility: hidden;
+}
+.i3-igLine {
+  position: fixed;
+  background: var(--line-c);
+  transform-origin: 50% 50%;
+}
+.i3-igCross {
+  visibility: visible;
+  transform-origin: 50% 50%;
+}
+/* Nagłówek nie zjeżdża z góry (jego linię rysuje siatka) – treść komórek tylko się rozjaśnia. */
+.i3-root[data-intro-mode="grid"]:not([data-intro-skip]) .i3-header {
+  transform: none;
+}
+.i3-root[data-intro-mode="grid"][data-intro="wait"] .i3-headerInner > :not(.i3-cross) {
+  opacity: 0;
+}
+.i3-root[data-intro-mode="grid"][data-intro="play"] .i3-headerInner > :not(.i3-cross) {
+  transition: opacity 600ms ease;
+}
+
+/* ── 2 · Wstęga: licznik w miejscu tytułu; przy 100% wyjeżdża w górę, a słowa tytułu wchodzą od dołu ── */
+.i3-irCount {
+  position: fixed;
+  overflow: hidden;
+  padding: 0 0.1em 0.14em;
+  margin: 0 -0.1em;
+  color: var(--ink);
+  font-family: var(--font-ui), "Arial", sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+}
+.i3-irCount[data-ready] {
+  opacity: 1;
+}
+.i3-irCountIn {
+  display: block;
+  transition: transform 520ms var(--ease-in-out);
+}
+.i3-irPct {
+  margin-left: 0.06em;
+  font-size: 0.42em;
+  vertical-align: 0.95em;
+  color: var(--acc-deep);
+}
+.i3-introRibbon[data-phase="exit"] .i3-irCountIn {
+  transform: translateY(-115%);
+}
+
+/* ── 3 · Kurtyna: trzy pasy w kolorze akcentu, cięte po liniach kolumny ── */
+.i3-icPanel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--acc);
+  transition: transform 900ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+.i3-icPanel[data-side="left"] {
+  left: 0;
+  width: calc(50% - var(--col) / 2);
+}
+.i3-icPanel[data-side="center"] {
+  left: calc(50% - var(--col) / 2);
+  width: var(--col);
+  box-shadow:
+    inset 1px 0 rgb(0 0 0 / 0.16),
+    inset -1px 0 rgb(0 0 0 / 0.16);
+}
+.i3-icPanel[data-side="right"] {
+  right: 0;
+  width: calc(50% - var(--col) / 2);
+}
+.i3-introCurtain[data-phase="exit"] .i3-icPanel {
+  transform: translateY(-101%);
+}
+.i3-introCurtain[data-phase="exit"] .i3-icPanel:not([data-side="center"]) {
+  transition-delay: 110ms;
+}
+.i3-icLogo {
+  position: absolute;
+  left: var(--pad);
+  top: 30px;
+  display: block;
+  width: auto;
+  height: 20px;
+  color: var(--ink);
+}
+.i3-icLabel {
+  position: absolute;
+  right: var(--pad);
+  bottom: calc(var(--pad) + 0.4em);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.i3-icCount {
+  position: absolute;
+  left: calc(var(--pad) - 0.06em);
+  bottom: calc(var(--pad) + 0.06em); /* line-height 0,8 – cyfry wystają pod pudełko */
+  color: var(--ink);
+  font-family: var(--font-ui), "Arial", sans-serif;
+  font-size: clamp(96px, 15vw, 232px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+  line-height: 0.8;
+}
+
+/* ── 4 · Terminal: linie w monospace nad tytułem, ostatnia zamienia się w pierwsze słowo tytułu ── */
+.i3-introTerm {
+  background: var(--bg);
+  transition: background-color 450ms ease;
+}
+.i3-introTerm[data-phase="exit"] {
+  background-color: transparent;
+}
+.i3-itLog {
+  position: absolute;
+  color: var(--muted);
+  font: 500 14px/1.75 ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
+  letter-spacing: 0;
+  white-space: pre;
+  transition:
+    opacity 300ms ease,
+    transform 400ms var(--ease-out);
+}
+.i3-itLog[data-out] {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+.i3-itLine:last-child {
+  color: var(--ink);
+}
+.i3-itPrompt,
+.i3-itOk,
+.i3-itArrow {
+  color: var(--acc-deep);
+  font-weight: 700;
+}
+.i3-itCaret {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.15em;
+  margin-left: 2px;
+  vertical-align: -0.22em;
+  background: var(--ink);
+  animation: i3-itCaret 1s steps(1) infinite;
+}
+@keyframes i3-itCaret {
+  50% {
+    opacity: 0;
+  }
+}
+.i3-itWord {
+  position: absolute;
+  color: var(--ink);
+  white-space: pre;
+  visibility: hidden;
+}
+.i3-itWord[data-on] {
+  visibility: visible;
+}
+.i3-itRand {
+  color: var(--acc-deep);
+}
+/* Słowo, w które zamienia się terminal, stoi od razu na miejscu (bez wjazdu od dołu). */
+.i3-root[data-intro] .i3-wi[data-intro-keep] {
+  transform: none !important;
+  transition: none !important;
+}
+
+/* ── 5 · Skan: hero od razu w stanie końcowym, pod linią skanu rozmyte i w rastrze ── */
+.i3-root[data-intro-mode="scan"]:not([data-intro-skip]) :is(.i3-header, .i3-wi, .i3-lead, .i3-actions) {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+.i3-root[data-intro-mode="scan"]:not([data-intro-skip]) :is(.i3-dither, .i3-waves) {
+  opacity: 1;
+  transition: none;
+}
+.i3-root[data-intro-mode="scan"]:not([data-intro-skip]) .i3-image {
+  scale: none;
+  transition: none;
+}
+.i3-root[data-intro-mode="scan"]:not([data-intro-skip]) .i3-photoTiles {
+  display: none;
+}
+.i3-root[data-intro-mode="scan"]:not([data-intro-skip]) .i3-titleMark {
+  background-size: 100% 100%;
+  transition: none;
+}
+.i3-introScan {
+  --scan-y: -26px;
+}
+.i3-isBlur {
+  position: absolute;
+  top: var(--scan-y);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  backdrop-filter: blur(12px) saturate(1.15);
+  mask-image: linear-gradient(to bottom, transparent, #000 140px);
+}
+.i3-isDither {
+  position: absolute;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;
+}
+.i3-isLine {
+  position: absolute;
+  top: var(--scan-y);
+  right: 0;
+  left: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--acc);
+  box-shadow: 0 0 22px 4px rgb(var(--acc-rgb) / 0.75);
+  opacity: 0;
+}
+.i3-introScan:is([data-phase="scan"], [data-phase="exit"]) .i3-isLine {
+  opacity: 1;
+}
+.i3-isTag {
+  position: absolute;
+  right: 16px;
+  bottom: 6px;
+  padding: 4px 6px;
+  background: var(--ink);
+  color: var(--acc);
+  font: 600 11px/1 ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
+  letter-spacing: 0.08em;
+}
+/* Wstęga rośnie w czasie ładowania (warianty „Wstęga” i „Siatka”) – kafelki wejścia zdjęcia by ją zasłoniły. */
+.i3-root:is([data-intro-mode="ribbon"], [data-intro-mode="grid"]):not([data-intro-skip]) .i3-photoTiles {
+  display: none;
 }

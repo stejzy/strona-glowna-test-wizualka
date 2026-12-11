@@ -1,6 +1,6 @@
 /**
  * Logo K3Flow (kierunek „Grafik”, brand/logo/runda-3/C3 – wersja robocza, nie finalna): trzy pasy harmonogramu
- * i kwadrat potwierdzonego terminu + napis z konturów Inter Tight Bold. Kształty bez własnego koloru – dziedziczą
+ * i kwadrat potwierdzonego terminu + napis z konturów Inter Tight Bold (albo – wariant – tekst w Geist Bold). Kształty bez własnego koloru – dziedziczą
  * fill (currentColor w nagłówku, kontur i wypełnienie falą na ekranie ładowania).
  * Bez "use client": używają go i komponent serwerowy (Hero), i klienckie (IntroLoader, MobileMenu).
  */
@@ -20,7 +20,7 @@ export function LogoShapes() {
         <rect x="13.5" y="27" width="45" height="18" />
         <rect x="27" y="54" width="45" height="18" />
       </g>
-      <g transform="translate(96 0)">
+      <g className="i3-logoInter" transform="translate(96 0)">
         <g transform="translate(-4.64 0)">
           <path d="M4.64 80L4.64 8L19.81 8L19.81 39.75L20.78 39.75L46.68 8L64.9 8L38.22 40.23L65.23 80L47.02 80L27.3 50.43L19.81 59.56L19.81 80Z" />
         </g>
@@ -40,6 +40,20 @@ export function LogoShapes() {
           <path d="M14.98 80L0.29 25.98L15.46 25.98L23.82 62.31L24.31 62.31L33.05 25.98L47.89 25.98L56.73 62.07L57.21 62.07L65.43 25.98L80.55 25.98L65.86 80L50.06 80L40.78 46.03L40.11 46.03L30.83 80Z" />
         </g>
       </g>
+      {/* Wariant napisu (pasek: Logo, data-logo-font): żywy tekst w Geist Bold zamiast konturów Inter Tight.
+          100 j. → wysokość wersalików ≈ 72 j. (jak znak i litery Inter Tight); linia bazowa y = 80; x tak, by „K”
+          zaczynało się w tym samym miejscu (96 j.) mimo 6,25 j. światła przed literą. Przy −0.045em szerokość
+          wychodzi ≈ 431,6 j., więc mieści się w tym samym viewBox. */}
+      <text
+        className="i3-logoGeist"
+        x="89.75"
+        y="80"
+        fontSize="100"
+        fontWeight="700"
+        style={{ fontFamily: "var(--font-geist), sans-serif", letterSpacing: "-0.045em" }}
+      >
+        K3Flow
+      </text>
     </>
   );
 }

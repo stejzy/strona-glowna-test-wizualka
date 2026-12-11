@@ -160,12 +160,219 @@
   }
 }
 
+/* ───────── Menu w nagłówku (Usługi, Projekty, O nas) ───────── */
+/*
+ * Hover: wokół słowa zjeżdżają się cztery narożniki („celownik” – jak krzyżyki siatki i ramki kart), a napis
+ * zmienia się na pogrubiony (warstwa B). Sposób, w jaki pojawia się nowy napis – pasek „Napis w menu” (data-nav-text):
+ *   roll     – rolka jak „Zobacz ofertę”: stare litery wyjeżdżają w górę, nowe wjeżdżają od dołu jedną falą;
+ *   flip     – klapki jak na tablicy odlotów: litery po kolei obracają się wokół osi poziomej;
+ *   focus    – ostrość: stary napis rozmywa się, nowy wyostrza z lekkiego powiększenia, razem z celownikiem;
+ *   scan     – skan: pionowa kreska akcentu przejeżdża przez słowo i odsłania za sobą nowy napis;
+ *   scramble – szyfr: litery przez chwilę losują znaki w kolorze akcentu i po kolei stają na właściwych
+ *              (losowanie – NavScramble.tsx; CSS tylko podmienia warstwy).
+ */
+.i3-navLink {
+  position: relative;
+  isolation: isolate;
+}
+.i3-navLink .i3-label {
+  position: relative;
+}
+.i3-navLink .i3-labelB {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Celownik: narożniki (ramię 6 px, 1,5 px grubości) w ramce wokół słowa; zjeżdżają się z większej ramki. */
+.i3-navLink::after {
+  --c: var(--acc-deep);
+  --arm: 6px;
+  --w: 1.5px;
+  content: "";
+  position: absolute;
+  inset: 20px 16px;
+  background:
+    linear-gradient(var(--c), var(--c)) left top / var(--arm) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) left top / var(--w) var(--arm) no-repeat,
+    linear-gradient(var(--c), var(--c)) right top / var(--arm) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) right top / var(--w) var(--arm) no-repeat,
+    linear-gradient(var(--c), var(--c)) left bottom / var(--arm) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) left bottom / var(--w) var(--arm) no-repeat,
+    linear-gradient(var(--c), var(--c)) right bottom / var(--arm) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) right bottom / var(--w) var(--arm) no-repeat;
+  opacity: 0;
+  transform: scale(1.25, 1.5);
+  pointer-events: none;
+  transition:
+    transform var(--dur-hover) var(--ease-out),
+    opacity var(--dur-hover) var(--ease-out);
+}
+@media (hover: hover) {
+  .i3-navLink:is(:hover, :focus-visible)::after {
+    opacity: 1;
+    transform: none;
+    transition-duration: var(--dur-ui);
+  }
+}
+
+/* roll – rolka. */
+.i3-root[data-nav-text="roll"] .i3-navLink .i3-ch {
+  transition: transform var(--dur-hover) var(--ease-out) calc(var(--i) / var(--n) * 60ms);
+}
+.i3-root[data-nav-text="roll"] .i3-navLink .i3-labelB .i3-ch {
+  transform: translateY(110%);
+}
+@media (hover: hover) {
+  .i3-root[data-nav-text="roll"] .i3-navLink:is(:hover, :focus-visible) .i3-labelA .i3-ch {
+    transform: translateY(-110%);
+    transition: transform var(--dur-ui) var(--ease-out) calc(var(--i) / var(--n) * 120ms);
+  }
+  .i3-root[data-nav-text="roll"] .i3-navLink:is(:hover, :focus-visible) .i3-labelB .i3-ch {
+    transform: none;
+    transition: transform var(--dur-ui) var(--ease-out) calc(40ms + var(--i) / var(--n) * 120ms);
+  }
+}
+
+/* flip – klapki: stara litera odchyla się górą do przodu (0 → −90°), nowa dobija z drugiej strony (90° → 0),
+   jak ścianki obracającego się walca. Tył liter niewidoczny, więc w połowie obrotu litera znika. */
+.i3-root[data-nav-text="flip"] .i3-navLink .i3-ch {
+  backface-visibility: hidden;
+  transform: perspective(160px) rotateX(0deg);
+  transition: transform var(--dur-hover) var(--ease-out) calc(80ms + var(--i) / var(--n) * 60ms);
+}
+.i3-root[data-nav-text="flip"] .i3-navLink .i3-labelB .i3-ch {
+  transform: perspective(160px) rotateX(90deg);
+  transition-delay: calc(var(--i) / var(--n) * 60ms);
+}
+@media (hover: hover) {
+  .i3-root[data-nav-text="flip"] .i3-navLink:is(:hover, :focus-visible) .i3-labelA .i3-ch {
+    transform: perspective(160px) rotateX(-90deg);
+    transition: transform 120ms cubic-bezier(0.55, 0, 1, 0.45) calc(var(--i) / var(--n) * 160ms);
+  }
+  .i3-root[data-nav-text="flip"] .i3-navLink:is(:hover, :focus-visible) .i3-labelB .i3-ch {
+    transform: perspective(160px) rotateX(0deg);
+    transition: transform var(--dur-ui) var(--ease-out) calc(110ms + var(--i) / var(--n) * 160ms);
+  }
+}
+
+/* focus – ostrość: bez przycinania wiersza, żeby rozmycie nie urywało się na krawędziach. */
+.i3-root[data-nav-text="focus"] .i3-navLink .i3-label {
+  clip-path: none;
+}
+.i3-root[data-nav-text="focus"] .i3-navLink .i3-labelRow {
+  transition:
+    opacity var(--dur-hover) var(--ease-out),
+    filter var(--dur-hover) var(--ease-out),
+    transform var(--dur-hover) var(--ease-out);
+}
+.i3-root[data-nav-text="focus"] .i3-navLink .i3-labelB {
+  opacity: 0;
+  filter: blur(5px);
+  transform: scale(1.15);
+}
+@media (hover: hover) {
+  .i3-root[data-nav-text="focus"] .i3-navLink:is(:hover, :focus-visible) .i3-labelA {
+    opacity: 0;
+    filter: blur(3px);
+    transform: scale(0.94);
+    transition-duration: 160ms;
+  }
+  .i3-root[data-nav-text="focus"] .i3-navLink:is(:hover, :focus-visible) .i3-labelB {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+    transition-duration: 320ms;
+  }
+}
+
+/* scan – skan: warstwy przycinane z lewej (clip-path), kreska jedzie po krawędzi cięcia tą samą krzywą i znika
+   na końcu. Przy zjechaniu napis wraca tą samą drogą, bez kreski. */
+.i3-root[data-nav-text="scan"] .i3-navLink .i3-label {
+  clip-path: none;
+}
+.i3-root[data-nav-text="scan"] .i3-navLink .i3-labelRow {
+  transition: clip-path var(--dur-hover) var(--ease-in-out);
+}
+.i3-root[data-nav-text="scan"] .i3-navLink .i3-labelA {
+  clip-path: inset(-4px 0 -4px 0);
+}
+.i3-root[data-nav-text="scan"] .i3-navLink .i3-labelB {
+  clip-path: inset(-4px 100% -4px 0);
+}
+.i3-root[data-nav-text="scan"] .i3-navLink .i3-label::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: 0;
+  width: 1.5px;
+  margin-left: -0.75px;
+  background: var(--acc-deep);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .i3-root[data-nav-text="scan"] .i3-navLink:is(:hover, :focus-visible) .i3-labelA {
+    clip-path: inset(-4px 0 -4px 100%);
+    transition-duration: 340ms;
+  }
+  .i3-root[data-nav-text="scan"] .i3-navLink:is(:hover, :focus-visible) .i3-labelB {
+    clip-path: inset(-4px 0 -4px 0);
+    transition-duration: 340ms;
+  }
+  .i3-root[data-nav-text="scan"] .i3-navLink:is(:hover, :focus-visible) .i3-label::after {
+    animation:
+      i3-navScanX 340ms var(--ease-in-out) both,
+      i3-navScanFade 340ms linear both;
+  }
+}
+@keyframes i3-navScanX {
+  from {
+    left: 0;
+  }
+  to {
+    left: 100%;
+  }
+}
+@keyframes i3-navScanFade {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* scramble – szyfr: warstwy podmieniają się od razu, losowanie liter robi NavScramble.tsx (klasa .i3-chScr). */
+.i3-root[data-nav-text="scramble"] .i3-navLink .i3-labelB {
+  opacity: 0;
+}
+.i3-navLink .i3-chScr {
+  color: var(--acc-deep);
+  text-align: center;
+}
+@media (hover: hover) {
+  .i3-root[data-nav-text="scramble"] .i3-navLink:is(:hover, :focus-visible) .i3-labelA {
+    opacity: 0;
+  }
+  .i3-root[data-nav-text="scramble"] .i3-navLink:is(:hover, :focus-visible) .i3-labelB {
+    opacity: 1;
+  }
+}
+
 /* Fokus z klawiatury: od razu stan końcowy, bez animacji (Tab to częsta, szybka czynność). */
 @media (hover: hover) {
   .i3-hbtn:focus-visible:not(:hover) :is(.i3-fill, .i3-ch, .i3-arrowBox, .i3-arrowIcon),
-  .i3-link:focus-visible:not(:hover) :is(.i3-ch, .i3-linkLine) {
+  .i3-link:focus-visible:not(:hover) :is(.i3-ch, .i3-linkLine),
+  /* Menu: z prefiksem .i3-root[data-nav-text], żeby przebić reguły wariantów (te też go mają). */
+  .i3-root[data-nav-text] .i3-navLink:focus-visible:not(:hover) :is(.i3-ch, .i3-labelRow),
+  .i3-root[data-nav-text] .i3-navLink:focus-visible:not(:hover)::after {
     transition-duration: 0s;
     transition-delay: 0s;
+  }
+  .i3-root[data-nav-text] .i3-navLink:focus-visible:not(:hover) .i3-label::after {
+    animation: none;
   }
 }
 
@@ -180,6 +387,9 @@
 @media (prefers-reduced-motion: reduce) {
   .i3-link *,
   .i3-hbtn *,
+  .i3-navLink *,
+  .i3-navLink::after,
+  .i3-navLink .i3-label::after,
   .i3-button {
     transition-duration: 0s !important;
     transition-delay: 0s !important;

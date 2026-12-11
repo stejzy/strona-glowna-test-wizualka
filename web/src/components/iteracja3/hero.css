@@ -2,18 +2,37 @@
  * Style globalne z prefiksem i3- (konfiguracja Turbopacka w next.config.ts traktuje każdy *.css jako zwykły CSS, bez modułów).
  *
  * Iteracja 3 – hero, wersja błękitna.
- * Kolory: złamana chłodna biel i prawie czerń zamiast czystej bieli i czerni, akcent Sky Blue (Pantone 17-9842).
+ * Kolory: czysta biel i czysta czerń (zestaw „Czysta”, wybrany 2026-12-10 spośród sześciu), neutralne szarości, akcent Sky Blue (Pantone 17-9842).
  * Błękit jest za jasny na tekst na jasnym tle (kontrast ok. 1,4:1), więc służy wyłącznie jako tło; tekst na nim jest ciemny.
  */
 .i3-root {
-  --bg: #eef1f2;
-  --ink: #0c1518;
-  --line: #d3dadc;
-  --muted: #717b7e;
-  --body: #3d484c;
-  --ph: #e3e8e9;
-  --cross: #8d979a;
+  /* Krój pisma (data-font, pasek: Czcionka): Inter Tight domyślnie, Geist do porównania. Zmienne fontów
+     ustawiają klasy next/font na tym samym elemencie (Hero.tsx). */
+  --font-ui: var(--font-inter-tight);
+  --bg: #ffffff;
+  --ink: #000000;
+  /* Linie siatki (ramy kolumny, wierszy i nagłówka) i krzyżyki na ich przecięciach: wyraźniejsze niż włoskowe
+     szarości – strona miała za mało kontrastu. 2 px także na ekranach 1× (Chrome zaokrągla obramowania w dół). */
+  --line-c: #a6a6a6;
+  --line: var(--line-c); /* wariant intro „Siatka” chowa linie na czas rysowania (intro.css) */
+  --rule: 2px;
+  --muted: #6e6e6e;
+  --body: #333333;
+  --lead: #1a1a1a; /* tekst opisu pod tytułem – ciemniejszy niż --body (menu), bliżej czerni tytułu */
+  --ph: #f0f0f0;
+  /* Lżejsze krzyżyki („Równe lżejsze”, „Do środka”): ok. 63% drogi od tła do tekstu. */
+  --cross-soft: #5e5e5e;
   --acc: #72e1ea;
+  --acc-rgb: 114 225 234; /* to samo co --acc, dla canvasa (raster, pasy) */
+  /* Ten sam błękit, przyciemniony – na cienkie elementy na jasnym tle (krzyżyki siatki), gdzie --acc prawie ginie. */
+  --acc-deep: #11a7bb;
+  /* Podświetlenie tytułu (tło i tekst) – przy akcencie „Kobalt” tekst biały. */
+  --mark: var(--acc);
+  --mark-ink: var(--ink);
+  /* Tła z canvasa (trójki RGB): linie wariantów 2 / 2b oraz tło i kropki rastra (wariant 1). */
+  --wave-rgb: 0 0 0;
+  --dither-bg: 255 255 255;
+  --dither-dot: 240 240 240;
   /* Kolor przycisków (Kontakt, Bezpłatna konsultacja); w wariancie tła 2 pomarańczowy. */
   --btn: var(--acc);
   /* Pusty pas na dole hero (tu może później wejść przesuwający się pasek). */
@@ -44,9 +63,31 @@
   overflow: hidden;
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-inter-tight), "Arial", sans-serif;
+  font-family: var(--font-ui), "Arial", sans-serif;
   font-size: 17px;
   line-height: 1.5;
+}
+
+/* Geist jest szerszy i luźniejszy niż Inter Tight – ciaśniejsze odstępy między literami, żeby był podobnie zwarty.
+   Tekst bez własnego letter-spacing (opis, przyciski, menu) dziedziczy -0.01em z .i3-root. */
+.i3-root[data-font="geist"] {
+  --font-ui: var(--font-geist);
+  letter-spacing: -0.01em;
+}
+.i3-root[data-font="geist"] .i3-title {
+  letter-spacing: -0.055em;
+}
+.i3-root[data-font="geist"] :is(.i3-logo, .i3-menuLogo, .i3-menuLink) {
+  letter-spacing: -0.045em;
+}
+.i3-root[data-font="geist"] .i3-contact {
+  letter-spacing: 0.025em;
+}
+
+/* Napis w logo (pasek: Logo, data-logo-font): kontury Inter Tight albo tekst Geist – Logo.tsx rysuje oba, widać jeden. */
+.i3-root:not([data-logo-font="geist"]) .i3-logoGeist,
+.i3-root[data-logo-font="geist"] .i3-logoInter {
+  display: none;
 }
 
 .i3-root a {
@@ -58,12 +99,9 @@
   outline-offset: 3px;
 }
 /* Elementy nagłówka stykają się z górną krawędzią ekranu – obrys do środka, inaczej jego góra jest ucięta.
-   Na czarnej kurtynie (fokus = stan hover) obrys w kolorze akcentu. */
+   Kontakt przy fokusie pokazuje stan hover (kurtyna w kolorze akcentu) – obrys ciemny, jak wszędzie. */
 .i3-header :focus-visible {
   outline-offset: -5px;
-}
-.i3-header .i3-hbtn:focus-visible {
-  outline-color: var(--acc);
 }
 .i3-root ::selection {
   background: var(--acc);
@@ -97,21 +135,64 @@
   box-sizing: border-box;
   max-width: var(--col);
   margin: 0 auto;
-  border-left: 1px solid var(--line);
-  border-right: 1px solid var(--line);
+  border-left: var(--rule) solid var(--line);
+  border-right: var(--rule) solid var(--line);
 }
 
+/* Pasek wariantów „Linie: 1 px” – ten sam kolor, cieńsze linie; krzyżyki zostają grube (to one niosą akcent). */
+.i3-root[data-rule="1"] {
+  --rule: 1px;
+}
+
+/*
+ * Krzyżyk (Cross w Hero.tsx): kwadrat SVG 36 × 36 z przecięciem w środku, na osi linii – pozycje liczone od krawędzi
+ * pola (bez ramki), ramka ma grubość --rule. Czarne i w kolorze akcentu na przemian.
+ * z-index 4: nad wszystkim w hero – kulą (1), płótnem plakietek (2) i kafelkami wejścia (3); pod paskiem wariantów (50).
+ */
 .i3-cross {
   position: absolute;
-  bottom: -9px;
-  z-index: 1;
-  color: var(--cross);
+  bottom: calc(-18px - var(--rule) / 2);
+  z-index: 4;
+  pointer-events: none; /* przezroczysty róg kwadratu nie łapie przeciągania orbit */
+}
+.i3-crossInk {
+  color: var(--ink);
+}
+.i3-crossAcc {
+  color: var(--acc-deep);
+}
+/*
+ * Pasek wariantów „Krzyżyki”: „Ciemne” – wszystkie w kolorze tekstu; „Równe” – zwykłe „+” o równych ramionach (10 px),
+ * ciemne; „Równe lżejsze” – to samo, cieńsze i jaśniejsze; „Do środka” – lżejsze, ramię do wnętrza kolumny 14 px,
+ * a na skrajnych liniach ramy (pod nagłówkiem, najniższa) także ramię pionowe ku środkowi hero.
+ */
+.i3-root:not([data-crosses="mixed"]) .i3-crossAcc {
+  color: var(--ink);
+}
+.i3-crossEven,
+.i3-crossCenter,
+.i3-root:is([data-crosses="even"], [data-crosses="even-light"], [data-crosses="center"]) .i3-crossLong {
+  display: none;
+}
+.i3-root:is([data-crosses="even"], [data-crosses="even-light"]) .i3-crossEven,
+.i3-root[data-crosses="center"] .i3-crossCenter {
+  display: inline;
+}
+.i3-root:is([data-crosses="even-light"], [data-crosses="center"]) .i3-cross {
+  color: var(--cross-soft);
+}
+.i3-root:is([data-crosses="even-light"], [data-crosses="center"]) .i3-cross path {
+  stroke-width: 1.5;
+}
+/* „Brak” – same linie siatki, bez krzyżyków. */
+.i3-root[data-crosses="none"] .i3-cross {
+  display: none;
 }
 .i3-crossLeft {
-  left: -9px;
+  left: calc(-18px - var(--rule) / 2);
 }
 .i3-crossRight {
-  right: -9px;
+  right: calc(-18px - var(--rule) / 2);
 }
 
 /* ───────── Nagłówek ───────── */
@@ -151,16 +232,31 @@
   left: 0;
   display: block;
 }
-.i3-root:is([data-bg="2"], [data-bg="3"], [data-bg="4"]) .i3-waves {
+.i3-root:is([data-bg="2"], [data-bg="2b"], [data-bg="3"], [data-bg="4"]) .i3-waves {
   display: block;
 }
-.i3-root:is([data-bg="2"], [data-bg="3"], [data-bg="4"]) .i3-dither {
+.i3-root:is([data-bg="0"], [data-bg="2"], [data-bg="2b"], [data-bg="3"], [data-bg="4"], [data-bg="5"]) .i3-dither {
   display: none;
 }
+/*
+ * Wariant 2b: te same linie co 2, ale tylko w kolumnie treści (między pionowymi liniami siatki) – boczne pasy i pusty
+ * pas na dole (.i3-rowEmpty) bez linii – i bez zanikania: bez maski ku dołowi, a krycie linii stałe
+ * (WavesBackground, tryb „flat”). Na telefonie pustego pasa nie ma (display: none), więc tam dół bez przycięcia.
+ */
+.i3-root[data-bg="2b"] .i3-waves {
+  clip-path: inset(0 calc(50% - var(--col) / 2) var(--empty-row));
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+@media (max-width: 860px) {
+  .i3-root[data-bg="2b"] .i3-waves {
+    clip-path: inset(0 calc(50% - var(--col) / 2));
+  }
+}
 /* Każdy wariant ma swoje zdjęcie (HeroImage w Hero.tsx): raster – z kafelkami, warianty z liniami – sama postać.
-   data-bg ustawia HTML z serwera (domyślnie 2) i skrypt przed pierwszym malowaniem (zapisany wybór). */
-.i3-root:not([data-bg="2"], [data-bg="3"], [data-bg="4"]) .i3-photo[data-photo="lines"],
-.i3-root:is([data-bg="2"], [data-bg="3"], [data-bg="4"]) .i3-photo[data-photo="raster"] {
+   data-bg ustawia HTML z serwera (domyślnie 2b) i skrypt przed pierwszym malowaniem (zapisany wybór). */
+.i3-root:not([data-bg="0"], [data-bg="2"], [data-bg="2b"], [data-bg="3"], [data-bg="4"], [data-bg="5"]) .i3-photo[data-photo="lines"],
+.i3-root:is([data-bg="0"], [data-bg="2"], [data-bg="2b"], [data-bg="3"], [data-bg="4"], [data-bg="5"]) .i3-photo[data-photo="raster"] {
   display: none;
 }
 /* Przełącznik wariantu tła (prototyp) – na dole, na środku (lewy róg zajmuje wskaźnik Next.js w trybie dev). */
@@ -189,6 +285,10 @@
 .i3-root[data-intro="wait"] .i3-bgBar {
   opacity: 0;
   visibility: hidden;
+}
+/* Klawisz H (BgVariantBar) chowa cały pasek. */
+.i3-root[data-bar-hidden] .i3-bgBar {
+  display: none;
 }
 .i3-bgBarGroup {
   display: flex;
@@ -227,12 +327,39 @@
   background: var(--ink);
   color: var(--bg);
 }
+/* Suwak w pasku (Szkło: przezroczystość, rozmycie) – etykieta, suwak i wartość w jednym wierszu. */
+.i3-bgBarRange {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.i3-bgBarRange input {
+  width: 96px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+.i3-bgBarRange input:disabled {
+  cursor: not-allowed;
+}
+.i3-bgBarRange:has(input:disabled) {
+  color: var(--muted);
+}
+.i3-bgBarRange output {
+  min-width: 3.2em;
+  font-variant-numeric: tabular-nums;
+}
 
+/* z-index 2 (hero ma 1): dolne ramiona krzyżyków nagłówka wystają w hero i nie mogą chować się pod jego tłem z linii. */
 .i3-header {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   flex: none;
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--rule) solid var(--line);
   /* Stały kolor: nagłówek przykrywa tło z kropkami (to rysuje się pod nim, gdy rama zmierzyła się w trakcie wjazdu). */
   background: var(--bg);
 }
@@ -249,7 +376,7 @@
   box-sizing: border-box;
   min-width: 160px;
   padding: 0 var(--pad);
-  border-right: 1px solid var(--line);
+  border-right: var(--rule) solid var(--line);
   font-weight: 700;
   font-size: 24px;
   letter-spacing: -0.03em;
@@ -274,8 +401,10 @@
 .i3-navLink {
   display: flex;
   align-items: center;
-  padding: 0 28px;
-  border-left: 1px solid var(--line);
+  /* 4 linki (z „Wyceną”): 28 px od ok. 1030 px szerokości okna, płynnie do 18 px przy 861 px – inaczej menu
+     na wąskim desktopie dotyka logo (układ „po prawej”) albo wchodzi pod Kontakt („na środku”). */
+  padding: 0 clamp(18px, (100vw - 861px) * 0.06 + 18px, 28px);
+  border-left: var(--rule) solid var(--line);
   font-weight: 500;
   font-size: 16px;
   text-decoration: none;
@@ -284,19 +413,44 @@
     background 0.2s,
     color 0.2s;
 }
-.i3-navLink:hover {
-  background: var(--ph);
-  color: var(--ink) !important;
+
+/*
+ * Wariant „Menu na środku” (pasek: Menu, data-nav): trzy równe kolumny siatki – logo przy lewym brzegu, menu na środku
+ * kolumny, Kontakt przy prawym. Środkowa kolumna ma szerokość menu, boczne dzielą resztę po równo, więc menu stoi
+ * dokładnie pośrodku (przy wąskim ekranie boczne rosną nierówno, ale nic na siebie nie wchodzi). Menu z obu stron
+ * zamknięte linią siatki. Na telefonie menu i Kontakt są schowane – zostaje zwykły układ.
+ */
+@media (min-width: 861px) {
+  .i3-root[data-nav="center"] .i3-headerInner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .i3-root[data-nav="center"] .i3-spacer {
+    display: none;
+  }
+  .i3-root[data-nav="center"] .i3-logo {
+    justify-self: start;
+  }
+  .i3-root[data-nav="center"] .i3-contact {
+    justify-self: end;
+  }
+  .i3-root[data-nav="center"] .i3-navLink:last-child {
+    border-right: var(--rule) solid var(--line);
+  }
 }
 
-/* Kontakt w nagłówku – spokojniejszy niż główny przycisk w hero (jedno główne CTA na ekranie): bez wypełnienia,
-   tylko linia siatki i czarny kwadrat ze strzałką; po najechaniu ta sama kurtyna co w przycisku. */
+/*
+ * Kontakt w nagłówku – odwrotność głównego przycisku w hero: w spoczynku wygląda jak „Bezpłatna konsultacja” po
+ * najechaniu (czarny, biały napis, kwadrat w kolorze akcentu z czarną strzałką), a po najechaniu jak ona w spoczynku –
+ * kurtyna w kolorze akcentu podnosi się od dołu, napis ciemnieje, kwadrat robi się czarny z jasną strzałką (hover.css).
+ */
 .i3-contact {
+  background: var(--ink);
   display: flex;
   align-items: center;
   gap: 48px;
   padding: 0 16px 0 28px;
-  border-left: 1px solid var(--line);
+  border-left: var(--rule) solid var(--line);
   font-weight: 600;
   font-size: 16px;
   letter-spacing: 0.04em;
@@ -306,8 +460,27 @@
   --box-r: 16px;
   --box-s: 48px;
 }
+.i3-header .i3-contact {
+  color: #fff; /* napis w spoczynku (warstwa A) – jak przycisk w hero po najechaniu */
+}
+.i3-contact.i3-hbtn {
+  --on: var(--btn-ink, var(--ink)); /* napis po najechaniu (warstwa B) – jak przycisk w hero w spoczynku */
+}
+.i3-contact .i3-fill {
+  background: var(--btn);
+}
+.i3-contact .i3-arrowBox {
+  background: var(--btn);
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .i3-header .i3-contact:is(:hover, :focus-visible) .i3-arrowBox {
+    background: var(--ink);
+    color: var(--bg);
+  }
+}
 
-/* Czarny kwadrat ze strzałką (Kontakt w nagłówku i przycisk w hero). Animacje po najechaniu: hover.css. */
+/* Kwadrat ze strzałką (przycisk w hero – czarny; Kontakt w nagłówku – w kolorze akcentu, wyżej). Hover: hover.css. */
 .i3-arrowBox {
   display: flex;
   flex: none;
@@ -325,7 +498,7 @@
   align-items: center;
   justify-content: center;
   border: 0;
-  border-left: 1px solid var(--line);
+  border-left: var(--rule) solid var(--line);
   background: transparent;
   color: var(--ink);
   cursor: pointer;
@@ -344,14 +517,14 @@
 .i3-row {
   position: relative;
   flex: none;
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--rule) solid var(--line);
 }
 
 .i3-rowTitle {
   position: relative;
   display: flex;
   flex-direction: column;
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--rule) solid var(--line);
 }
 
 .i3-titleWrap {
@@ -388,12 +561,101 @@
   z-index: -1;
   margin-left: -0.1em;
   padding: 0 0.1em;
-  background: var(--acc);
+  background: var(--mark);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
 .i3-titleMarkText {
   position: relative;
+  color: var(--mark-ink);
+}
+
+/*
+ * Treść tytułu (data-headline, pasek: Nagłówek): klasyczna albo „Tworzymy” + zmieniająca się fraza (TitleRotator).
+ * Oba warianty są w jednym <h1>; niewybrany ukryty (display: none – znika też z czytnika ekranu).
+ */
+.i3-root:not([data-headline="rotate"]) .i3-headRotate,
+.i3-root[data-headline="rotate"] .i3-headClassic {
+  display: none;
+}
+/* Zawsze dwa wiersze: „Tworzymy” i fraza – także na telefonie, gdzie .i3-br są wyłączone. */
+.i3-rotLine {
+  display: block;
+}
+/* Fraza: szerokość tekstu (inline-block), zawsze w jednym wierszu; zmienia się pisaniem z kursorem (TitleRotator). */
+.i3-rot {
+  display: inline-block;
+  vertical-align: top;
+  white-space: nowrap;
+}
+/* Tytuł „Tworzymy” w tym samym rozmiarze co klasyczny i grubszy (700 zamiast 600). Najdłuższa fraza („oprogramowanie
+   dedykowane”) wchodzi wtedy na pole wstęgi / kuli – tytuł leży nad nimi, wstęga faluje pod spodem. */
+.i3-root[data-headline="rotate"] .i3-title {
+  font-weight: 700;
+}
+/*
+ * Na telefonie fraza nigdy się nie łamie: tytuł ma zwykły rozmiar, chyba że najdłuższa fraza (ok. 8,3 em w Geist
+ * plus 0,2 em podświetlenia) nie zmieściłaby się w kolumnie – wtedy maleje (bardzo wąskie ekrany, ok. 320 px).
+ */
+@media (max-width: 860px) {
+  .i3-root[data-headline="rotate"] .i3-title {
+    font-size: min(clamp(34px, 1.5vw + 28px, 41px), (100cqw - 2 * var(--pad)) / 8.6);
+  }
+}
+@media (max-width: 860px) and (max-height: 620px) {
+  .i3-root[data-headline="rotate"] .i3-title {
+    font-size: min(29px, (100cqw - 2 * var(--pad)) / 8.6);
+  }
+}
+
+/* Pisanie: kursor w kolorze akcentu; mruga, gdy fraza stoi, a w trakcie pisania świeci stale. */
+.i3-rotCaret {
+  display: inline-block;
+  width: 0.07em;
+  height: 0.78em;
+  margin-left: 0.05em;
+  vertical-align: -0.02em;
+  background: var(--acc-deep);
+  animation: i3-caret 1s steps(1) infinite;
+}
+.i3-rotCaret[data-busy] {
+  animation: none;
+}
+@keyframes i3-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Pasek „Podświetlenie: Bez” – ostatni wiersz tytułu bez tła akcentu, w kolorze tekstu (także w animacji wejścia). */
+.i3-root[data-mark="none"] {
+  --mark: transparent;
+  --mark-ink: var(--ink);
+}
+
+/*
+ * Pasek „Podział: Bez linii” – bez linii pod tytułem i pod opisem oraz bez krzyżyków na nich. Linia zostaje
+ * przezroczysta (nie znika), więc wysokości wierszy i położenie treści się nie zmieniają.
+ */
+.i3-root[data-rows="none"] :is(.i3-rowTitle, .i3-rowTitle + .i3-row) {
+  border-bottom-color: transparent;
+}
+.i3-root[data-rows="none"] :is(.i3-titleWrap, .i3-lead) > .i3-cross {
+  display: none;
+}
+/* Bez linii odstępy pod nimi są za duże – tytuł, opis i przyciski bliżej siebie (ok. 24 i 32 px zamiast 64 i 52 px
+   przy pełnej wysokości okna). Tylko desktop: na telefonie odstępy są już ciasne (media query niżej). */
+@media (min-width: 861px) {
+  .i3-root[data-rows="none"] .i3-titleWrap {
+    padding-bottom: clamp(16px, 2.6svh, 24px);
+  }
+  .i3-root[data-rows="none"] .i3-lead {
+    padding-top: 0;
+    padding-bottom: clamp(10px, 1.8svh, 16px);
+  }
+  .i3-root[data-rows="none"] .i3-actions {
+    padding-top: clamp(10px, 1.8svh, 16px);
+  }
 }
 
 .i3-lead {
@@ -405,7 +667,7 @@
   margin: 0;
   font-size: clamp(16px, var(--col) * 0.0149, 19px);
   line-height: 1.5;
-  color: var(--body);
+  color: var(--lead);
   text-wrap: pretty; /* bez jednego słowa w ostatnim wierszu */
 }
 /* Krótszy opis tylko na telefonie (≤ 860 px). */
@@ -434,6 +696,7 @@
   font-weight: 600;
   font-size: var(--btn-font);
   text-decoration: none;
+  color: var(--btn-ink, var(--ink)); /* napis na kolorze akcentu: ciemny na Sky Blue, biały na kobalcie */
   --box-r: calc(var(--btn-h) * 0.143);
   --box-s: calc(var(--btn-h) - 16px);
 }
@@ -499,8 +762,142 @@
  * data-photo-mode na .i3-root (przełącznik „Zdjęcie” w pasku prototypu).
  */
 .i3-root[data-photo-mode="new"] .i3-photo:not([data-photo="osoba"]),
-.i3-root:not([data-photo-mode="new"]) .i3-photo[data-photo="osoba"] {
+.i3-root:not([data-photo-mode="new"]) .i3-photo[data-photo="osoba"],
+.i3-root[data-photo-mode="duet"] .i3-photo:not([data-photo="duet"]),
+.i3-root:not([data-photo-mode="duet"]) .i3-photo[data-photo="duet"],
+.i3-root[data-photo-mode="solo"] .i3-photo:not([data-photo="solo"]),
+.i3-root:not([data-photo-mode="solo"]) .i3-photo[data-photo="solo"],
+.i3-root[data-photo-mode="none"] .i3-photo,
+.i3-root[data-photo-mode="globe"] .i3-photo,
+.i3-root[data-photo-mode="ribbon"] .i3-photo,
+.i3-root:not([data-photo-mode="globe"]) .i3-globe,
+.i3-root:not([data-photo-mode="ribbon"]) .i3-ribbon {
   display: none;
+}
+/* Kula ziemska (Globe.tsx): płótno tylko na obrysie kuli, w polu zdjęcia; plakietki 3D (2) krążą nad nią. */
+.i3-globe {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.i3-globe canvas {
+  position: absolute;
+  display: block;
+}
+/* Przy wstędze tytuł nad nią – szeroki wariant „Po liniach” przechodzi za końcówką pierwszego wiersza. */
+.i3-root[data-photo-mode="ribbon"] .i3-title {
+  z-index: 2;
+}
+/* Wstęga (Ribbon.tsx): płótno na całą kolumnę – od linii nagłówka do linii pod przyciskami; wstęga sięga za nie. */
+.i3-ribbon {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.i3-ribbon canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/*
+ * Na desktopie płótno wstęgi sięga też pod nagłówek i w prawy pas za kolumną (do krawędzi okna; nadmiar przycina
+ * .i3-root). Tam fala tylko delikatnie prześwituje, w obu miejscach tak samo (--ribbon-glass): pod nagłówkiem przez
+ * jego półprzezroczyste tło, w prawym pasie przez maskę płótna. Maska: pierwsza warstwa – pełna w kolumnie (płótno
+ * ma szerokość (kolumna + okno) / 2, więc prawa rama wypada na 200% − 100vw), druga – pełna pod nagłówkiem, niżej
+ * --ribbon-glass; warstwy się sumują, więc róg pod nagłówkiem nie blednie podwójnie.
+ * Pionowe ramy kolumny (.i3-imageWrap::after) rysują się nad wstęgą.
+ */
+@media (min-width: 861px) {
+  .i3-root[data-photo-mode="ribbon"] {
+    --ribbon-glass: 0.3;
+  }
+  .i3-ribbon {
+    top: calc(-80px - var(--rule));
+    right: calc(50% - 50vw);
+    mask-image:
+      linear-gradient(to right, #000 calc(200% - 100vw), transparent calc(200% - 100vw)),
+      linear-gradient(
+        to bottom,
+        #000 calc(80px + var(--rule)),
+        rgb(0 0 0 / var(--ribbon-glass)) calc(80px + var(--rule))
+      );
+  }
+  .i3-root[data-photo-mode="ribbon"] .i3-header {
+    background: color-mix(in srgb, var(--bg) calc(100% - var(--ribbon-glass) * 100%), transparent);
+  }
+  /*
+   * Kontakt nad wstęgą (pasek: Kontakt, data-contact) – ciemny i wyraźny niezależnie od suwaka przezroczystości:
+   * ciemne szkło (czerń 88%), pełna czerń albo pełny granat z palety wstęgi (Ribbon.tsx, TONES.dark.deep).
+   */
+  .i3-root[data-photo-mode="ribbon"][data-contact="glass"] .i3-header .i3-contact {
+    background: rgb(0 0 0 / 0.88);
+  }
+  .i3-root[data-photo-mode="ribbon"][data-contact="navy"] .i3-header .i3-contact {
+    background: #0d214d;
+  }
+  .i3-root[data-photo-mode="ribbon"] .i3-imageWrap::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-left: var(--rule) solid var(--line);
+    border-right: var(--rule) solid var(--line);
+    pointer-events: none;
+  }
+}
+/*
+ * Pasek „Szkło: Rozmyte” (data-glass="blur"): nagłówek i pasy po bokach kolumny oprócz przezroczystości rozmywają
+ * wstęgę pod sobą – linki w menu są czytelniejsze. W pasach bocznych wstęga nie jest wtedy przygaszana maską, tylko
+ * przykrywa ją takie samo szkło jak nagłówek (.i3-sideGlass, Hero.tsx). Tylko desktop – na telefonie nie ma pasów.
+ */
+.i3-sideGlass {
+  display: none;
+}
+@media (min-width: 861px) {
+  .i3-root[data-photo-mode="ribbon"][data-glass="blur"] .i3-header {
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+  }
+  .i3-root[data-photo-mode="ribbon"][data-glass="blur"] .i3-ribbon {
+    mask-image: none;
+  }
+  .i3-root[data-photo-mode="ribbon"][data-glass="blur"] .i3-sideGlass {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 1; /* nad wstęgą (wcześniej w drzewie), pod ramami kolumny (.i3-imageWrap::after, z-index 2) */
+    display: block;
+    width: calc(50vw - 50%);
+    background: color-mix(in srgb, var(--bg) calc(100% - var(--ribbon-glass) * 100%), transparent);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+    pointer-events: none;
+  }
+  .i3-sideGlass[data-side="left"] {
+    right: 100%;
+  }
+  /*
+   * Poziome linie siatki (dolne krawędzie wierszy) zostają zwykłe – rysują się nad wstęgą i nad szkłem w pasach
+   * bocznych, tak jak pionowe ramy kolumny (.i3-imageWrap::after). Wiersze nie mają tła, więc wstęgi nie zasłaniają.
+   */
+  .i3-root[data-photo-mode="ribbon"] :is(.i3-rowTitle, .i3-row) {
+    z-index: 2;
+  }
+  .i3-sideGlass[data-side="right"] {
+    left: 100%;
+  }
+}
+.i3-root {
+  --glass-blur: 18px;
+}
+
+/* Bez zdjęcia na telefonie nie zostawiamy pustego pola pod przyciskami. */
+@media (max-width: 860px) {
+  .i3-root[data-photo-mode="none"] .i3-imageLayer {
+    display: none;
+  }
 }
 
 .i3-image {
@@ -544,10 +941,10 @@
   align-items: center;
   gap: 10px;
   padding: 7px 16px 7px 7px;
-  border: 1px solid rgb(12 21 24 / 0.16);
+  border: 1px solid rgb(var(--wave-rgb) / 0.16);
   border-radius: 12px;
-  background: #f7f9f9;
-  box-shadow: 0 6px 16px rgb(12 21 24 / 0.08);
+  background: color-mix(in srgb, var(--bg) 50%, #fff);
+  box-shadow: 0 6px 16px rgb(var(--wave-rgb) / 0.08);
   color: var(--ink);
   font-size: 17px;
   font-weight: 500;
@@ -586,7 +983,7 @@
   flex-direction: column;
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-inter-tight), "Arial", sans-serif;
+  font-family: var(--font-ui), "Arial", sans-serif;
   opacity: 0;
   translate: 0 -8px;
   transition:
@@ -614,7 +1011,7 @@
   align-items: stretch;
   justify-content: space-between;
   height: 64px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--rule) solid var(--line);
 }
 .i3-menuLogo {
   display: flex;
@@ -630,7 +1027,7 @@
   justify-content: center;
   width: 64px;
   border: 0;
-  border-left: 1px solid var(--line);
+  border-left: var(--rule) solid var(--line);
   background: transparent;
   color: var(--ink);
   cursor: pointer;
@@ -644,7 +1041,7 @@
   align-items: center;
   min-height: 64px;
   padding: 0 20px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--rule) solid var(--line);
   font-weight: 600;
   font-size: 28px;
   letter-spacing: -0.03em;
@@ -782,7 +1179,7 @@
     position: relative;
     flex: 1 1 auto;
     min-height: var(--photo-min);
-    border-bottom: 1px solid var(--line);
+    border-bottom: var(--rule) solid var(--line);
   }
   .i3-imageWrap {
     position: absolute;
@@ -880,4 +1277,48 @@
   .i3-menu {
     transition: none;
   }
+}
+
+/*
+ * Wariant tła 5 („Pasy”, StripesBackground.tsx): pionowe pasy w odcieniach akcentu na całym hero, pod tekstem
+ * i zdjęciem. Dolny pusty pas (.i3-rowEmpty) zostaje bez pasów.
+ */
+.i3-stripes {
+  position: absolute;
+  inset: 0 0 var(--empty-row);
+  z-index: 0;
+  display: none;
+  pointer-events: none;
+}
+.i3-stripes canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+}
+.i3-root[data-bg="5"] .i3-stripes {
+  display: block;
+}
+@media (max-width: 860px) {
+  .i3-stripes {
+    inset: 0;
+  }
+}
+
+/*
+ * Akcent „Kobalt” (data-accent="blue"): głęboki błękit z inspiracji zamiast Sky Blue. Jest ciemny, więc tekst na nim
+ * (przycisk, podświetlenie tytułu, zaznaczenie, ikony plakietek) biały.
+ */
+.i3-root[data-accent="blue"] {
+  --acc: #2f5bff;
+  --acc-rgb: 47 91 255;
+  --btn-ink: #fff;
+  --mark: var(--acc);
+  --mark-ink: #fff;
+}
+.i3-root[data-accent="blue"] ::selection {
+  color: #fff;
+}
+.i3-root[data-accent="blue"] .i3-orbitIcon {
+  color: #fff;
 }

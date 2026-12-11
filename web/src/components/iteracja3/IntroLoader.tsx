@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { IntroVariants } from "./IntroVariants";
+import { endIntro, INTRO_SEEN_KEY, introModeOf, introSlow, playHero, shouldSkipIntro, startSlowMotion } from "./introShared";
 import { LOGO_HEIGHT, LOGO_TOP, LOGO_WIDTH, LogoShapes } from "./Logo";
 
 /**
@@ -14,6 +16,7 @@ import { LOGO_HEIGHT, LOGO_TOP, LOGO_WIDTH, LogoShapes } from "./Logo";
  * fonty i widoczne zdjęcie hero. Do czasu ich wczytania postęp zatrzymuje się na 92%.
  * Tylko pierwsze wejście w sesji; klik, klawisz, kółko albo dotyk kończą ładowanie od razu.
  * Powrót w tej samej sesji i „ogranicz ruch” – bez ekranu ładowania (skrypt w Hero.tsx + intro.css).
+ * To wariant „Mozaika” paska Intro (data-intro-mode="mosaic"); pozostałe warianty – IntroVariants.tsx.
  */
 
 const MIN_MS = 1200;
@@ -21,7 +24,7 @@ const MAX_MS = 4000; // bezpiecznik: po takim czasie kończymy bez względu na z
 const TICK_MS = 60; // kostki zapalają się skokowo, co tyle ms
 const FILLED_HOLD_MS = 250; // chwila na wypełnionym logo przed przelotem
 const MOVE_MS = 700; // przelot logo na miejsce w nagłówku
-const SEEN_KEY = "i3-intro-seen"; // sessionStorage: ekran ładowania tylko przy pierwszym wejściu w sesji
+const SEEN_KEY = INTRO_SEEN_KEY;
 /** Logo w etykiecie (viewBox 200 × 100): szerokość 160 j., wyśrodkowane; fala wypełnia je od y ≈ 72 do 16. */
 const LD_LOGO_SCALE = 160 / LOGO_WIDTH;
 const LD_LOGO_TRANSFORM = `translate(${(200 - LOGO_WIDTH * LD_LOGO_SCALE) / 2} ${
@@ -124,7 +127,8 @@ const WAVE_PATH = "M0 4 Q25 0 50 4 T100 4 T150 4 T200 4 T250 4 T300 4 T350 4 T40
  * nagłówek jest jeszcze wysunięty w górę (data-intro="wait"), więc doliczamy jego przesunięcie.
  */
 function flyToHeaderLogo(svg: SVGSVGElement, letters: SVGGraphicsElement, root: HTMLElement) {
-  const logo = root.querySelector<HTMLElement>(".i3-logo");
+  // Nagłówek ma dwa układy (klasyczny i centralny) – celem jest logo z tego, który jest widoczny.
+  const logo = Array.from(root.querySelectorAll<HTMLElement>(".i3-logo")).find((el) => el.getClientRects().length > 0);
   const header = root.querySelector<HTMLElement>(".i3-header");
   if (!logo || !header) return;
   const range = document.createRange();
@@ -160,22 +164,9 @@ function LoaderRun({ onFinish }: { onFinish: () => void }) {
     const root = el?.closest<HTMLElement>(".i3-root");
     if (!el || !cellsEl || !labelEl || !root) return;
 
-    // Powrót w tej samej sesji albo „ogranicz ruch”: bez ekranu ładowania, od razu wejście hero.
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem(SEEN_KEY) !== null;
-    } catch {}
-    if (seen || root.dataset.introSkip !== undefined || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      // Dwie klatki: stan „wait” musi zostać raz wyliczony, inaczej przejścia wejścia się nie odpalą.
-      // onFinish dopiero razem z „play” – wcześniejsze odmontowanie anulowałoby tę klatkę w sprzątaniu.
-      let raf = requestAnimationFrame(() => {
-        raf = requestAnimationFrame(() => {
-          root.dataset.intro = "play";
-          onFinish();
-        });
-      });
-      return () => cancelAnimationFrame(raf);
-    }
+    // Inny wariant intro albo bez ekranu ładowania (powrót w sesji, „ogranicz ruch”) – nic tu nie robimy.
+    if (introModeOf(root) !== "mosaic" || shouldSkipIntro(root)) return;
+    startSlowMotion(root);
 
     // Mozaika zależy od rozmiaru okna, więc kostki tworzymy dopiero tutaj, bezpośrednio w DOM.
     const random = seededRandom(MOSAIC_SEED);
@@ -276,19 +267,22 @@ function LoaderRun({ onFinish }: { onFinish: () => void }) {
       setPhase("move");
       root.dataset.intro = "play";
       html.style.overflow = prevOverflow;
-      const moveMs = MOVE_MS;
+      const moveMs = MOVE_MS * introSlow(); // przelot to przejście CSS – zwalnia je startSlowMotion
       timers.push(
         // Nazwa doleciała: napis w nagłówku pojawia się w jej miejsce.
         window.setTimeout(() => {
           delete root.dataset.logo;
           setPhase("exit");
         }, moveMs),
-        window.setTimeout(onFinish, moveMs + 300),
+        window.setTimeout(() => {
+          endIntro(root);
+          onFinish();
+        }, moveMs + 300),
       );
     };
 
     const frame = (now: number) => {
-      const elapsed = now - t0;
+      const elapsed = (now - t0) / introSlow();
       const ready = fontsOk && imgOk;
       const timeP = easeInOut(Math.min(1, elapsed / MIN_MS));
       const pct = skip || elapsed >= MAX_MS ? 100 : Math.floor(Math.min(timeP * 100, ready ? 100 : 92));
@@ -300,7 +294,7 @@ function LoaderRun({ onFinish }: { onFinish: () => void }) {
         const x = -((elapsed * 0.06) % 100);
         waveRef.current.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
       }
-      if (now - lastTick >= TICK_MS || pct >= 100) {
+      if (now - lastTick >= TICK_MS * introSlow() || pct >= 100) {
         lastTick = now;
         fillTo(p);
       }
@@ -309,7 +303,7 @@ function LoaderRun({ onFinish }: { onFinish: () => void }) {
         // Nazwa wypełniona: chwila na pełnej nazwie, potem przelot do nagłówka.
         finished = true;
         setPhase("done");
-        timers.push(window.setTimeout(move, skip ? 0 : FILLED_HOLD_MS));
+        timers.push(window.setTimeout(move, skip ? 0 : FILLED_HOLD_MS * introSlow()));
       }
       if (!finished) raf = requestAnimationFrame(frame);
     };
@@ -350,9 +344,41 @@ function LoaderRun({ onFinish }: { onFinish: () => void }) {
   );
 }
 
-/** Ekran ładowania przy wejściu na stronę; po zakończeniu znika z DOM. */
+/**
+ * Bez ekranu ładowania (powrót w tej samej sesji, „ogranicz ruch”): od razu wejście hero, w każdym wariancie.
+ * Dwie klatki: stan „wait” musi zostać raz wyliczony, inaczej przejścia wejścia się nie odpalą. onFinish dopiero
+ * razem z „play” – wcześniejsze odmontowanie anulowałoby tę klatkę w sprzątaniu.
+ */
+function SkipRun({ onFinish }: { onFinish: () => void }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const root = ref.current?.closest<HTMLElement>(".i3-root");
+    if (!root || !shouldSkipIntro(root)) return;
+    let raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame(() => {
+        playHero(root);
+        endIntro(root);
+        onFinish();
+      });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [onFinish]);
+  return <span ref={ref} hidden />;
+}
+
+/**
+ * Ekran ładowania przy wejściu na stronę; po zakończeniu znika z DOM. W HTML z serwera są wszystkie warianty
+ * (CSS pokazuje tylko wybrany w data-intro-mode, więc od pierwszego malowania widać właściwy), a działa ten jeden.
+ */
 export function IntroLoader() {
   const [active, setActive] = useState(true);
   const finish = useCallback(() => setActive(false), []);
-  return active ? <LoaderRun onFinish={finish} /> : null;
+  if (!active) return null;
+  return (
+    <>
+      <SkipRun onFinish={finish} />
+      <LoaderRun onFinish={finish} />
+      <IntroVariants onFinish={finish} />
+    </>
+  );
 }

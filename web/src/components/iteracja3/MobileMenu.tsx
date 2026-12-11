@@ -7,6 +7,7 @@ const LINKS = [
   { href: "#uslugi", label: "Usługi" },
   { href: "#projekty", label: "Projekty" },
   { href: "#o-nas", label: "O nas" },
+  { href: "#wycena", label: "Wycena" },
 ];
 
 /**

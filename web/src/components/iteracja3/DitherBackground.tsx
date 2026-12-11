@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { afterIntro } from "./afterIntro";
-import { useBgVariant } from "./bgVariant";
+import { useBgVariant, useColorKey } from "./bgVariant";
 
 /**
  * Tło hero: wolno dryfująca „chmura” zamieniona w raster kropek (dithering macierzą Bayera 4×4)
@@ -51,9 +51,9 @@ uniform vec4 u_frame;             // obszar z efektem: x0, y0, x1, y1 w px CSS (
 uniform vec2 u_fade;              // wygaszanie w pionie (px CSS, y w górę): poniżej x brak kropek, powyżej y pełna gęstość
 uniform vec2 u_seed;              // przesunięcie szumu (na desktopie 0,0)
 
-const vec3 BG  = vec3(0.933, 0.945, 0.949); // #EEF1F2 – tło
-const vec3 DOT = vec3(0.867, 0.890, 0.898); // #DDE3E5 – kropki rastra (jaśniejsze od linii siatki)
-const vec3 GLOW = vec3(0.447, 0.882, 0.918); // #72E1EA – kolor akcentu (Sky Blue) pod kursorem
+uniform vec3 BG;                  // tło i kropki rastra – z kolorystyki (--dither-bg / --dither-dot, hero.css)
+uniform vec3 DOT;
+uniform vec3 GLOW;                // kolor akcentu pod kursorem (--acc-rgb)
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -196,9 +196,11 @@ function measureFrame(wrap: HTMLElement, mobile: boolean) {
   if (!top || !bottom || !column) return null;
   const base = wrap.getBoundingClientRect();
   const col = column.getBoundingClientRect();
+  const columnStyle = getComputedStyle(column);
   return {
-    left: col.left - base.left + 1, // +1 / −1: bez pionowych linii (border 1 px)
-    right: col.right - base.left - 1,
+    // Bez pionowych linii siatki (obramowanie kolumny, --rule).
+    left: col.left - base.left + parseFloat(columnStyle.borderLeftWidth),
+    right: col.right - base.left - parseFloat(columnStyle.borderRightWidth),
     top: top.getBoundingClientRect().bottom - base.top,
     bottom: bottom.getBoundingClientRect().top - base.top,
     fadeFull: Infinity,
@@ -236,6 +238,15 @@ function start(wrap: HTMLElement, isFramed: () => boolean, mobile: boolean): () 
   const uPoints = gl.getUniformLocation(program, "u_points");
   const uFrame = gl.getUniformLocation(program, "u_frame");
   const uFade = gl.getUniformLocation(program, "u_fade");
+  // Kolory ze zmiennych CSS (trójki RGB 0–255, hero.css); domyślnie jasna wersja.
+  const styles = getComputedStyle(wrap);
+  const rgbVar = (name: string, fallback: number[]) => {
+    const v = styles.getPropertyValue(name).trim().split(/[\s,]+/).map(Number);
+    return (v.length === 3 && v.every((c) => Number.isFinite(c)) ? v : fallback).map((c) => c / 255);
+  };
+  gl.uniform3fv(gl.getUniformLocation(program, "BG"), rgbVar("--dither-bg", [238, 241, 242]));
+  gl.uniform3fv(gl.getUniformLocation(program, "DOT"), rgbVar("--dither-dot", [221, 227, 229]));
+  gl.uniform3fv(gl.getUniformLocation(program, "GLOW"), rgbVar("--acc-rgb", [114, 225, 234]));
   gl.uniform2f(gl.getUniformLocation(program, "u_seed"), mobile ? MOBILE_SEED[0] : 0, mobile ? MOBILE_SEED[1] : 0);
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -394,6 +405,7 @@ function start(wrap: HTMLElement, isFramed: () => boolean, mobile: boolean): () 
 export function DitherBackground({ className, framed = false }: { className?: string; framed?: boolean }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const active = useBgVariant() === "1"; // raster tylko w wariancie 1 – inaczej bez kontekstu WebGL
+  const colors = useColorKey(); // zmiana kolorów – raster startuje od nowa z nowymi kolorami
   // Czytane przy każdej klatce – zmiana wariantu nie restartuje WebGL.
   const framedRef = useRef(framed);
   useEffect(() => {
@@ -419,7 +431,7 @@ export function DitherBackground({ className, framed = false }: { className?: st
       desktop.removeEventListener("change", sync);
       stop?.();
     };
-  }, [active]);
+  }, [active, colors]);
 
   return <div ref={wrapRef} aria-hidden="true" className={className} />;
 }
