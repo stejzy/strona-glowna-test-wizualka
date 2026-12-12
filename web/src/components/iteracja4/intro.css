@@ -1,0 +1,369 @@
+/* ==========================================================================
+   Iteracja 4 – ekran ładowania (5 wariantów, Intro.tsx) i wejście hero.
+   Stany .i4-root[data-i4-intro]: wait → play → done; wariant w data-i4-variant (1–5).
+   ========================================================================== */
+
+/* ---------- Wejście hero (wspólne dla wszystkich wariantów) ----------
+   wait: wszystko ukryte. play: animacje CSS z opóźnieniami (animacje, nie przejścia – nie ruszają hoverów).
+   done: stan naturalny (bez animacji). Nagłówek tylko przezroczystością – jego położenie jest od razu ostateczne,
+   bo w wariancie 1 znak przylatuje dokładnie na miejsce znaku w nagłówku. */
+.i4-root[data-i4-intro="wait"] :is(.i4-header, .i4-eyebrow, .i4-h1 > span, .i4-accent, .i4-cta, .i4-ribbon) {
+  opacity: 0;
+}
+
+.i4-root[data-i4-intro="play"] .i4-header {
+  animation: i4-in-fade 0.7s ease-out both;
+}
+.i4-root[data-i4-intro="play"] :is(.i4-eyebrow, .i4-h1 > span, .i4-accent, .i4-cta) {
+  animation: i4-in-rise 1s var(--i4-in-ease) both;
+  animation-delay: var(--i4-in-d, 0ms);
+}
+.i4-root[data-i4-intro="play"] .i4-eyebrow {
+  --i4-in-d: 60ms;
+}
+.i4-root[data-i4-intro="play"] .i4-h1 > span:nth-child(1) {
+  --i4-in-d: 140ms;
+}
+.i4-root[data-i4-intro="play"] .i4-h1 > span:nth-child(2) {
+  --i4-in-d: 220ms;
+}
+.i4-root[data-i4-intro="play"] .i4-accent {
+  --i4-in-d: 300ms;
+}
+.i4-root[data-i4-intro="play"] .i4-cta {
+  --i4-in-d: 420ms;
+}
+/* Wstęga wpływa od lewej: maska z miękką krawędzią przesuwa się przez całą szerokość. */
+.i4-root[data-i4-intro="play"] .i4-ribbon {
+  -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+  mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+  -webkit-mask-size: 250% 100%;
+  mask-size: 250% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: i4-in-sweep 1.8s cubic-bezier(0.45, 0, 0.2, 1) 0.1s both;
+}
+/* Przesłona: wejście startuje pod rosnącym kołem – wstęga od razu, bez opóźnienia. */
+.i4-root[data-i4-variant="3"][data-i4-intro="play"] .i4-ribbon {
+  animation-delay: 0s;
+}
+/* Bez ekranu ładowania wstęga ma więcej czasu – to ona jest tu „ładowaniem”. */
+.i4-root[data-i4-variant="5"][data-i4-intro="play"] .i4-ribbon {
+  animation-duration: 2.2s;
+  animation-delay: 0s;
+}
+
+.i4-root {
+  --i4-in-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes i4-in-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes i4-in-rise {
+  from {
+    opacity: 0;
+    translate: 0 calc(28 * var(--i4-u));
+  }
+}
+@keyframes i4-in-sweep {
+  from {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  to {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+
+/* ---------- Warstwy ładowania ---------- */
+.i4-intro {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  overflow: hidden;
+}
+.i4-root:not([data-i4-intro="done"])[data-i4-variant="1"] .i4-intro--1,
+.i4-root:not([data-i4-intro="done"])[data-i4-variant="2"] .i4-intro--2,
+.i4-root:not([data-i4-intro="done"])[data-i4-variant="3"] .i4-intro--3,
+.i4-root:not([data-i4-intro="done"])[data-i4-variant="4"] .i4-intro--4 {
+  display: block;
+}
+
+/* 1 · Znak – pierścień postępu wokół znaku na białym tle. */
+.i4-intro--1 {
+  background: var(--i4-bg);
+}
+.i4-in1-box {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(132 * var(--i4-u));
+  height: calc(132 * var(--i4-u));
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  animation: i4-in1-pop 0.7s var(--i4-in-ease) both;
+}
+.i4-in1-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+  overflow: visible;
+}
+.i4-in1-track,
+.i4-in1-bar {
+  fill: none;
+  stroke-width: 1.6;
+}
+.i4-in1-track {
+  stroke: #e6ecf7;
+}
+.i4-in1-bar {
+  stroke: var(--i4-acc);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.i4-in1-mark {
+  position: relative;
+  width: calc(52 * var(--i4-u));
+  height: auto;
+  color: var(--i4-ink);
+}
+@keyframes i4-in1-pop {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+/* 2 · Kurtyna – niebieski ekran, białe logo i cienki pasek postępu. */
+.i4-intro--2 {
+  background: var(--i4-acc);
+  color: #fff;
+  will-change: transform;
+}
+.i4-in2-group {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  gap: calc(28 * var(--i4-u));
+  animation: i4-in-fade 0.6s ease-out both;
+}
+.i4-in2-logo {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--i4-u));
+}
+.i4-in2-mark {
+  width: auto;
+  height: calc(46 * var(--i4-u));
+}
+.i4-in2-word {
+  width: auto;
+  height: calc(36 * var(--i4-u));
+}
+.i4-in2-track {
+  width: calc(200 * var(--i4-u));
+  height: max(2px, calc(2 * var(--i4-u)));
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+}
+.i4-in2-fill {
+  height: 100%;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* 3 · Przesłona – obracający się znak, potem niebieskie koło i otwierająca się dziura. */
+.i4-intro--3 {
+  background: var(--i4-bg);
+}
+.i4-in3-spin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(64 * var(--i4-u));
+  height: calc(64 * var(--i4-u));
+  margin: calc(-32 * var(--i4-u)) 0 0 calc(-32 * var(--i4-u));
+  display: grid;
+  place-items: center;
+  animation: i4-in1-pop 0.7s var(--i4-in-ease) both;
+}
+.i4-in3-mark {
+  width: 100%;
+  height: auto;
+  color: var(--i4-ink);
+  /* Środek obrotu = środek znaku (viewBox 100 × 99,6 – prawie kwadrat). */
+}
+.i4-in3-disc {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  background: var(--i4-acc);
+  transform: scale(0);
+}
+.i4-in3-cover {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: var(--i4-acc);
+}
+
+/* 4 · Licznik – pięć ciemnych pasów, logo w miejscu nagłówka, duży licznik i linia postępu na dole. */
+.i4-in4-col {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(20% + 2px); /* po 1 px zakładki z obu stron – bez jasnych szczelin między pasami */
+  background: var(--i4-ink);
+  will-change: transform;
+}
+.i4-in4-ui {
+  position: absolute;
+  inset: 0;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  animation: i4-in-fade 0.5s ease-out both;
+}
+/* Logo dokładnie tam, gdzie w nagłówku (te same odstępy co .i4-header / .i4-bar). */
+.i4-in4-top {
+  padding-block: calc(24 * var(--i4-u));
+}
+.i4-in4-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(9 * var(--i4-u));
+  min-height: calc(44 * var(--i4-u));
+}
+.i4-in4-mark {
+  width: auto;
+  height: calc(26 * var(--i4-u));
+}
+.i4-in4-word {
+  width: auto;
+  height: calc(20 * var(--i4-u));
+}
+.i4-in4-bottom {
+  padding-bottom: calc(36 * var(--i4-u));
+}
+.i4-in4-count {
+  margin: 0;
+  font-family: var(--i4-font-head), system-ui, sans-serif;
+  font-size: clamp(88px, 15vw, 220 * var(--i4-u));
+  font-weight: 500;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.i4-in4-pct {
+  margin-left: 0.04em;
+  font-size: 0.4em;
+  color: var(--i4-acc);
+  vertical-align: top;
+}
+.i4-in4-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(4 * var(--i4-u));
+  background: var(--i4-acc);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* ---------- Pasek wariantów (narzędzie do porównania, nie część strony) ---------- */
+.i4-introBar {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 60;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100vw - 24px);
+  padding: 5px;
+  overflow-x: auto;
+  border: 1px solid rgba(11, 15, 25, 0.08);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 28px -10px rgba(11, 15, 25, 0.28);
+  font: 500 13px/1 var(--i4-font-body), system-ui, sans-serif;
+  color: var(--i4-ink);
+  scrollbar-width: none;
+}
+.i4-introBarLabel {
+  padding: 0 10px 0 12px;
+  color: var(--i4-muted, #5b6272);
+  white-space: nowrap;
+}
+.i4-introBarBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.i4-introBarBtn:hover {
+  background: rgba(11, 15, 25, 0.06);
+}
+.i4-introBarBtn[aria-pressed="true"] {
+  background: var(--i4-ink);
+  color: #fff;
+}
+.i4-introBarNum {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(11, 15, 25, 0.08);
+  font-size: 11px;
+}
+.i4-introBarBtn[aria-pressed="true"] .i4-introBarNum {
+  background: var(--i4-acc);
+}
+.i4-introBarReplay {
+  margin-left: 2px;
+  border: 1px solid rgba(11, 15, 25, 0.12);
+}
+
+/* „Ogranicz ruch” – bez ekranu i bez wejścia (skrypt przed malowaniem i tak ustawia done). */
+@media (prefers-reduced-motion: reduce) {
+  .i4-intro {
+    display: none !important;
+  }
+  .i4-root[data-i4-intro] :is(.i4-header, .i4-eyebrow, .i4-h1 > span, .i4-accent, .i4-cta, .i4-ribbon) {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}

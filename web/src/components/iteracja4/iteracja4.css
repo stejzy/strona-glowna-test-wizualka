@@ -1,0 +1,474 @@
+/*
+ * Iteracja 4 – hero: nagłówek poglądowy, wstęga w poziomie na całą szerokość (etap 1), hasło i przycisk (etap 2).
+ * Klasy z przedrostkiem i4-, żeby nie mieszały się z iteracją 3.
+ *
+ * Szerokości: cała strona (razem ze wstęgą) najwyżej 2560 px – Full HD, 2K i 4K ze skalowaniem wypełnia całą;
+ * na szerszym ekranie (ultrawide, 4K bez skalowania) stoi na środku na białym tle. Treść – kolumna 1440 px.
+ *
+ * Duże ekrany: projekt jest ustawiony pod 1440 px. Powyżej treść i nagłówek rosną proporcjonalnie do szerokości
+ * (do 2560 px, czyli ×1,78), żeby na 2K strona wyglądała jak na 1440, a nie jak mała wyspa na środku.
+ * --i4-u to „piksel projektu”: 1px do 1440 px szerokości, potem rośnie (1,33px przy 1920, 1,78px przy 2560).
+ */
+.i4-root {
+  --i4-bg: #ffffff;
+  --i4-ink: #0b0f19;
+  --i4-muted: #4b5363;
+  --i4-acc: #0a6aff; /* akcent Vivid Azure+ (napis, kółko przycisku), wybrany 2026-12-11 */
+  --i4-acc-on: #fff; /* strzałka na kółku w kolorze akcentu */
+  --i4-page: 2560px;
+  --i4-u: max(1px, min(100vw, var(--i4-page)) / 1440);
+  --i4-content: calc(1440 * var(--i4-u));
+  --i4-gutter: clamp(20px, 4vw, 56 * var(--i4-u));
+  background: var(--i4-bg);
+  color: var(--i4-ink);
+  /* Czcionki (wybrane 2026-12-11): Onest – główna, do logo i nagłówków; Figtree – treść i interfejs (menu,
+     podtytuł, przyciski, akapity, formularze). */
+  --i4-font-head: var(--font-onest);
+  --i4-font-body: var(--font-figtree);
+  font-family: var(--i4-font-body), system-ui, sans-serif;
+}
+
+.i4-hero {
+  position: relative;
+  max-width: var(--i4-page);
+  min-height: 100svh;
+  margin-inline: auto;
+  overflow: hidden;
+}
+
+/* Kolumna treści: 1440 px + marginesy boczne. */
+.i4-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--i4-content) + 2 * var(--i4-gutter));
+  margin-inline: auto;
+  padding-inline: var(--i4-gutter);
+}
+
+.i4-ribbon {
+  position: absolute;
+  inset: 0;
+  /* Delikatny blask od wstęgi (2026-12-12): dwa cienie z kształtu wstęgi (tło płótna jest przezroczyste, więc cień
+     idzie dokładnie wzdłuż jej krawędzi) – bliska, jaśniejsza poświata i szeroka, bardzo słaba, lekko uniesiona
+     w górę, rozlewająca się w białe tło. Pomiar szczytu fali (RibbonWide, readPixels) czyta piksele WebGL, więc
+     filtr go nie zmienia. */
+  filter: drop-shadow(0 0 calc(16 * var(--i4-u)) rgba(70, 150, 255, 0.3))
+    drop-shadow(0 calc(-12 * var(--i4-u)) calc(64 * var(--i4-u)) rgba(10, 106, 255, 0.22));
+}
+
+.i4-ribbon canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Nagłówek (wariant 1 „Klasyczny”, wybrany 2026-12-12) ----------
+   Znak i logo z lewej, menu na środku, przycisk z prawej (siatka 1fr auto 1fr – menu
+   zawsze dokładnie na środku strony, niezależnie od szerokości logo i przycisku). Wymiary w „pikselach projektu”
+   (--i4-u), więc na 2K rośnie razem z resztą. Do 760 px: tylko logo i przycisk menu. */
+.i4-header {
+  position: relative;
+  z-index: 2;
+  padding-block: calc(24 * var(--i4-u));
+}
+
+.i4-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: calc(24 * var(--i4-u));
+  min-height: calc(44 * var(--i4-u));
+  color: var(--i4-ink);
+}
+
+.i4-logo {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+/* Logo z iteracji 3 (Logo.tsx): rysuje dwa warianty napisu – zostaje tekst Geist Bold (jak w bazowym wariancie
+   iteracji 3), kontury Inter Tight ukryte. Wysokość = wersaliki napisu, jak w iteracji 3 (20 px przy 1440). */
+.i4-logoSvg {
+  display: block;
+  width: auto;
+  height: calc(20 * var(--i4-u));
+}
+/* Znak (2026-12-12) po lewej od napisu (w miejscu pasów), w kolorze tekstu, nieco wyższy od wersalików
+   (wariant A z porównania rozmiarów: 24 px = 120 % wersalików; wcześniej 26 px). */
+.i4-logo {
+  gap: calc(9 * var(--i4-u));
+}
+.i4-logoMark {
+  display: block;
+  width: auto;
+  height: calc(24 * var(--i4-u));
+}
+.i4-logoSvg .i3-logoInter {
+  display: none;
+}
+
+.i4-nav {
+  display: flex;
+  gap: calc(4 * var(--i4-u));
+  font-size: calc(15 * var(--i4-u));
+  font-weight: 500;
+}
+
+.i4-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(44 * var(--i4-u));
+  padding: 0 calc(14 * var(--i4-u));
+  color: inherit;
+  text-decoration: none;
+  border-radius: 999px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* ---------- Linki menu (wybrane 2026-12-12) ----------
+   Hover: cienka kreska pod napisem rozchodzi się od środka na boki i tak samo się zwija. Aktywny link (aria-current,
+   NavLinks.tsx): kreska stale widoczna, w kolorze akcentu – przy zmianie aktywnego linku stara zwija się do środka,
+   a nowa (już widoczna od najechania) płynnie zmienia kolor z czarnego na niebieski. */
+.i4-nav a {
+  position: relative;
+  --i4-ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
+}
+.i4-nav a::after {
+  content: "";
+  position: absolute;
+  left: calc(14 * var(--i4-u));
+  right: calc(14 * var(--i4-u));
+  bottom: calc(10 * var(--i4-u));
+  height: max(1px, calc(1.5 * var(--i4-u)));
+  background: currentColor;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: 50% 50%;
+  transition: transform 0.35s var(--i4-ease-ui), background-color 0.3s var(--i4-ease-ui);
+}
+.i4-nav a:hover::after,
+.i4-nav a[aria-current]::after {
+  transform: none;
+}
+.i4-nav a[aria-current]::after {
+  background: var(--i4-acc);
+}
+
+.i4-actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--i4-u));
+}
+
+.i4-hcta {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--i4-u));
+  height: calc(44 * var(--i4-u));
+  padding: 0 calc(20 * var(--i4-u));
+  border: 1.5px solid var(--i4-ink);
+  border-radius: 999px;
+  background: var(--i4-ink);
+  color: #fff;
+  font-size: calc(15 * var(--i4-u));
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.i4-hcta:hover {
+  border-color: var(--i4-acc);
+}
+/* Przycisk menu (do 760 px, wzór z 2026-12-12): napis „MENU” wersalikami i dwie kreski, bez obramowania. Pole
+   kliknięcia 44 px wysokości; z prawej wyrównany do krawędzi treści (ikona kończy się tam, gdzie kolumna). */
+.i4-menu {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  margin-right: -3px; /* kreski ikony zaczynają się 3 px od brzegu SVG */
+  padding: 0 0 0 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 600 13px/1 var(--i4-font-body), system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* Do 760 px: menu i przycisk znikają, zostaje logo i przycisk menu. */
+@media (max-width: 760px) {
+  .i4-bar {
+    display: flex;
+    justify-content: space-between;
+  }
+  .i4-nav,
+  .i4-hcta {
+    display: none;
+  }
+  .i4-menu {
+    display: inline-flex;
+  }
+}
+
+/* Etap 2 – treść hero: lewa górna część, nad wstęgą. Rozmiar hasła rośnie z szerokością, ale nie przekracza
+   ~10% wysokości ekranu, żeby trzy linie nie zjeżdżały na wstęgę na niskich ekranach. */
+.i4-hero {
+  display: flex;
+  flex-direction: column;
+}
+
+.i4-copy {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding-top: clamp(16px, 6svh, 72px);
+  /* --i4-fit: największe hasło, przy którym najdłuższa linia („internet zostaw nam.”, ~9,1 em) mieści się w kolumnie
+     treści – 0,106 szerokości kolumny, z ~4% zapasu. Na wąskich ekranach to ono wyznacza rozmiar hasła, żeby zawsze
+     były trzy linie (od 320 px). */
+  --i4-fit: calc((100vw - 2 * var(--i4-gutter)) * 0.106);
+  /* Górna granica 84 px rośnie z --i4-u; 5,8vw to przy 1440 px właśnie ~84 px, więc powyżej hasło rośnie
+     proporcjonalnie do szerokości (148 px przy 2560), dalej ograniczone wysokością ekranu (9,6svh). */
+  --i4-h: clamp(min(42px, var(--i4-fit)), min(5.8vw, 9.6svh), 84 * var(--i4-u));
+  /* Postęp skalowania hasła: 0px przy najmniejszym (40px), 1px przy największym (84px). Podtytuł i przycisk rosną
+     z nim liniowo między swoją wielkością minimalną a pełną (np. przycisk 52→64 px), więc cały blok zmienia się
+     razem, a drobne elementy nie spadają poniżej czytelnego rozmiaru. */
+  --i4-p: clamp(0px, (var(--i4-h) - 40px) / 44, 1px);
+  /* Powyżej 84 px (duże ekrany) wszystko rośnie już w tej samej proporcji co hasło: --i4-q = h/84 − 1 (w px),
+     a każdy rozmiar dostaje dodatek „pełna wielkość × q”. */
+  --i4-q: max(0px, (var(--i4-h) - 84px) / 84);
+}
+
+.i4-eyebrow {
+  color: var(--i4-muted);
+  /* Odstęp od hasła rośnie razem z hasłem (1/5 jego wielkości, min. 8 px) – na każdym ekranie ta sama proporcja
+     (wybrane 2026-12-12, wariant B; wcześniej zależał od wysokości ekranu i na telefonie wychodził za duży). */
+  margin: 0 0 max(8px, var(--i4-h) * 0.2);
+  font-size: calc(13px + var(--i4-p) * 2 + var(--i4-q) * 15);
+  font-weight: 500;
+}
+
+.i4-h1 {
+  margin: 0;
+  font-family: var(--i4-font-head), system-ui, sans-serif;
+  font-size: var(--i4-h);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+}
+
+.i4-h1 span {
+  display: block;
+}
+
+/* Trzecia linia hasła (wybrane 2026-12-12): słowo czarne jak reszta hasła, w kolorze akcentu tylko kropka. */
+.i4-accentDot {
+  color: var(--i4-acc);
+}
+.i4-h1.i4-accent span {
+  display: inline; /* .i4-h1 span to wiersze hasła – tu słowo i kropka w jednej linii */
+}
+
+/* Przycisk pod hasłem (odwrócony 2026-12-12, gdy słowo „Porozmawiajmy” zrobiło się czarne): niebieska pigułka, czarne
+   kółko; na hover czarna kurtyna i niebieskie kółko. Przycisk w nagłówku zostaje czarny. */
+.i4-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(14px + var(--i4-p) * 6 + var(--i4-q) * 20);
+  height: calc(52px + var(--i4-p) * 12 + var(--i4-q) * 64);
+  box-sizing: border-box;
+  margin-top: calc(clamp(20px, 4svh, 40px) + var(--i4-q) * 40);
+  padding: calc(6px + var(--i4-p) * 2 + var(--i4-q) * 8);
+  padding-left: calc(22px + var(--i4-p) * 6 + var(--i4-q) * 28);
+  border-radius: 999px;
+  background: var(--i4-acc);
+  color: #fff;
+  font-size: calc(15px + var(--i4-p) * 2 + var(--i4-q) * 17);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+  /* Poświata (głębia, jak w przykładzie Aura): miękki cień w kolorze przycisku; rośnie razem z przyciskiem. */
+  --i4-glow: 0 calc(10px + var(--i4-q) * 10) calc(25px + var(--i4-q) * 25) calc(-6px - var(--i4-q) * 6)
+    rgba(10, 106, 255, 0.5);
+  box-shadow: var(--i4-glow);
+  /* Pod efekty hover: warstwy wypełnienia (::before) leżą pod napisem i kółkiem, przycięte do pigułki. */
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  --i4-flow: cubic-bezier(0.22, 1, 0.36, 1); /* łagodne wyhamowanie – jak ruch wstęgi */
+  --i4-dot: calc(40px + var(--i4-p) * 8 + var(--i4-q) * 48);
+  --i4-dot-x: calc(6px + var(--i4-p) * 2 + var(--i4-q) * 8 + var(--i4-dot) / 2); /* środek kółka od prawej */
+}
+
+/* Napis: dwa wiersze liter w jednej komórce siatki; wiersz B czeka pod spodem (przycięty do wysokości wiersza). */
+.i4-ctaLabel {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  line-height: 1.3;
+  white-space: nowrap;
+  clip-path: inset(0 -4px);
+}
+.i4-ctaRow {
+  grid-area: 1 / 1;
+}
+.i4-ctaRowB .i4-ch {
+  transform: translateY(110%);
+}
+.i4-ch {
+  display: inline-block;
+}
+.i4-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.i4-ctaDot {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  overflow: hidden;
+  width: var(--i4-dot);
+  height: var(--i4-dot);
+  border-radius: 999px;
+  background: var(--i4-ink);
+  color: #fff;
+  transition: transform 0.6s var(--i4-flow), background-color 0.5s var(--i4-flow);
+}
+
+.i4-ctaDot svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: calc(17px + var(--i4-p) * 3 + var(--i4-q) * 20);
+  height: calc(17px + var(--i4-p) * 3 + var(--i4-q) * 20);
+}
+
+/* Strzałka: pozioma, na hover unosi się o 45° w górę (niżej). */
+.i4-ctaArrow {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+
+/* Hover „Kurtyna i rolka” (z iteracji 3, wybrany 2026-12-12) – przyciski z klasą i4-roll (hero i nagłówek):
+   niebieska kurtyna podnosi się od dołu, napis przewija się jedną falą – litery wiersza A wyjeżdżają w górę, wiersza B
+   wjeżdżają od dołu; w hero (przycisk niebieski) kurtyna jest czarna, kółko robi się niebieskie, a strzałka unosi się. Wejście 250 ms, powrót 200 ms,
+   rozrzut liter stały (120 ms) niezależnie od długości napisu – czasy i krzywa jak w iteracji 3 (hover.css). */
+.i4-roll {
+  --i4-ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.i4-roll::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--i4-acc);
+  transform: translateY(101%);
+  transition: transform 0.2s var(--i4-ease-ui);
+}
+.i4-roll .i4-ch {
+  transition: transform 0.2s var(--i4-ease-ui) calc(var(--i) / var(--n) * 60ms);
+}
+.i4-cta .i4-ctaDot,
+.i4-cta .i4-ctaArrow {
+  transition: transform 0.25s var(--i4-ease-ui), background-color 0.2s var(--i4-ease-ui);
+}
+/* W hero kurtyna jest czarna (przycisk niebieski), w nagłówku – niebieska (przycisk czarny). */
+.i4-cta::before {
+  background: var(--i4-ink);
+}
+.i4-roll:hover::before {
+  transform: none;
+  transition-duration: 0.25s;
+}
+.i4-roll:hover .i4-ctaRowA .i4-ch {
+  transform: translateY(-110%);
+  transition: transform 0.25s var(--i4-ease-ui) calc(var(--i) / var(--n) * 120ms);
+}
+.i4-roll:hover .i4-ctaRowB .i4-ch {
+  transform: none;
+  transition: transform 0.25s var(--i4-ease-ui) calc(40ms + var(--i) / var(--n) * 120ms);
+}
+.i4-cta:hover .i4-ctaDot {
+  background: var(--i4-acc);
+  transition-delay: 60ms;
+}
+.i4-cta:hover .i4-ctaArrow {
+  transform: rotate(-45deg);
+  transition-delay: 60ms;
+}
+
+/* Tryb telefonu (do 460 px): treść pośrodku między nagłówkiem a wstęgą, przycisk na całą szerokość; hasło nadal w trzech stałych liniach, a jego rozmiar
+   wyznacza szerokość ekranu (--i4-fit: ~30 px przy 320 px, 42 px od ~436 px – płynnie przechodzi w układ powyżej).
+   Między 460 a 760 px układ jak na desktopie – przycisk przy lewej krawędzi. Menu zamienia się w przycisk już
+   od 760 px (wyżej). */
+@media (max-width: 460px) {
+  /* Treść stoi pośrodku między nagłówkiem a początkiem wstęgi (wybrane 2026-12-12): <main> wypełnia ekran pod
+     nagłówkiem, a dolny odstęp to odległość od początku wstęgi do dołu ekranu (--i4-wave-gap mierzy RibbonWide).
+     safe: gdy miejsca nad wstęgą jest mniej niż treści (niski telefon), treść zaczyna się pod nagłówkiem zamiast na
+     niego wchodzić. */
+  .i4-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    padding-bottom: var(--i4-wave-gap, 40svh);
+  }
+  .i4-copy {
+    --i4-h: min(42px, var(--i4-fit));
+    padding-top: 0;
+  }
+  .i4-eyebrow {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .i4-h1 {
+    line-height: 1.04;
+  }
+  .i4-cta {
+    display: flex;
+    width: 100%;
+    height: 60px;
+    margin-top: 28px;
+    padding: 7px 7px 7px 24px;
+    font-size: 16px;
+    --i4-dot: 46px;
+    --i4-dot-x: 30px;
+  }
+  /* Kółko z równym odstępem od góry, dołu i prawego brzegu (7 px), jak na desktopie (tam 8 px przy wysokości 64 px);
+     wcześniej 40 px w przycisku 60 px – 10 px od góry i dołu, ale tylko 6 px z prawej (2026-12-12). */
+  .i4-ctaDot {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .i4-cta,
+  .i4-cta::before,
+  .i4-cta::after,
+  .i4-ch,
+  .i4-ctaArrow,
+  .i4-ctaLabel,
+  .i4-ctaDot,
+  .i4-ctaDot svg,
+  .i4-nav a,
+  .i4-nav a::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
