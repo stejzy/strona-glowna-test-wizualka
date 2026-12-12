@@ -16,7 +16,7 @@ const NAV = [
   { href: "#kontakt", label: "Kontakt" },
 ] as const;
 
-export function NavLinks() {
+export function NavLinks({ onChoose }: { onChoose: () => void }) {
   const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
@@ -30,13 +30,13 @@ export function NavLinks() {
   }, []);
 
   return (
-    <nav aria-label="Główna" className="i4-nav">
+    <nav id="i4-nav" aria-label="Główna" className="i4-nav">
       {NAV.map((l) => (
         <a
           key={l.href}
           href={l.href}
           aria-current={active === l.href ? "true" : undefined}
-          onClick={() => setActive(l.href)}
+          onClick={() => { setActive(l.href); onChoose(); }}
         >
           {l.label}
         </a>

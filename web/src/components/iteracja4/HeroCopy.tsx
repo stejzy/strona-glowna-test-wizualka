@@ -1,12 +1,5 @@
-/*
- * Treść hero iteracji 4: podtytuł, hasło (dwie linie w h1 + trzecia w kolorze akcentu) i pod nim czarny przycisk
- * rozmowy z kółkiem w akcencie – wg płócien I4-Haslo z artefaktu „Landing page – trzy koncepcje”.
- * Wybrane 2026-12-11: hasło 2 i akcent Vivid Azure+ #0a6aff (--i4-acc w iteracja4.css).
- */
 import { RollLabel } from "./RollLabel";
 
-const LINES = ["Ty zajmij się firmą,", "internet zostaw nam."] as const;
-const ACCENT_LINE = "Porozmawiajmy.";
 const CTA = "Umów bezpłatną rozmowę";
 
 /**
@@ -23,22 +16,21 @@ function Arrow() {
   );
 }
 
-export function HeroCopy() {
+export function HeroCopy({ compactPortrait }: { compactPortrait: boolean }) {
   return (
     <div className="i4-copy i4-container">
-      {/* Podtytuł (2026-12-12): bez zawężania do firm usługowych – akcent na to, że prowadzimy projekt od początku do końca.
-          Twarda spacja w „po wdrożenie” – na wąskich ekranach słowo „wdrożenie” nie zostaje samo w drugiej linii. */}
-      <p className="i4-eyebrow">Strony, sklepy i aplikacje – od pomysłu po{"\u00a0"}wdrożenie</p>
+      <p className={compactPortrait ? "i4-eyebrow i4-landscapeOnly" : "i4-eyebrow"}>
+        Strony, sklepy i aplikacje – od pomysłu po{"\u00a0"}wdrożenie
+      </p>
       <h1 className="i4-h1">
-        {LINES.map((line) => (
-          <span key={line}>{line} </span>
-        ))}
+        <span>Zajmij się firmą, </span>
+        <span>nam zostaw internet.</span>
       </h1>
       <div className="i4-row">
-        {/* Słowo czarne, kropka w kolorze akcentu (wybrane 2026-12-12). */}
+        {compactPortrait && <p className="i4-eyebrow i4-portraitOnly">Planujesz stronę, sklep lub aplikację?</p>}
         <p className="i4-h1 i4-accent">
-          <span className="i4-accentWord">{ACCENT_LINE.slice(0, -1)}</span>
-          <span className="i4-accentDot">{ACCENT_LINE.slice(-1)}</span>
+          <span className="i4-accentWord">Porozmawiajmy</span>
+          <span className="i4-accentDot">.</span>
         </p>
         <a href="#kontakt" className="i4-cta i4-roll">
           <RollLabel text={CTA} />

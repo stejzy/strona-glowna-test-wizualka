@@ -1,0 +1,153 @@
+/* C1 na stronie głównej i pozostałe układy w porównaniu. */
+@media (orientation: landscape) {
+  .i4-copy .i4-portraitOnly { display: none; }
+}
+
+@media (orientation: portrait) {
+  .i4-copy .i4-landscapeOnly { display: none; }
+
+  .i4-ribbon[data-static][data-mobile="a"] { background-image: url("/iteracja4/mobile-a.webp"); }
+  .i4-ribbon[data-static][data-mobile="b"] { background-image: url("/iteracja4/mobile-b.webp"); }
+  .i4-ribbon[data-static][data-mobile="c"] { background-image: url("/iteracja4/mobile-c.webp"); }
+  .i4-ribbon[data-static][data-mobile="c1"] { background-image: url("/iteracja4/mobile-c1.webp"); }
+  .i4-ribbon[data-static][data-mobile="c2"] { background-image: url("/iteracja4/mobile-c2.webp"); }
+
+  .i4-hero:has([data-mobile]) {
+    --bottom: max(clamp(16px, 4.5svh, 52px), env(safe-area-inset-bottom));
+    --action: clamp(50px, 7.3svh, 64px);
+
+    .i4-main { display: contents; }
+    .i4-copy {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding-block: 0;
+      --i4-h: min(var(--i4-fit), 5.35svh);
+    }
+    .i4-eyebrow {
+      font-size: clamp(12px, 3.55vw, 16px);
+      margin: 0;
+    }
+    .i4-cta {
+      position: absolute;
+      bottom: var(--bottom);
+      left: var(--i4-gutter);
+      margin: 0;
+      display: flex;
+      width: min(360px, 100% - 2 * var(--i4-gutter));
+      height: var(--action);
+      padding: 6px 6px 6px clamp(12px, 13vw - 30px, 26px);
+      font-size: clamp(13px, 4.1vw, 17px);
+      gap: 4px;
+      --i4-dot: calc(var(--action) - 12px);
+    }
+    .i4-ctaDot { width: var(--i4-dot); height: var(--i4-dot); }
+  }
+
+  /* A — hasło i znak wyśrodkowane nad przyciskiem. */
+  .i4-hero:has([data-mobile="a"]) {
+    .i4-copy {
+      align-items: center;
+      text-align: center;
+      padding-top: max(72px, 15svh - 12px);
+    }
+    .i4-eyebrow {
+      order: 1;
+      margin-top: clamp(10px, 1.8svh, 20px);
+    }
+    .i4-spin { left: 50%; top: 52.5%; width: min(49vw, 23svh); }
+  }
+
+  /* B — znak prowadzi do oferty w dolnej części ekranu. */
+  .i4-hero:has([data-mobile="b"]) {
+    .i4-copy {
+      justify-content: flex-end;
+      padding-bottom: calc(var(--bottom) + var(--action) + clamp(18px, 3.5svh, 40px));
+    }
+    .i4-eyebrow { margin-bottom: clamp(8px, 1.5svh, 18px); }
+    .i4-spin { left: 49%; top: 28.5%; width: min(56vw, 25svh); }
+  }
+
+  /* C — pionowe hasło po lewej i zaproszenie do rozmowy pod falą. */
+  .i4-hero:has([data-mobile^="c"]) {
+    .i4-copy { padding-top: max(70px, 11.5svh); }
+    .i4-row {
+      margin-top: auto;
+      margin-bottom: calc(var(--bottom) + var(--action) + 2.4svh);
+    }
+  }
+  .i4-hero:has([data-mobile="c"]) {
+    h1.i4-h1 {
+      font-size: min(13.5vw, 5.95svh);
+      line-height: .99;
+      max-width: 5.6em;
+    }
+    h1.i4-h1 span { text-wrap: balance; }
+    .i4-spin { left: 76%; top: 49%; width: min(43vw, 20svh); }
+    .i4-eyebrow { position: absolute; bottom: calc(var(--bottom) + var(--action) + 9.3svh); }
+  }
+  .i4-hero:has([data-mobile="c1"], [data-mobile="c2"]) {
+    --action: clamp(50px, min(7.5svh, 16vw), 64px);
+    .i4-copy {
+      /* Na niskim ekranie zostawiamy miejsce na ruch znaku pod hasłem. */
+      --measure: min(100vw - 2 * var(--i4-gutter), 58svh);
+      padding-top: clamp(49px, 23.8svh - var(--measure) * .27, 15svh);
+    }
+    h1.i4-h1 {
+      width: 100%;
+      font-size: calc(var(--measure) * .1505);
+      line-height: 1;
+      font-weight: 540;
+    }
+    .i4-main:not([data-black-heading="true"]) h1.i4-h1 > span:last-child { color: #075fe3; }
+    .i4-row { margin-bottom: calc(var(--bottom) + var(--action) + 2.5svh); }
+    .i4-eyebrow {
+      font-size: clamp(14px, 4.35vw, 19px);
+      color: #384152;
+      margin-bottom: clamp(5px, .85svh, 10px);
+    }
+    .i4-accent {
+      font-size: min(var(--measure) * .14, 6.5svh);
+      letter-spacing: -.05em;
+      font-weight: 510;
+    }
+    .i4-cta { box-shadow: 0 8px 22px -7px rgb(8 98 236 / 44%); }
+    .i4-ctaDot svg { width: clamp(18px, 5.2vw, 22px); height: auto; }
+  }
+  .i4-hero:has([data-mobile="c1"]) {
+    /* Przy kroju Onest oba wiersze zajmują odpowiednio ok. 6,6 i 9,1 em. */
+    h1.i4-h1 > span:first-child { margin-bottom: .115em; }
+    h1.i4-h1 > span:last-child {
+      font-size: calc(var(--measure) * .1094);
+      font-weight: 500;
+      letter-spacing: -.04em;
+    }
+    /* Wspólny ruch płótna i pola dotykowego znaku. Bez JS przesuwamy też kadr statyczny. */
+    .i4-ribbon { translate: 0 var(--i4-scene-shift, 1.25svh); }
+    .i4-spin {
+      left: 73%;
+      top: 39%;
+      width: min(46vw, 22svh);
+      translate: -50% calc(-50% + var(--i4-scene-shift, 1.25svh));
+    }
+  }
+  .i4-hero:has([data-mobile="c2"]) {
+    .i4-copy { padding-top: max(63px, 10.5svh); }
+    h1.i4-h1 { font-size: min(var(--measure) * .1505, 6.25svh); }
+    h1.i4-h1 > span:last-child { max-width: 6.65em; text-wrap: balance; }
+    .i4-spin { left: 73%; top: 43.5%; width: min(46vw, 22svh); }
+  }
+  @media (max-width: 339px) {
+    .i4-hero:has([data-mobile]) .i4-eyebrow { letter-spacing: -.015em; }
+  }
+  @media (max-height: 567px) {
+    .i4-hero:has([data-mobile]) {
+      min-height: max(508px, 100svh);
+      --bottom: max(16px, env(safe-area-inset-bottom));
+      .i4-header { padding-block: 5px; }
+      &:not(:has([data-mobile="c1"])) .i4-copy { padding-top: 60px; }
+      &:has([data-mobile="c2"]) .i4-copy { padding-top: 54px; }
+    }
+  }
+}

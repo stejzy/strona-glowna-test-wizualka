@@ -31,7 +31,8 @@
 .i4-hero {
   position: relative;
   max-width: var(--i4-page);
-  min-height: 100svh;
+  isolation: isolate;
+  min-height: max(540px, 100svh);
   margin-inline: auto;
   overflow: hidden;
 }
@@ -48,13 +49,18 @@
 .i4-ribbon {
   position: absolute;
   inset: 0;
-  /* Delikatny blask od wstęgi (2026-12-12): dwa cienie z kształtu wstęgi (tło płótna jest przezroczyste, więc cień
-     idzie dokładnie wzdłuż jej krawędzi) – bliska, jaśniejsza poświata i szeroka, bardzo słaba, lekko uniesiona
-     w górę, rozlewająca się w białe tło. Pomiar szczytu fali (RibbonWide, readPixels) czyta piksele WebGL, więc
-     filtr go nie zmienia. */
-  filter: drop-shadow(0 0 calc(16 * var(--i4-u)) rgba(70, 150, 255, 0.3))
-    drop-shadow(0 calc(-12 * var(--i4-u)) calc(64 * var(--i4-u)) rgba(10, 106, 255, 0.22));
+  pointer-events: none;
+  z-index: -1;
+  filter: drop-shadow(0 calc(8 * var(--i4-u)) calc(22 * var(--i4-u)) rgb(17 87 197 / 25%));
 }
+
+.i4-ribbon[data-static] {
+  background: url("/iteracja4/flow-wide.webp") center / 100% 100% no-repeat;
+}
+@media (orientation: portrait) {
+  .i4-ribbon[data-static] { background-image: url("/iteracja4/flow-tall.webp"); }
+}
+.i4-ribbon[data-static] canvas { visibility: hidden; }
 
 .i4-ribbon canvas {
   display: block;
@@ -68,7 +74,7 @@
    (--i4-u), więc na 2K rośnie razem z resztą. Do 760 px: tylko logo i przycisk menu. */
 .i4-header {
   position: relative;
-  z-index: 2;
+  z-index: 4;
   padding-block: calc(24 * var(--i4-u));
 }
 
@@ -156,14 +162,8 @@
   background: var(--i4-acc);
 }
 
-.i4-actions {
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  gap: calc(8 * var(--i4-u));
-}
-
 .i4-hcta {
+  justify-self: end;
   display: inline-flex;
   align-items: center;
   gap: calc(8 * var(--i4-u));
@@ -262,7 +262,7 @@
   font-weight: 500;
 }
 
-.i4-h1 span {
+.i4-h1 > span {
   display: block;
 }
 
@@ -287,7 +287,7 @@
   padding: calc(6px + var(--i4-p) * 2 + var(--i4-q) * 8);
   padding-left: calc(22px + var(--i4-p) * 6 + var(--i4-q) * 28);
   border-radius: 999px;
-  background: var(--i4-acc);
+  background: #0862ec;
   color: #fff;
   font-size: calc(15px + var(--i4-p) * 2 + var(--i4-q) * 17);
   font-weight: 600;
@@ -417,17 +417,6 @@
    Między 460 a 760 px układ jak na desktopie – przycisk przy lewej krawędzi. Menu zamienia się w przycisk już
    od 760 px (wyżej). */
 @media (max-width: 460px) {
-  /* Treść stoi pośrodku między nagłówkiem a początkiem wstęgi (wybrane 2026-12-12): <main> wypełnia ekran pod
-     nagłówkiem, a dolny odstęp to odległość od początku wstęgi do dołu ekranu (--i4-wave-gap mierzy RibbonWide).
-     safe: gdy miejsca nad wstęgą jest mniej niż treści (niski telefon), treść zaczyna się pod nagłówkiem zamiast na
-     niego wchodzić. */
-  .i4-main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: safe center;
-    padding-bottom: var(--i4-wave-gap, 40svh);
-  }
   .i4-copy {
     --i4-h: min(42px, var(--i4-fit));
     padding-top: 0;
@@ -457,18 +446,178 @@
   }
 }
 
+/* Znak i wstęga są w jednym płótnie. Przycisk wyznacza kadr znaku
+   również w WebGL, dzięki czemu fokus i obszar dotyku za nim podążają. */
+.i4-logo { min-height: 44px; }
+.i4-copy { pointer-events: none; }
+.i4-copy :is(p,h1) { width: fit-content; }
+.i4-copy :is(p,h1,a) { pointer-events: auto; }
+.i4-root :focus-visible { outline: 3px solid #085ae0; outline-offset: 4px; }
+
+.i4-spin {
+  position: absolute;
+  cursor: pointer;
+  border-radius: 50%;
+  visibility: hidden;
+  width: min(24vw, 39svh);
+  aspect-ratio: 1;
+  left: 78%;
+  top: 36%;
+  translate: -50% -50%;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .i4-ribbon[data-ready] ~ .i4-spin:enabled { visibility: visible; }
+}
+.i4-logoMark { transition: transform .6s cubic-bezier(.22,1,.36,1); }
+.i4-logo:hover .i4-logoMark { transform: rotate(120deg); }
+.i4-root:not([data-i4-preview]) .i4-introHost { display: none; }
+
+@media (max-width: 860px) {
+  .i4-nav a { padding-inline: 9px; }
+}
+@media (max-width: 760px) {
+  .i4-header { padding-block: 16px; }
+  .i4-header[data-open="true"] .i4-nav {
+    display: grid;
+    position: absolute;
+    inset: 100% 0 auto;
+    background: white;
+    padding: 0 var(--i4-gutter) 24px;
+    box-shadow: 0 25px 35px -22px #0b315d40;
+    font: 500 24px/1.2 var(--i4-font-head), sans-serif;
+    animation: i4-in-fade .2s ease-out;
+  }
+  .i4-nav a {
+    padding: 12px 0;
+    border-radius: 0;
+    border-top: 1px solid #dce5ef;
+  }
+  .i4-nav a::after { display: none; }
+  .i4-nav a[aria-current] { color: #0756d6; }
+}
+@media (orientation: portrait) {
+  .i4-hero {
+    min-height: max(568px, 100svh);
+    --i4-controls-bottom: max(clamp(8px, 5svh - 24px, 24px), env(safe-area-inset-bottom));
+  }
+  .i4-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: safe center;
+    padding-bottom: max(276px, 50svh);
+  }
+  .i4-copy {
+    --i4-h: min(var(--i4-fit), 6.35svh);
+    padding-top: 12px;
+  }
+  .i4-eyebrow {
+    font-size: clamp(12px, 3.65vw, 16px);
+    line-height: 1.35;
+    margin-bottom: clamp(10px, 1.6svh, 18px);
+    text-wrap: balance;
+  }
+  .i4-cta { margin-top: clamp(20px, 3.2svh, 32px); }
+  .i4-spin { left: 49%; top: 63.5%; width: min(50vw, 25svh); }
+}
+@media (orientation: portrait) and (max-height: 720px) {
+  .i4-spin { top: 64.5%; width: 23svh; }
+  .i4-cta { margin-top: 20px; height: 54px; --i4-dot: 40px; }
+  .i4-ctaDot { width: var(--i4-dot); height: var(--i4-dot); }
+  .i4-header { padding-block: 10px; }
+}
+@media (orientation: portrait) and (max-height: 610px) {
+  .i4-copy { padding-top: 4px; --i4-h: min(var(--i4-fit), 5.5svh); }
+  .i4-eyebrow { margin-bottom: 8px; }
+  .i4-cta { margin-top: 16px; height: 50px; padding-block: 5px; font-size: 15px; }
+  .i4-spin { top: 65%; }
+}
+@media (orientation: landscape) and (max-width: 720px) {
+  .i4-copy { --i4-h: min(6.3vw, 42px); }
+  .i4-eyebrow { max-width: 59vw; text-wrap: balance; }
+  .i4-spin { left: 81%; top: 42%; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (540px <= width <= 1024px) {
+  .i4-hero { min-height: max(320px, 100svh); }
+  .i4-header { padding-block: 6px; }
+  .i4-copy { --i4-h: min(5.8vw, 9.3svh); padding-top: clamp(4px, 10svh - 28px, 20px); }
+  .i4-cta { margin-top: 12px; height: 48px; --i4-dot: 36px; }
+  .i4-spin { top: 41%; width: min(24vw, 35svh); }
+  .i4-hero .i4-compare { bottom: 10px; }
+  .i4-header[data-open="true"] .i4-nav { max-height: calc(100svh - 56px); overflow-y: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .i4-root:not([data-i4-preview]) .i4-copy :is(.i4-eyebrow,h1 > span,.i4-accent,.i4-cta) {
+    animation: i4-in-rise .75s var(--i4-in-ease) backwards;
+    animation-delay: var(--enter, 0ms);
+  }
+  .i4-h1 > span:first-child { --enter: 70ms; }
+  .i4-h1 > span:nth-child(2) { --enter: 130ms; }
+  .i4-accent { --enter: 190ms; }
+  .i4-cta { --enter: 250ms; }
+  .i4-root:not([data-i4-preview]) .i4-ribbon[data-ready] {
+    mask-image: linear-gradient(90deg, black 35%, transparent 65%);
+    mask-size: 300% 100%;
+    mask-repeat: no-repeat;
+    animation: i4-in-sweep 1.15s cubic-bezier(.4,0,.2,1) backwards;
+    mask-position: 0 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .i4-cta,
-  .i4-cta::before,
-  .i4-cta::after,
-  .i4-ch,
-  .i4-ctaArrow,
-  .i4-ctaLabel,
-  .i4-ctaDot,
-  .i4-ctaDot svg,
-  .i4-nav a,
-  .i4-nav a::after {
-    transition: none !important;
-    animation: none !important;
+  .i4-root *, .i4-root *::before, .i4-root *::after { animation: none !important; transition: none !important; }
+}
+
+.i4-ribbon[data-variant="ribbon"][data-static] {
+  background-image: url("/iteracja4/ribbon-wide.webp");
+}
+.i4-ribbon[data-variant="combined"][data-static] {
+  background-image: url("/iteracja4/combined-wide.webp");
+}
+@media (orientation: portrait) {
+  .i4-ribbon[data-variant="combined"][data-static] {
+    background-image: url("/iteracja4/combined-tall.webp");
+  }
+  .i4-ribbon[data-variant="ribbon"][data-static] {
+    background-image: url("/iteracja4/ribbon-tall.webp");
+  }
+}
+
+.i4-compare {
+  position: absolute;
+  bottom: max(22px, 4svh);
+  right: var(--i4-gutter);
+  display: flex;
+  padding: 3px;
+  background: white;
+  border: 1px solid #c5d3e6;
+  border-radius: 999px;
+}
+.i4-compare button {
+  min-height: max(36px, 42 * var(--i4-u) - 8px);
+  padding-inline: 16px;
+  border-radius: inherit;
+  font-size: max(14px, 13 * var(--i4-u));
+  font-weight: 600;
+  cursor: pointer;
+}
+.i4-compare button[aria-pressed="true"] {
+  background: var(--i4-ink);
+  color: white;
+}
+.i4-compare button[aria-pressed="false"]:hover { color: #0756d6; }
+@media (orientation: portrait) {
+  .i4-compare { bottom: var(--i4-controls-bottom); }
+  .i4-compare button { min-height: 44px; }
+}
+@media (max-width: 460px) {
+  .i4-compare {
+    left: var(--i4-gutter);
+    white-space: nowrap;
+  }
+  .i4-compare button {
+    flex: 1 0 auto;
+    font-size: clamp(12px, 3.65vw, 14px);
+    padding-inline: 5px;
   }
 }

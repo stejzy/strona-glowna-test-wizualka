@@ -1,3 +1,7 @@
+"use client";
+
+import Link from "next/link";
+import { useRef, useState } from "react";
 import { NavLinks } from "./NavLinks";
 import { RollLabel } from "./RollLabel";
 
@@ -6,10 +10,23 @@ import { RollLabel } from "./RollLabel";
  * przycisk „Umów rozmowę” z prawej (hover „Kurtyna i rolka” jak w hero). Do 760 px tylko logo i przycisk menu.
  */
 export function Header() {
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLButtonElement>(null);
+
   return (
-    <header className="i4-header i4-container">
+    <header className="i4-header i4-container" data-open={open}
+      onKeyDown={event => {
+        if (event.key === "Escape" && open) {
+          setOpen(false);
+          menu.current?.focus();
+        }
+      }}
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
       <div className="i4-bar">
-        <a href="/iteracja4" className="i4-logo" aria-label="K3Flow – strona główna">
+        <Link href="/" className="i4-logo" aria-label="K3Flow – strona główna" onClick={() => setOpen(false)}>
           {/* Znak (2026-12-12): trzy łukowe ramiona co 120° z zaokrąglonym wcięciem, w kolorze tekstu (currentColor);
               ten sam kształt w /iteracja4/logo-znak.svg. Wcześniej: niebieskie kółko z obrazka (logo-znak.png).
               Po nim napis K3Flow (Geist Bold, jak w logo z iteracji 3). Powrót do pasów: <Logo className="i4-logoSvg" />
@@ -28,20 +45,19 @@ export function Header() {
               K3Flow
             </text>
           </svg>
+        </Link>
+        {/* Na telefonie (wzór 2026-12-12): napis „Menu” i dwie kreski, bez obramowania. */}
+        <button type="button" className="i4-menu" ref={menu}
+          aria-expanded={open} aria-controls="i4-nav" onClick={() => setOpen(!open)}>
+          <span className="i4-menuLabel">{open ? "Zamknij" : "Menu"}</span>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+            <path d={open ? "M4 4L16 16M4 16L16 4" : "M3 7.5h14M3 12.5h14"} />
+          </svg>
+        </button>
+        <NavLinks onChoose={() => setOpen(false)} />
+        <a href="#kontakt" className="i4-hcta i4-roll">
+          <RollLabel text="Umów rozmowę" />
         </a>
-        <NavLinks />
-        <div className="i4-actions">
-          <a href="#kontakt" className="i4-hcta i4-roll">
-            <RollLabel text="Umów rozmowę" />
-          </a>
-          {/* Na telefonie (wzór 2026-12-12): napis „Menu” i dwie kreski, bez obramowania. */}
-          <button type="button" className="i4-menu">
-            <span className="i4-menuLabel">Menu</span>
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-              <path d="M3 7.5h14M3 12.5h14" />
-            </svg>
-          </button>
-        </div>
       </div>
     </header>
   );

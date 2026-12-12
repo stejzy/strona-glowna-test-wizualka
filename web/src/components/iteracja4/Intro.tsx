@@ -94,7 +94,9 @@ function assetsReady(root: HTMLElement) {
       ? Promise.resolve()
       : new Promise<void>((resolve) => window.addEventListener("load", () => resolve(), { once: true }));
   const ribbon = new Promise<void>((resolve) => {
-    const check = () => (root.querySelector(".i4-ribbon canvas") ? resolve() : requestAnimationFrame(check));
+    const start = performance.now();
+    const check = () => root.querySelector(".i4-ribbon canvas") || performance.now() - start > MAX_MS
+      ? resolve() : requestAnimationFrame(check);
     check();
   });
   return Promise.all([fonts, load, ribbon]);
@@ -393,7 +395,8 @@ export function Intro() {
   // Wariant wybrany przez skrypt przed malowaniem (data-i4-variant).
   useEffect(() => {
     const root = ref.current?.closest<HTMLElement>(".i4-root");
-    const v = root?.dataset.i4Variant;
+    if (!root?.dataset.i4Preview) return;
+    const v = root.dataset.i4Variant;
     setRun({ variant: isVariant(v) ? v : "1", n: 0 });
   }, []);
 

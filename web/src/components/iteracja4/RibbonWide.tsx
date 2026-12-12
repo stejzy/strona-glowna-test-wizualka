@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createFlowMark } from "./FlowMark";
 
 /*
  * Iteracja 4 – wstęga z iteracji 3 (iteracja3/Ribbon.tsx: ta sama geometria, shadery i kolorystyka „1 · Ciemna”),
  * ale położona w POZIOMIE na całą szerokość hero: wchodzi z lewej krawędzi nisko i płynie w górę ku prawej
  * krawędzi (szkic z 2026-12-11). Oryginał z iteracji 3 zostaje nietknięty – to osobna kopia.
  *
- * Jak to działa: siatka wstęgi ma swoje położenie z iteracji 3 (MESH) i siedzi w grupie obróconej o −90° wokół osi
+ * Jak to działa: siatka wstęgi ma swoje położenie z iteracji 3 (MESH) i siedzi w grupie obróconej wokół osi
  * patrzenia (LAYOUT.rotate). Ta grupa siedzi w drugiej, którą przesuwamy (ułamki szerokości / wysokości płótna)
- * i skalujemy (bez rozciągania w poziomie, z lekkim spłaszczeniem w pionie – LAYOUT.squash). Sama wstęga jest przedłużona z obu końców (EXTEND), więc na szerokim ekranie
+ * i skalujemy. Sama wstęga jest przedłużona z obu końców (EXTEND), więc na szerokim ekranie
  * – do 2560 px, dalej strona już nie rośnie – widać po prostu jej dalszą część, a końce leżą za krawędziami.
  * Ekrany pionowe (telefon) mają osobny zestaw liczb.
  *
@@ -20,8 +21,8 @@ import { useEffect, useRef } from "react";
 type Three = typeof import("three");
 
 const PLANE = 400;
-const SEG_X = 128;
-const SEG_Y = 256;
+const SEG_X = 96;
+const SEG_Y = 176;
 /**
  * Przedłużenie wstęgi z obu końców (w długościach oryginału): przedłużony kawałek ma skręt i zgięcie z samego końca,
  * więc wstęga po prostu biegnie dalej w tę samą stronę. Dzięki temu na szerokim ekranie (do 2560 px) jej końce
@@ -43,8 +44,8 @@ const TIME_OFFSET = 2 * 17500;
 /**
  * Ułożenie wstęgi na płótnie. rotate – obrót całości (rad, dodatni = przeciwnie do wskazówek zegara);
  * x, y – przesunięcie środka sceny od środka płótna w ułamkach szerokości / wysokości (y w górę);
- * scale – skala na ekranie odniesienia refWidth × refHeight; na innym ekranie rośnie razem z węższym z dwóch wymiarów
- * (proporcje stałe, bez rozciągania w poziomie). Szerszy ekran odsłania po prostu dalszą część wstęgi.
+ * scale – skala na ekranie odniesienia refWidth × refHeight. W poziomie rośnie razem z węższym wymiarem,
+ * w pionie dopasowujemy każdą oś osobno, żeby zgięcie pozostawało pod znakiem.
  * squash – spłaszczenie w pionie (1 – bez): łagodniejsze wznoszenie po obu stronach skrętu przy tej samej grubości.
  * Włókna biegną wzdłuż wstęgi, więc spłaszczenie w pionie ich nie rozmywa (w przeciwieństwie do rozciągania w poziomie).
  * shift – dodatkowa zmiana na szerokich ekranach: dx (ułamek szerokości), dy (ułamek wysokości), drot (rad); 0 do
@@ -67,7 +68,7 @@ type Layout = {
 // 20–60% wysokości przy prawej krawędzi; skręt na ok. 78%; lewa część od ok. 60% w dół): obrót o ok. −87° kładzie wstęgę z iteracji 3 (szła z góry w prawy
 // dół) w poziomie – jasny pas wchodzi z lewej nisko, skręt w środku, ciemny koniec wychodzi za prawą
 // krawędź u góry. Lewa górna część zostaje wolna na hasło (etap 2).
-const LAYOUT: { wide: Layout; tall: Layout } = {
+const LAYOUT: { wide: Layout; tall: Layout; compact: Layout } = {
   // shift (2026-12-11, szkic klienta): od ok. 1440 px skręt przesunięty w lewo o ~15% szerokości – bliżej przycisku;
   // poniżej ok. 1200 px bez zmian (tam układ klient zaakceptował).
   wide: {
@@ -80,7 +81,17 @@ const LAYOUT: { wide: Layout; tall: Layout } = {
     refHeight: 900,
     shift: { dx: -0.15, dy: 0, drot: -0.07, from: 1200, to: 1440 },
   },
-  tall: { rotate: -Math.PI / 2, x: 0.1, y: -0.2, scale: 0.27, squash: 1, refWidth: 390, refHeight: 844 },
+  tall: { rotate: -1.96, x: 0.08, y: -0.2, scale: 0.37, squash: 1, refWidth: 390, refHeight: 844 },
+  compact: { rotate: -1.52, x: 0.06, y: -0.22, scale: 0.76, squash: 0.4, refWidth: 1240, refHeight: 740 },
+};
+
+// Każdy układ mobilny ma własny kadr, ale wspólną animację.
+const MOBILE_LAYOUTS = {
+  a: { ...LAYOUT.tall, y: -.10 },
+  b: { ...LAYOUT.tall, x: .04, y: .15, squash: .96 },
+  c: { ...LAYOUT.tall, rotate: -1.94, x: .20, y: -.038, squash: .77 },
+  c1: { ...LAYOUT.tall, rotate: -1.94, x: .12, y: .045, scale: .465, squash: 1 },
+  c2: { ...LAYOUT.tall, rotate: -1.94, x: .12, y: .012, scale: .465, squash: 1 },
 };
 
 // Iteracja 3 rozmywała brzeg wstęgi przy bocznych ramach kolumny; tu wstęga ma iść ostro aż do krawędzi ekranu.
@@ -90,6 +101,9 @@ const SHEEN_SPEED = 1.4;
 const STILL_TIME = 14;
 const FRAME_MS = 1000 / 60;
 const MAX_STEP_S = 0.064;
+// Przy MSAA spód złożonej wstęgi prześwitywał na przekątnych trójkątów.
+// Wygładzamy dopiero po złożeniu warstw, bez ponownego rysowania geometrii.
+const MIN_RENDER_SCALE = 1.5;
 const DPR_CAP = 2;
 /**
  * Kolor spodu („podeszwy”) lewej części wstęgi: a – przy zgięciu, b – przy brzegu (RGB 0–1). Lawenda z iteracji 3 była
@@ -205,8 +219,24 @@ float snoise(vec3 v) {
   return 105.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
 }`;
 
+// Punkt pod znakiem korzysta z tej samej fazy co wierzchołki wstęgi.
+// Próbkowanie po stronie CPU pozwala przesuwać też obszar kliknięcia bez odczytu WebGL.
+const WAVE_RATE = 0.68;
+const WAVE_LENGTH_FACTOR = 8.2;
+const WAVE_SPEED = 1.52;
+
+function surfaceAt(x: number, y: number, t: number) {
+  const phase = WAVE_LENGTH_FACTOR * x - WAVE_SPEED * t + .36 * Math.sin(3.8 * x + .73 * t);
+  const curl = .46 * Math.sin(5 * y + 3.2 * x - .86 * t);
+  return Math.sin(phase + curl) + .16 * Math.sin(2 * phase - .7);
+}
+
 const VERTEX = `
 ${NOISE}
+uniform bool uWave;
+uniform float uTime, uPulse;
+uniform vec2 uSize;
+uniform vec3 uPointer;
 uniform float uSTime; // czas shadera: (ms + przesunięcie) · tempo
 uniform vec3 uTwistFreq, uTwistPow;
 uniform vec3 uDisplace; // częstotliwość x, częstotliwość z, siła
@@ -240,11 +270,41 @@ void main() {
   p = rotateAxis(p, vec3(0.5, 0.0, 0.5), uTwistFreq.z * expStep(along, uTwistPow.z));
 
   vec4 world = modelMatrix * vec4(p, 1.0);
+  if (uWave) {
+    // Jedna fala biegnie przez cały kadr. Obie strony zgięcia mają tę samą
+    // fazę w osi X, a zmiana szerokości wstęgi płynnie przesuwa jej grzbiet.
+    vec2 screen = (viewMatrix * world).xy / uSize;
+    float x = screen.x + .5;
+    float t = uTime * ${WAVE_RATE};
+    bool tall = uSize.y > uSize.x;
+    float phase = ${WAVE_LENGTH_FACTOR} * x - ${WAVE_SPEED} * t + .36 * sin(3.8 * x + .73 * t);
+    float curl = .46 * sin(5. * screen.y + 3.2 * x - .86 * t);
+    float wave = sin(phase + curl) + .16 * sin(2. * phase - .7);
+
+    // Rezerwujemy miejsce na tekst przez przesunięcie środka ruchu.
+    // Ograniczanie samego grzbietu zatrzymywało go w połowie skrętu.
+    float room = smoothstep(.49, .88, x);
+    float amplitude = .032 + .024 * smoothstep(.12, .45, x) + .036 * room;
+    float offset = -.029 * (1. - room) + .038 * smoothstep(.29, .45, -screen.y);
+    if (tall) {
+      offset = 0.;
+      amplitude = .034;
+    }
+
+    vec2 delta = ((screen + .5) * uSize - uPointer.xy) / min(uSize.x, uSize.y);
+    float touch = uPointer.z * exp(-dot(delta,delta) * 9.);
+    float pulse = (x - uPulse) * 9.;
+    float impulse = .45 * touch + .56 * exp(-pulse*pulse);
+    world.y += uSize.y * (offset + amplitude * (wave + impulse * (.76 - .28 * wave)));
+  }
   vPos = world.xyz;
   gl_Position = projectionMatrix * viewMatrix * world;
 }`;
 
 const FRAGMENT = `
+uniform bool uWave;
+uniform vec3 uPointer; // położenie w pikselach i siła odbicia
+uniform float uPulse;
 uniform float uTime; // s – pas połysku i ziarno
 uniform vec2 uSize;
 uniform float uDpr, uBorder;
@@ -330,27 +390,114 @@ void main() {
   // Rozświetlone czoło rosnącej wstęgi (tylko w czasie intro).
   if (uReveal < 1.0) col = mix(col, uLight, 0.75 * exp(-pow(tipD / 0.03, 2.0)));
 
-  // Ziarno.
+  // Odbicie kursora i fala po obrocie znaku.
+  vec2 dist = (px - uPointer.xy) / min(uSize.x, uSize.y);
+  float reflection = uPointer.z * exp(-dot(dist, dist) * 13.0);
+  float front = (px.x / uSize.x - uPulse) * 10.;
+  float pulse = exp(-front * front);
+  col += vec3(.16,.42,.55) * (.55 + .45 * line) * (reflection + pulse);
+  if (uWave) {
+    // Odbicia przesuwają się po włóknach tkaniny i zawijają się razem z nią.
+    float x = px.x / uSize.x;
+    float t = uTime * ${WAVE_RATE};
+    float thread = vUv.y * 1.65 + .085 * sin(vUv.x * 10. - t * 1.45);
+    float band = thread * 10. + 2. * sin(vUv.x * 5. - t * 1.1);
+    float silk = .5 + .5 * cos(band);
+    float gleam = pow(silk, 15.);
+    float ray = pow(.5 + .5 * cos(3. * band + sin(thread * 9. - t)), 28.);
+    float glint = pow(.5 + .5 * cos(6.283 * x - t * 1.62 + vUv.y * 3.), 6.);
+    col = mix(col, vec3(.025,.16,.66), .32 * (1.-silk));
+    col += vec3(.035,.18,.27) * silk * (.47 + .53 * line);
+    col += vec3(.22,.57,.72) * (.54 * gleam + .32 * ray) * (.5 + glint);
+    col += vec3(.24,.48,.53) * glint * (.25 + .75 * line);
+    col = col / (1. + max(col - .84, 0.) * .79);
+    col = mix(col, vec3(.64,.99,1.), .68 * exp(-edge * 95.));
+  }
   col += (hash(gl_FragCoord.xy + fract(uTime * 0.37) * 97.0) - 0.5) * 0.03;
   col = clamp(col, 0.0, 1.0);
   gl_FragColor = vec4(col * alpha, alpha);
 }`;
 
-async function startRibbon(wrap: HTMLElement, signal: AbortSignal) {
-  const THREE = await import("three");
-  if (signal.aborted) return;
+const VARIANTS = [
+  { id: "logo", label: "Logo 3D" },
+  { id: "ribbon", label: "Wstęga" },
+  { id: "combined", label: "Logo + wstęga" },
+] as const;
+type Variant = (typeof VARIANTS)[number]["id"];
+type Controls = { current: ((variant: Variant) => void) | null };
 
-  let renderer: InstanceType<typeof THREE.WebGLRenderer>;
-  try {
-    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: "low-power" });
-  } catch {
+// Cztery próbki na skos obejmują 3×3 piksele dzięki interpolacji liniowej.
+// Kolory i alfa są już przemnożone, więc tło nie tworzy obwódki przy krawędzi.
+function createEdgeFilter(THREE: Three) {
+  const target = new THREE.WebGLRenderTarget(1, 1);
+  const material = new THREE.ShaderMaterial({
+    uniforms: { frame: { value: target.texture } },
+    depthTest: false,
+    depthWrite: false,
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = vec4(position.xy, 0., 1.);
+      }`,
+    fragmentShader: `
+      varying vec2 vUv;
+      uniform sampler2D frame;
+      void main() {
+        vec2 d = .6 / vec2(textureSize(frame, 0));
+        vec4 c = texture(frame, vUv);
+        vec4 a = texture(frame, vUv + d);
+        vec4 b = texture(frame, vUv - d);
+        vec4 e = texture(frame, vUv + vec2(d.x, -d.y));
+        vec4 f = texture(frame, vUv + vec2(-d.x, d.y));
+        vec4 low = min(c, min(min(a,b), min(e,f)));
+        vec4 high = max(c, max(max(a,b), max(e,f)));
+        vec4 range = high - low;
+        float contrast = max(range.a, dot(range.rgb, vec3(.25, .6, .15)));
+        float edge = smoothstep(.045, .18, contrast);
+        gl_FragColor = mix(c, (a+b+e+f) * .25, edge);
+      }`,
+  });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+  quad.frustumCulled = false;
+  return {
+    target, quad,
+    dispose() {
+      quad.geometry.dispose();
+      material.dispose();
+      target.dispose();
+    },
+  };
+}
+
+async function startRibbon(
+  wrap: HTMLElement, signal: AbortSignal, controls: Controls,
+) {
+  const hero = wrap.closest<HTMLElement>(".i4-hero")!;
+  const button = hero.querySelector<HTMLButtonElement>(".i4-spin")!;
+  const mobile = wrap.dataset.mobile as keyof typeof MOBILE_LAYOUTS | undefined;
+  const headline = mobile === "c1" && hero.querySelector("h1");
+  const question = mobile === "c1" && hero.querySelector<HTMLElement>(".i4-row .i4-eyebrow");
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("webgl2", {
+    alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: "low-power",
+  });
+  if (!context) {
+    wrap.dataset.static = "true";
     return;
   }
-  const canvas = renderer.domElement;
+  const THREE = await import("three");
+  if (signal.aborted) return;
+  const renderer = new THREE.WebGLRenderer({ canvas, context });
   renderer.setClearColor(0, 0);
+  const filter = createEdgeFilter(THREE);
   wrap.appendChild(canvas);
 
+  const initial = wrap.dataset.variant;
   const uniforms = {
+    uWave: { value: initial !== "logo" },
+    uPulse: { value: -1 },
+    uPointer: { value: new THREE.Vector3() },
     uSTime: { value: TIME_OFFSET * STRIPE_SPEED },
     uTime: { value: 0 },
     uSize: { value: new THREE.Vector2(1, 1) },
@@ -399,14 +546,26 @@ async function startRibbon(wrap: HTMLElement, signal: AbortSignal) {
   const group = new THREE.Group(); // przesunięcie i skala (w osiach ekranu)
   group.add(turn);
   const scene = new THREE.Scene();
+  const needsMark = initial !== "ribbon" || hero.querySelector(".i4-compare");
+  const mark = needsMark ? createFlowMark(THREE) : null;
   scene.add(group);
+  if (mark) {
+    mark.group.visible = initial !== "ribbon";
+    scene.add(mark.group);
+  }
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 20000);
   camera.position.set(100, 0, 5000);
   camera.lookAt(0, 0, 0);
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let still = reduced.matches;
-  let time = 0;
+  let time = STILL_TIME;
+  let lost = false;
+  let spin = 0;
+  let targetSpin = 0;
+  let pulseStart = -10;
+  const pointer = new THREE.Vector3();
+  const home = new THREE.Vector3();
   let onScreen = false;
   let dirty = true;
   let raf = 0;
@@ -414,48 +573,56 @@ async function startRibbon(wrap: HTMLElement, signal: AbortSignal) {
   let nextFrame = 0;
   let width = 0;
   let height = 0;
-  let measure = false;
-
-  /**
-   * Na ekranie pionowym (telefon) mierzy, gdzie zaczyna się wstęga (najwyższy widoczny piksel), i podaje rodzicowi
-   * odległość od niej do dołu jako --i4-wave-gap (px) – treść hero może się wtedy ustawić między nagłówkiem a wstęgą.
-   * Raz po każdej zmianie rozmiaru, zaraz po narysowaniu klatki (bufor jest jeszcze ważny).
-   */
-  function measureWave() {
-    const host = wrap.parentElement;
-    if (!host) return;
-    if (!(height > width)) {
-      host.style.removeProperty("--i4-wave-gap");
-      return;
-    }
-    const gl = renderer.getContext();
-    const W = gl.drawingBufferWidth;
-    const H = gl.drawingBufferHeight;
-    const buf = new Uint8Array(W * H * 4);
-    gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, buf);
-    let row = -1;
-    for (let r = H - 1; r >= 0 && row < 0; r--) {
-      for (let c = 0; c < W; c += 2) {
-        if (buf[(r * W + c) * 4 + 3] > 128) {
-          row = r;
-          break;
-        }
-      }
-    }
-    if (row < 0) return;
-    const top = ((H - 1 - row) / H) * height;
-    host.style.setProperty("--i4-wave-gap", `${Math.round(height - top)}px`);
-  }
+  let markX = 0;
+  let waterline = 0;
+  let travel = 0;
 
   function draw(dt: number) {
     time += dt;
     const s = still ? STILL_TIME : time;
+    const cursor = uniforms.uPointer.value;
+    cursor.lerp(pointer, 1 - Math.exp(-dt * 7));
+    uniforms.uPulse.value = (s - pulseStart) * 1.05 - .25;
+    if (mark?.group.visible) {
+      spin += (targetSpin - spin) * (1 - Math.exp(-dt * 5));
+      const dx = (cursor.x / width - 0.5) * cursor.z;
+      const dy = (cursor.y / height - 0.5) * cursor.z;
+      const floating = uniforms.uWave.value && !still;
+      let lift = Math.sin(s * .76) * height * .009;
+      let roll = .06 * Math.sin(s * .65);
+      if (floating) {
+        // Próbki po obu stronach środka znaku wygładzają ruch i dają łagodny przechył.
+        const t = s * SHEEN_SPEED * WAVE_RATE;
+        const left = surfaceAt(markX - .045, waterline, t);
+        const right = surfaceAt(markX + .045, waterline, t);
+        const wave = (left + right) * .5;
+        const distance = Math.hypot(cursor.x - markX * width, cursor.y - (waterline + .5) * height);
+        const touch = cursor.z * Math.exp(-9 * (distance / Math.min(width, height)) ** 2);
+        const pulse = (markX - uniforms.uPulse.value) * 9;
+        const impulse = .45 * touch + .56 * Math.exp(-pulse * pulse);
+        lift = travel * (wave + impulse * (.76 - .28 * wave));
+        roll = .045 * (right - left);
+      }
+      mark.group.rotation.set(
+        0.31 + 0.08 * Math.cos(s * .57) - dy * .64,
+        -0.42 + 0.1 * Math.sin(s * .55) + dx * .8,
+        0.32 + roll - spin,
+      );
+      const phase = Math.min(1, Math.max(0, (s - pulseStart) / .86));
+      mark.expand(6 * Math.sin(phase * Math.PI) ** 2);
+      mark.group.position.copy(home);
+      mark.group.position.y += lift;
+      button.style.transform = floating ? `translateY(${-lift}px)` : "";
+    }
     uniforms.uSTime.value = (s * 1000 + TIME_OFFSET) * STRIPE_SPEED;
     uniforms.uTime.value = s * SHEEN_SPEED;
+    renderer.setRenderTarget(filter.target);
     renderer.render(scene, camera);
-    if (measure) {
-      measure = false;
-      measureWave();
+    renderer.setRenderTarget(null);
+    renderer.render(filter.quad, camera);
+    if (!wrap.dataset.ready) {
+      delete wrap.dataset.static;
+      wrap.dataset.ready = "true";
     }
   }
 
@@ -472,7 +639,7 @@ async function startRibbon(wrap: HTMLElement, signal: AbortSignal) {
   }
 
   function schedule() {
-    if (signal.aborted || !onScreen || document.hidden || !width) {
+    if (signal.aborted || lost || !onScreen || document.hidden || !width) {
       cancelAnimationFrame(raf);
       raf = lastFrame = nextFrame = 0;
     } else if (!raf && (!still || dirty)) {
@@ -484,9 +651,12 @@ async function startRibbon(wrap: HTMLElement, signal: AbortSignal) {
     const w = wrap.clientWidth;
     const h = wrap.clientHeight;
     if (!w || !h) return;
-    const dpr = Math.min(DPR_CAP, Math.max(1, window.devicePixelRatio || 1), Math.sqrt(MAX_PIXELS / (w * h)));
+    const limit = Math.sqrt(MAX_PIXELS / (w * h));
+    const dpr = Math.min(DPR_CAP, window.devicePixelRatio || 1, limit);
+    const scale = Math.min(Math.max(MIN_RENDER_SCALE, dpr), limit);
     if (renderer.getPixelRatio() !== dpr) renderer.setPixelRatio(dpr);
-    uniforms.uDpr.value = dpr;
+    filter.target.setSize(Math.round(w * scale), Math.round(h * scale));
+    uniforms.uDpr.value = scale;
     if (w !== width || h !== height) {
       width = w;
       height = h;
@@ -498,55 +668,159 @@ async function startRibbon(wrap: HTMLElement, signal: AbortSignal) {
     camera.top = h / 2;
     camera.bottom = -h / 2;
     camera.updateProjectionMatrix();
-    const l = h > w ? LAYOUT.tall : LAYOUT.wide;
+    const landscape = h <= 500 && w <= 1024 ? LAYOUT.compact : LAYOUT.wide;
+    const portrait = matchMedia("(orientation: portrait)").matches;
+    const l: Layout = portrait ? (mobile ? MOBILE_LAYOUTS[mobile] : LAYOUT.tall) : landscape;
     const k = Math.min(w / l.refWidth, h / l.refHeight) * l.scale;
     const t = l.shift ? Math.min(1, Math.max(0, (w - l.shift.from) / (l.shift.to - l.shift.from))) : 0;
     const e = t * t * (3 - 2 * t);
     turn.rotation.set(0, 0, l.rotate + (l.shift ? l.shift.drot * e : 0));
-    group.scale.set(k, k * l.squash, k);
+    if (portrait) {
+      // Ten sam kadr skrętu od wąskiego telefonu po tablet w pionie.
+      // W C1 i C2 na niskich ekranach zostawiamy odstęp od tekstu pod falą.
+      const clearance = mobile === "c1" || mobile === "c2" ? Math.min(1, Math.max(.81, h / 740)) : 1;
+      group.scale.set(w / l.refWidth * l.scale, h / l.refHeight * l.scale * l.squash * clearance, k);
+      if (headline && question) {
+        // Oba teksty mają wspólny offsetParent. Wyśrodkowujemy cały cykl,
+        // żeby nie zatrzymać ruchu fali ani nie przesuwać znaku względem niej.
+        const center = (headline.offsetTop + headline.offsetHeight + question.offsetTop) / 2;
+        // Zmierzony środek obrysu C1 przy pełnej wysokości i po spłaszczeniu.
+        const sceneCenter = h * (.488 - .07 * (1 - clearance));
+        hero.style.setProperty("--i4-scene-shift", `${Math.round(center - sceneCenter)}px`);
+      }
+    } else {
+      group.scale.set(k, k * l.squash, k);
+    }
     const x = l.x + (l.shift ? l.shift.dx * e : 0);
     const y = l.y + (l.shift ? l.shift.dy * e : 0);
     group.position.set(x * w, y * h, 0);
-    measure = true;
+    const xMark = button.offsetLeft;
+    const yMark = button.offsetTop;
+    markX = xMark / w;
+    // Współrzędne jak w shaderze, Y liczone od środka płótna w górę.
+    waterline = .5 - yMark / h - (h > w ? .1 : .045);
+    travel = Math.min(button.offsetWidth * .095, h * (h > w ? .02 : .03));
+    // Przesunięcie wynikające z nachylenia kamery wstęgi.
+    const markZ = 2300;
+    home.set(xMark - w / 2 + markZ * camera.position.x / camera.position.z, h / 2 - yMark, markZ);
+    mark?.group.scale.setScalar(button.offsetWidth / 114);
     dirty = true;
     schedule();
   }
 
+  controls.current = variant => {
+    uniforms.uWave.value = variant !== "logo";
+    if (mark) mark.group.visible = variant !== "ribbon";
+    pulseStart = -10;
+    dirty = true;
+    schedule();
+  };
+
   const events = { signal, passive: true };
-  reduced.addEventListener("change", (e) => { still = e.matches; dirty = true; schedule(); }, events);
+  canvas.addEventListener("webglcontextlost", () => {
+    lost = true;
+    delete wrap.dataset.ready;
+    wrap.dataset.static = "true";
+    schedule();
+  }, events);
+  canvas.addEventListener("webglcontextrestored", () => {
+    lost = false;
+    layout();
+  }, events);
+  hero.addEventListener("pointermove", e => {
+    if (still) return;
+    const box = wrap.getBoundingClientRect();
+    pointer.set(e.clientX - box.left, box.bottom - e.clientY, 1);
+  }, events);
+  hero.addEventListener("pointerleave", () => { pointer.z = 0; }, events);
+  hero.addEventListener("pointerdown", e => {
+    if (!uniforms.uWave.value || still || (e.target as Element).closest("a, button, header")) return;
+    const box = wrap.getBoundingClientRect();
+    pointer.set(e.clientX - box.left, box.bottom - e.clientY, 1);
+    pulseStart = time;
+  }, events);
+  button.addEventListener("click", () => {
+    if (still) return;
+    targetSpin += 2 * Math.PI / 3;
+    pulseStart = time;
+  }, events);
+  reduced.addEventListener("change", (e) => {
+    still = e.matches;
+    pointer.z = uniforms.uPointer.value.z = 0;
+    spin = targetSpin;
+    pulseStart = -10;
+    dirty = true;
+    schedule();
+  }, events);
   document.addEventListener("visibilitychange", schedule, events);
   const ro = new ResizeObserver(layout);
   ro.observe(wrap);
+  ro.observe(button);
+  if (headline && question) {
+    ro.observe(headline);
+    ro.observe(question);
+  }
   const io = new IntersectionObserver(([entry]) => {
     onScreen = entry.isIntersecting;
     schedule();
   });
   io.observe(wrap);
   layout();
-  const fade = still ? undefined : canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1200, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
 
   signal.addEventListener("abort", () => {
     cancelAnimationFrame(raf);
-    fade?.cancel();
+    controls.current = null;
+    button.style.removeProperty("transform");
+    if (mobile === "c1") hero.style.removeProperty("--i4-scene-shift");
+    mark?.dispose();
+    delete wrap.dataset.ready;
     ro.disconnect();
     io.disconnect();
     geometry.dispose();
     material.dispose();
+    filter.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
     canvas.remove();
   }, { once: true });
 }
 
-/** Wstęga na całym polu rodzica (rodzic musi mieć wymiary i position inne niż static). */
-export function RibbonWide({ className }: { className?: string }) {
+export type HeroProps = { variant?: Variant; compare?: boolean; mobile?: keyof typeof MOBILE_LAYOUTS };
+
+export function RibbonWide({ variant = "logo", compare = false, mobile }: HeroProps) {
+  const [selected, setSelected] = useState(variant);
+  const ribbonOnly = selected === "ribbon";
+  const controls = useRef<Controls["current"]>(null);
+
+  function choose(value: Variant) {
+    setSelected(value);
+    controls.current?.(value);
+  }
+
   const wrapRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap) return;
     const controller = new AbortController();
-    void startRibbon(wrap, controller.signal);
+    void startRibbon(wrap, controller.signal, controls).catch(() => {
+      if (!controller.signal.aborted) wrap.dataset.static = "true";
+    });
     return () => controller.abort();
   }, []);
-  return <div ref={wrapRef} className={className} aria-hidden="true" />;
+  return (
+    <>
+      <noscript><div className="i4-ribbon" data-variant={variant} data-mobile={mobile} data-static="true" aria-hidden="true" /></noscript>
+      <div ref={wrapRef} className="i4-ribbon" data-variant={selected} data-mobile={mobile} aria-hidden="true" />
+      <button type="button" className="i4-spin" aria-hidden={ribbonOnly} aria-label="Obróć znak K3Flow" disabled={ribbonOnly} />
+      {compare && (
+        <div className="i4-compare" role="group" aria-label="Wariant animacji">
+          {VARIANTS.map(({ id, label }) => (
+            <button type="button" key={id} aria-pressed={selected === id} onClick={() => choose(id)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  );
 }
