@@ -412,6 +412,172 @@
   transition-delay: 60ms;
 }
 
+/* Wariant „Kropka w prawo” (i4-ctaSlide, 2026-12-15, na /iteracja4), wzór od klienta: w spoczynku czarne kółko ze
+   strzałką stoi z lewej, a napis za nim. Na hover kółko rozciąga się w prawo w czarną kapsułę na tej samej wysokości
+   (i4-ctaFill), więc niebieska pigułka zostaje tylko jako obwódka; strzałka jedzie razem z prawą krawędzią kapsuły,
+   a napis ustępuje w lewo. W stanie końcowym nie ma już osobnego kółka – sama strzałka przy prawej krawędzi.
+   Układ w DOM to ten z hovera (napis, puste kółko trzymające szerokość); w spoczynku przesuwamy napis o --i4-shift
+   w prawo. Kapsuła i szyna strzałki zaczynają się i kończą w odstępie --i4-sp (tym samym co od góry i dołu). */
+.i4-ctaSlide {
+  --i4-sp: calc(6px + var(--i4-p) * 2 + var(--i4-q) * 8);
+  --i4-text: calc(22px + var(--i4-p) * 6 + var(--i4-q) * 28); /* odstęp napisu od krawędzi (padding-left) */
+  --i4-sgap: calc(14px + var(--i4-p) * 6 + var(--i4-q) * 20); /* kółko – napis */
+  --i4-shift: calc(var(--i4-sp) + var(--i4-dot) + var(--i4-sgap) - var(--i4-text));
+  --i4-slide: 0.6s var(--i4-flow);
+}
+.i4-ctaSlide .i4-ctaLabel {
+  transform: translateX(var(--i4-shift));
+  transition: transform var(--i4-slide);
+}
+.i4-ctaSlide .i4-ctaGhost {
+  visibility: hidden;
+}
+/* Kapsuła: zajmuje całe wnętrze, w spoczynku przycięta (clip-path) do kółka z lewej. */
+.i4-ctaFill {
+  position: absolute;
+  z-index: 0;
+  inset: var(--i4-sp);
+  border-radius: 999px;
+  background: var(--i4-ink);
+  pointer-events: none;
+  clip-path: inset(0 calc(100% - var(--i4-dot)) 0 0 round 999px);
+  transition: clip-path var(--i4-slide);
+}
+.i4-ctaRail {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: var(--i4-sp);
+  right: var(--i4-sp);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  transition: transform var(--i4-slide);
+}
+/* Kółko na szynie niesie tylko strzałkę – czerń daje kapsuła pod spodem. */
+.i4-ctaSlide .i4-ctaRail .i4-ctaDot,
+.i4-ctaSlide:hover .i4-ctaRail .i4-ctaDot {
+  background: none;
+}
+.i4-ctaSlide:is(:hover, :focus-visible) .i4-ctaFill {
+  clip-path: inset(0 0 0 0 round 999px);
+}
+.i4-ctaSlide:is(:hover, :focus-visible) .i4-ctaLabel {
+  transform: none;
+}
+.i4-ctaSlide:is(:hover, :focus-visible) .i4-ctaRail {
+  /* Szyna ma szerokość wnętrza, więc 100% minus kółko to dokładnie droga do prawej krawędzi – strzałka trzyma się
+     prawego brzegu kapsuły przez cały ruch (ta sama krzywa i czas). */
+  transform: translateX(calc(100% - var(--i4-dot)));
+}
+/* Strzałka zostaje pozioma (w wariancie z rolką unosi się o 45°). */
+.i4-ctaSlide:is(:hover, :focus-visible) .i4-ctaArrow {
+  transform: none;
+}
+
+/* Wariant „Skos” (i4-ctaSkew, 2026-12-15, na /iteracja4/przycisk-skos), wzór od klienta: dwie części – czarna z napisem
+   i niebieski kafelek ze strzałką – rozdzielone wąską szczeliną ze skośnym cięciem („/”). Na hover zamieniają się
+   kolorami (napis na niebieskim, strzałka na czarnym), a cięcie przechyla się w drugą stronę („\”).
+   Każda część to dwa kawałki tła w jednym kolorze: prosty (zaokrąglony od strony zewnętrznej) i pochylony (skewX) od
+   strony szczeliny – stąd skośna krawędź z zaokrąglonymi rogami. Pochylenie wystaje poza pole o --k (~0,4 em), więc
+   szczelina ma wszędzie tę samą szerokość. Miary w em – rosną razem z napisem przycisku. */
+.i4-cta.i4-ctaSkew {
+  --i4-r: 0.6em; /* zaokrąglenie rogów */
+  --i4-cut: 2.2em; /* szerokość pochylonego kawałka */
+  --i4-tilt: -12deg; /* „/” w spoczynku */
+  --i4-skew: 0.45s var(--i4-flow);
+  --i4-on: #0862ec; /* niebieski przycisku (jak pigułka w hero) */
+  --i4-glow-c: rgb(10 106 255 / 45%);
+  justify-content: flex-start;
+  gap: 0.4em;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.i4-skewMain,
+.i4-skewTile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  color: #fff;
+  --i4-fill: var(--i4-ink);
+  /* Poświata pod niebieską częścią; filtr na rodzicu obejmuje oba kawałki tła naraz. */
+  --i4-shade: transparent;
+  filter: drop-shadow(0 0.55em 0.8em var(--i4-shade));
+  transition: filter var(--i4-skew);
+}
+.i4-skewTile {
+  --i4-fill: var(--i4-acc);
+  --i4-shade: var(--i4-glow-c);
+  flex: none;
+  justify-content: center;
+  aspect-ratio: 1.1;
+}
+.i4-skewMain {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding-inline: calc(22px + var(--i4-p) * 6 + var(--i4-q) * 28);
+}
+.i4-skewMain::before,
+.i4-skewMain::after,
+.i4-skewTile::before,
+.i4-skewTile::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  background: var(--i4-fill);
+  transition: background-color var(--i4-skew), transform var(--i4-skew);
+}
+/* Prosty kawałek kończy się w połowie pochylonego, więc jego proste rogi zawsze chowają się pod skosem. */
+.i4-skewMain::before {
+  left: 0;
+  right: calc(var(--i4-cut) / 2);
+  border-radius: var(--i4-r) 0 0 var(--i4-r);
+}
+.i4-skewTile::before {
+  right: 0;
+  left: calc(var(--i4-cut) / 2);
+  border-radius: 0 var(--i4-r) var(--i4-r) 0;
+}
+.i4-skewMain::after,
+.i4-skewTile::after {
+  width: var(--i4-cut);
+  border-radius: var(--i4-r);
+  transform: skewX(var(--i4-tilt));
+}
+.i4-skewMain::after {
+  right: 0;
+}
+.i4-skewTile::after {
+  left: 0;
+}
+.i4-skewTile svg {
+  width: calc(17px + var(--i4-p) * 3 + var(--i4-q) * 20);
+  height: calc(17px + var(--i4-p) * 3 + var(--i4-q) * 20);
+}
+.i4-ctaSkew:is(:hover, :focus-visible) {
+  --i4-tilt: 12deg;
+}
+.i4-ctaSkew:is(:hover, :focus-visible) .i4-skewMain {
+  --i4-fill: var(--i4-on);
+  --i4-shade: var(--i4-glow-c);
+}
+.i4-ctaSkew:is(:hover, :focus-visible) .i4-skewTile {
+  --i4-fill: var(--i4-ink);
+  --i4-shade: transparent;
+}
+/* Strzałka zostaje pozioma (w wariancie z rolką unosi się o 45°). */
+.i4-ctaSkew:is(:hover, :focus-visible) .i4-ctaArrow {
+  transform: none;
+}
+
 /* Tryb telefonu (do 460 px): treść pośrodku między nagłówkiem a wstęgą, przycisk na całą szerokość; hasło nadal w trzech stałych liniach, a jego rozmiar
    wyznacza szerokość ekranu (--i4-fit: ~30 px przy 320 px, 42 px od ~436 px – płynnie przechodzi w układ powyżej).
    Między 460 a 760 px układ jak na desktopie – przycisk przy lewej krawędzi. Menu zamienia się w przycisk już
@@ -443,6 +609,10 @@
   .i4-ctaDot {
     width: 46px;
     height: 46px;
+  }
+  .i4-ctaSlide {
+    --i4-sp: 7px;
+    --i4-text: 24px;
   }
 }
 

@@ -43,6 +43,18 @@
       --i4-dot: calc(var(--action) - 12px);
     }
     .i4-ctaDot { width: var(--i4-dot); height: var(--i4-dot); }
+    /* Wariant „Kropka w prawo”: przycisk na całą szerokość, więc w spoczynku napis staje tuż za kółkiem. */
+    .i4-ctaSlide {
+      --i4-sp: 6px;
+      --i4-text: clamp(12px, 13vw - 30px, 26px);
+      --i4-sgap: 14px;
+    }
+    /* Wariant „Skos”: bez wspólnego tła i odstępów pigułki – napis rozciąga się, kafelek zostaje z prawej. */
+    .i4-cta.i4-ctaSkew {
+      padding: 0;
+      gap: 0.4em;
+      box-shadow: none;
+    }
   }
 
   /* A — hasło i znak wyśrodkowane nad przyciskiem. */
