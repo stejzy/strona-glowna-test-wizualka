@@ -159,6 +159,9 @@ export function FaqPageClient() {
               <Link href="/" className="fq-switchLink">
                 ← Hero
               </Link>
+              <Link href="/o-nas" className="fq-switchLink">
+                O nas
+              </Link>
               <Link href="/kontakt?w=4" className="fq-switchLink">
                 Kontakt
               </Link>

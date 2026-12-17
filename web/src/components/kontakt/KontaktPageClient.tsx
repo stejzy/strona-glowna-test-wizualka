@@ -173,6 +173,9 @@ export function KontaktPageClient() {
             <Link href="/" className="k4-switchBack">
               ← Hero
             </Link>
+            <Link href="/o-nas" className="k4-switchBack">
+              O nas
+            </Link>
             <Link href="/faq" className="k4-switchBack">
               FAQ →
             </Link>
