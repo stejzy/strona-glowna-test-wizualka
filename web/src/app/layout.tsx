@@ -1,29 +1,27 @@
 import type { Metadata } from "next";
-import { Archivo, JetBrains_Mono } from "next/font/google";
+import { VariantsToggle } from "@/components/demo/VariantsToggle";
+import { SectionHeads } from "@/components/section-head/SectionHeads";
+import { FONT_VARS } from "@/components/iteracja4/fonts";
+import { HEAD_PRE_PAINT_SCRIPT } from "@/components/section-head/sectionHead";
 import "./globals.css";
 
-// Archivo jako font zmienny z osią szerokości (wdth) – nagłówki używają font-stretch: 62%.
-const archivo = Archivo({
-  variable: "--font-archivo",
-  subsets: ["latin", "latin-ext"],
-  axes: ["wdth"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "700"],
-});
-
+/** Domyślne dla każdej strony (strony nadpisują tytuł i opis): ikona karty – znak K3Flow. */
 export const metadata: Metadata = {
-  title: "Jak działamy – prototyp animacji",
-  description: "Prototyp sekcji „Jak działamy” z kierunku 1 (Creative Engineering Studio).",
+  title: "K3Flow – strony, sklepy i aplikacje",
+  description: "Strony, sklepy i aplikacje od pomysłu po wdrożenie. Umów bezpłatną rozmowę z zespołem K3Flow.",
+  icons: { icon: "/iteracja4/logo-znak.svg" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pl" className={`${archivo.variable} ${jetbrainsMono.variable} antialiased`}>
-      <body>{children}</body>
+    <html lang="pl" className={`${FONT_VARS} antialiased`} suppressHydrationWarning>
+      <body>
+        {/* Wejście nagłówków sekcji ([data-head]): znacznik w <html> przed pierwszym malowaniem – bez JS nagłówki od razu widoczne. */}
+        <script dangerouslySetInnerHTML={{ __html: HEAD_PRE_PAINT_SCRIPT }} />
+        {children}
+        <VariantsToggle />
+        <SectionHeads />
+      </body>
     </html>
   );
 }

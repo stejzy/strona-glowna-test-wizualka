@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { NavLinks } from "./NavLinks";
-import { RollLabel } from "./RollLabel";
+import { CtaButton } from "./CtaButton";
 
 /**
- * Nagłówek iteracji 4 (wariant 1 „Klasyczny”, wybrany 2026-12-12): logo z iteracji 3 z lewej, menu na środku, czarny
- * przycisk „Umów rozmowę” z prawej (hover „Kurtyna i rolka” jak w hero). Do 760 px tylko logo i przycisk menu.
+ * Nagłówek iteracji 4 (wariant 1 „Klasyczny”, wybrany 2026-12-12): logo z iteracji 3 z lewej, menu na środku,
+ * z prawej przycisk główny strony w mniejszym rozmiarze (CtaButton, od 2026-12-17 ten sam co w hero; krótszy napis
+ * „Umów rozmowę”, bo w nagłówku jest mało miejsca). Do 760 px tylko logo i przycisk menu.
  */
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -55,9 +56,7 @@ export function Header() {
           </svg>
         </button>
         <NavLinks onChoose={() => setOpen(false)} />
-        <a href="#kontakt" className="i4-hcta i4-roll">
-          <RollLabel text="Umów rozmowę" />
-        </a>
+        <CtaButton label="Umów rozmowę" size="header" className="i4-hcta" />
       </div>
     </header>
   );

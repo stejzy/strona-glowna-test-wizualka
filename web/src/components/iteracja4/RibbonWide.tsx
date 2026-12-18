@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createFlowMark } from "./FlowMark";
+import { motionParams, RibbonMotionBar, useRibbonMotion, type MotionParams } from "./RibbonMotion";
 
 /*
  * Iteracja 4 – wstęga z iteracji 3 (iteracja3/Ribbon.tsx: ta sama geometria, shadery i kolorystyka „1 · Ciemna”),
@@ -222,11 +223,11 @@ float snoise(vec3 v) {
 // Punkt pod znakiem korzysta z tej samej fazy co wierzchołki wstęgi.
 // Próbkowanie po stronie CPU pozwala przesuwać też obszar kliknięcia bez odczytu WebGL.
 const WAVE_RATE = 0.68;
-const WAVE_LENGTH_FACTOR = 8.2;
+// Długość fali (ile jej mieści się na szerokości) zależy od wariantu ruchu – RibbonMotion.tsx (obecnie 8,2).
 const WAVE_SPEED = 1.52;
 
-function surfaceAt(x: number, y: number, t: number) {
-  const phase = WAVE_LENGTH_FACTOR * x - WAVE_SPEED * t + .36 * Math.sin(3.8 * x + .73 * t);
+function surfaceAt(x: number, y: number, t: number, length: number) {
+  const phase = length * x - WAVE_SPEED * t + .36 * Math.sin(3.8 * x + .73 * t);
   const curl = .46 * Math.sin(5 * y + 3.2 * x - .86 * t);
   return Math.sin(phase + curl) + .16 * Math.sin(2 * phase - .7);
 }
@@ -235,6 +236,7 @@ const VERTEX = `
 ${NOISE}
 uniform bool uWave;
 uniform float uTime, uPulse;
+uniform float uWaveTime, uAmp, uWaveLen; // wariant ruchu: czas fali, wysokość fali (1 = obecna), długość fali
 uniform vec2 uSize;
 uniform vec3 uPointer;
 uniform float uSTime; // czas shadera: (ms + przesunięcie) · tempo
@@ -275,9 +277,9 @@ void main() {
     // fazę w osi X, a zmiana szerokości wstęgi płynnie przesuwa jej grzbiet.
     vec2 screen = (viewMatrix * world).xy / uSize;
     float x = screen.x + .5;
-    float t = uTime * ${WAVE_RATE};
+    float t = uWaveTime;
     bool tall = uSize.y > uSize.x;
-    float phase = ${WAVE_LENGTH_FACTOR} * x - ${WAVE_SPEED} * t + .36 * sin(3.8 * x + .73 * t);
+    float phase = uWaveLen * x - ${WAVE_SPEED} * t + .36 * sin(3.8 * x + .73 * t);
     float curl = .46 * sin(5. * screen.y + 3.2 * x - .86 * t);
     float wave = sin(phase + curl) + .16 * sin(2. * phase - .7);
 
@@ -295,7 +297,7 @@ void main() {
     float touch = uPointer.z * exp(-dot(delta,delta) * 9.);
     float pulse = (x - uPulse) * 9.;
     float impulse = .45 * touch + .56 * exp(-pulse*pulse);
-    world.y += uSize.y * (offset + amplitude * (wave + impulse * (.76 - .28 * wave)));
+    world.y += uSize.y * (offset + uAmp * amplitude * (wave + impulse * (.76 - .28 * wave)));
   }
   vPos = world.xyz;
   gl_Position = projectionMatrix * viewMatrix * world;
@@ -306,6 +308,7 @@ uniform bool uWave;
 uniform vec3 uPointer; // położenie w pikselach i siła odbicia
 uniform float uPulse;
 uniform float uTime; // s – pas połysku i ziarno
+uniform float uWaveTime; // czas fali – odbicia na tkaninie płyną w tym samym tempie co fala
 uniform vec2 uSize;
 uniform float uDpr, uBorder;
 uniform vec3 uDeep, uMid, uAccent, uLight;
@@ -399,7 +402,7 @@ void main() {
   if (uWave) {
     // Odbicia przesuwają się po włóknach tkaniny i zawijają się razem z nią.
     float x = px.x / uSize.x;
-    float t = uTime * ${WAVE_RATE};
+    float t = uWaveTime;
     float thread = vUv.y * 1.65 + .085 * sin(vUv.x * 10. - t * 1.45);
     float band = thread * 10. + 2. * sin(vUv.x * 5. - t * 1.1);
     float silk = .5 + .5 * cos(band);
@@ -425,6 +428,8 @@ const VARIANTS = [
 ] as const;
 type Variant = (typeof VARIANTS)[number]["id"];
 type Controls = { current: ((variant: Variant) => void) | null };
+/** Wariant ruchu: target – wybrany z paska, apply – przekazuje zmianę do działającej animacji. */
+type Motion = { target: MotionParams; apply: ((m: MotionParams) => void) | null };
 
 // Cztery próbki na skos obejmują 3×3 piksele dzięki interpolacji liniowej.
 // Kolory i alfa są już przemnożone, więc tło nie tworzy obwódki przy krawędzi.
@@ -471,7 +476,7 @@ function createEdgeFilter(THREE: Three) {
 }
 
 async function startRibbon(
-  wrap: HTMLElement, signal: AbortSignal, controls: Controls,
+  wrap: HTMLElement, signal: AbortSignal, controls: Controls, motionControl: Motion,
 ) {
   const hero = wrap.closest<HTMLElement>(".i4-hero")!;
   const button = hero.querySelector<HTMLButtonElement>(".i4-spin")!;
@@ -500,6 +505,9 @@ async function startRibbon(
     uPointer: { value: new THREE.Vector3() },
     uSTime: { value: TIME_OFFSET * STRIPE_SPEED },
     uTime: { value: 0 },
+    uWaveTime: { value: 0 },
+    uAmp: { value: motionControl.target.amp },
+    uWaveLen: { value: motionControl.target.length },
     uSize: { value: new THREE.Vector2(1, 1) },
     uDpr: { value: 1 },
     uBorder: { value: BORDER_BLUR },
@@ -560,6 +568,10 @@ async function startRibbon(
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let still = reduced.matches;
   let time = STILL_TIME;
+  // Czas animacji (fala, odbicia, kołysanie znaku) płynie w tempie wariantu; kliknięcia i najechania – w zwykłym.
+  let motionTime = STILL_TIME;
+  let target = motionControl.target;
+  const motion = { ...target };
   let lost = false;
   let spin = 0;
   let targetSpin = 0;
@@ -579,7 +591,15 @@ async function startRibbon(
 
   function draw(dt: number) {
     time += dt;
+    // Zmiana wariantu przechodzi płynnie (ok. 1 s), bez skoku fali.
+    const ease = still ? 1 : 1 - Math.exp(-dt * 3);
+    motion.speed += (target.speed - motion.speed) * ease;
+    motion.amp += (target.amp - motion.amp) * ease;
+    motion.length += (target.length - motion.length) * ease;
+    motionTime += dt * motion.speed;
     const s = still ? STILL_TIME : time;
+    const m = still ? STILL_TIME : motionTime;
+    const waveTime = m * SHEEN_SPEED * WAVE_RATE;
     const cursor = uniforms.uPointer.value;
     cursor.lerp(pointer, 1 - Math.exp(-dt * 7));
     uniforms.uPulse.value = (s - pulseStart) * 1.05 - .25;
@@ -588,24 +608,24 @@ async function startRibbon(
       const dx = (cursor.x / width - 0.5) * cursor.z;
       const dy = (cursor.y / height - 0.5) * cursor.z;
       const floating = uniforms.uWave.value && !still;
-      let lift = Math.sin(s * .76) * height * .009;
-      let roll = .06 * Math.sin(s * .65);
+      let lift = Math.sin(m * .76) * height * .009 * motion.amp;
+      let roll = .06 * Math.sin(m * .65) * motion.amp;
       if (floating) {
         // Próbki po obu stronach środka znaku wygładzają ruch i dają łagodny przechył.
-        const t = s * SHEEN_SPEED * WAVE_RATE;
-        const left = surfaceAt(markX - .045, waterline, t);
-        const right = surfaceAt(markX + .045, waterline, t);
+        const t = waveTime;
+        const left = surfaceAt(markX - .045, waterline, t, motion.length);
+        const right = surfaceAt(markX + .045, waterline, t, motion.length);
         const wave = (left + right) * .5;
         const distance = Math.hypot(cursor.x - markX * width, cursor.y - (waterline + .5) * height);
         const touch = cursor.z * Math.exp(-9 * (distance / Math.min(width, height)) ** 2);
         const pulse = (markX - uniforms.uPulse.value) * 9;
         const impulse = .45 * touch + .56 * Math.exp(-pulse * pulse);
-        lift = travel * (wave + impulse * (.76 - .28 * wave));
-        roll = .045 * (right - left);
+        lift = travel * motion.amp * (wave + impulse * (.76 - .28 * wave));
+        roll = .045 * motion.amp * (right - left);
       }
       mark.group.rotation.set(
-        0.31 + 0.08 * Math.cos(s * .57) - dy * .64,
-        -0.42 + 0.1 * Math.sin(s * .55) + dx * .8,
+        0.31 + 0.08 * Math.cos(m * .57) - dy * .64,
+        -0.42 + 0.1 * Math.sin(m * .55) + dx * .8,
         0.32 + roll - spin,
       );
       const phase = Math.min(1, Math.max(0, (s - pulseStart) / .86));
@@ -614,8 +634,11 @@ async function startRibbon(
       mark.group.position.y += lift;
       button.style.transform = floating ? `translateY(${-lift}px)` : "";
     }
-    uniforms.uSTime.value = (s * 1000 + TIME_OFFSET) * STRIPE_SPEED;
-    uniforms.uTime.value = s * SHEEN_SPEED;
+    uniforms.uSTime.value = (m * 1000 + TIME_OFFSET) * STRIPE_SPEED;
+    uniforms.uTime.value = m * SHEEN_SPEED;
+    uniforms.uWaveTime.value = waveTime;
+    uniforms.uAmp.value = motion.amp;
+    uniforms.uWaveLen.value = motion.length;
     renderer.setRenderTarget(filter.target);
     renderer.render(scene, camera);
     renderer.setRenderTarget(null);
@@ -716,6 +739,12 @@ async function startRibbon(
     schedule();
   };
 
+  motionControl.apply = next => {
+    target = next;
+    dirty = true;
+    schedule();
+  };
+
   const events = { signal, passive: true };
   canvas.addEventListener("webglcontextlost", () => {
     lost = true;
@@ -770,6 +799,7 @@ async function startRibbon(
   signal.addEventListener("abort", () => {
     cancelAnimationFrame(raf);
     controls.current = null;
+    motionControl.apply = null;
     button.style.removeProperty("transform");
     if (mobile === "c1") hero.style.removeProperty("--i4-scene-shift");
     mark?.dispose();
@@ -791,6 +821,14 @@ export function RibbonWide({ variant = "logo", compare = false, mobile }: HeroPr
   const [selected, setSelected] = useState(variant);
   const ribbonOnly = selected === "ribbon";
   const controls = useRef<Controls["current"]>(null);
+  const motionId = useRibbonMotion();
+  const motion = useRef<Motion>({ target: motionParams(motionId), apply: null });
+
+  useEffect(() => {
+    const next = motionParams(motionId);
+    motion.current.target = next;
+    motion.current.apply?.(next);
+  }, [motionId]);
 
   function choose(value: Variant) {
     setSelected(value);
@@ -802,7 +840,7 @@ export function RibbonWide({ variant = "logo", compare = false, mobile }: HeroPr
     const wrap = wrapRef.current;
     if (!wrap) return;
     const controller = new AbortController();
-    void startRibbon(wrap, controller.signal, controls).catch(() => {
+    void startRibbon(wrap, controller.signal, controls, motion.current).catch(() => {
       if (!controller.signal.aborted) wrap.dataset.static = "true";
     });
     return () => controller.abort();
@@ -812,6 +850,7 @@ export function RibbonWide({ variant = "logo", compare = false, mobile }: HeroPr
       <noscript><div className="i4-ribbon" data-variant={variant} data-mobile={mobile} data-static="true" aria-hidden="true" /></noscript>
       <div ref={wrapRef} className="i4-ribbon" data-variant={selected} data-mobile={mobile} aria-hidden="true" />
       <button type="button" className="i4-spin" aria-hidden={ribbonOnly} aria-label="Obróć znak K3Flow" disabled={ribbonOnly} />
+      <RibbonMotionBar />
       {compare && (
         <div className="i4-compare" role="group" aria-label="Wariant animacji">
           {VARIANTS.map(({ id, label }) => (

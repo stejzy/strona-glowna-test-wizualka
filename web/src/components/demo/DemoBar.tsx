@@ -16,9 +16,7 @@ export type DemoGroup = {
 
 /** Podglądy dostępne w projekcie – pasek pozwala między nimi skakać. */
 const PAGES = [
-  { href: "/hero", label: "Hero" },
   { href: "/", label: "Jak działamy" },
-  { href: "/iteracja3", label: "Iteracja 3" },
 ];
 
 /**
@@ -89,7 +87,7 @@ export function DemoBar({
     <div
       role="region"
       aria-label="Podgląd wariantów"
-      className={`fixed inset-x-2 bottom-2 z-50 mx-auto flex max-w-[1080px] flex-wrap items-center gap-2 rounded-2xl bg-ink p-2 text-paper shadow-[0_10px_40px_rgba(0,0,0,0.3)] min-[821px]:inset-x-4 min-[821px]:bottom-4 ${many ? "" : "min-[821px]:flex-nowrap"}`}
+      className={`demo-bar fixed inset-x-2 bottom-2 z-50 mx-auto flex max-w-[1080px] flex-wrap items-center gap-2 rounded-2xl bg-ink p-2 text-paper shadow-[0_10px_40px_rgba(0,0,0,0.3)] min-[821px]:inset-x-4 min-[821px]:bottom-4 ${many ? "" : "min-[821px]:flex-nowrap"}`}
     >
       <nav aria-label="Podglądy" className="flex gap-1 border-r border-white/15 pr-2">
         {PAGES.map((p) => (

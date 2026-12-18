@@ -29,7 +29,7 @@
       font-size: clamp(12px, 3.55vw, 16px);
       margin: 0;
     }
-    .i4-cta {
+    .i4-copy .i4-cta {
       position: absolute;
       bottom: var(--bottom);
       left: var(--i4-gutter);
@@ -50,7 +50,7 @@
       --i4-sgap: 14px;
     }
     /* Wariant „Skos”: bez wspólnego tła i odstępów pigułki – napis rozciąga się, kafelek zostaje z prawej. */
-    .i4-cta.i4-ctaSkew {
+    .i4-copy .i4-cta.i4-ctaSkew {
       padding: 0;
       gap: 0.4em;
       box-shadow: none;
@@ -124,7 +124,7 @@
       letter-spacing: -.05em;
       font-weight: 510;
     }
-    .i4-cta { box-shadow: 0 8px 22px -7px rgb(8 98 236 / 44%); }
+    .i4-copy .i4-cta { box-shadow: 0 8px 22px -7px rgb(10 106 255 / 44%); }
     .i4-ctaDot svg { width: clamp(18px, 5.2vw, 22px); height: auto; }
   }
   .i4-hero:has([data-mobile="c1"]) {

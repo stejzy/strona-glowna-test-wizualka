@@ -1,0 +1,611 @@
+/*
+ * Sekcja „Usługi” (iteracja 4, 2026-12-16) – karuzela (Uslugi.tsx; wybrany wariant 8 z 8). Klasy z przedrostkiem
+ * sv-. Kolory, czcionki i jednostka --i4-u z iteracja4.css (.i4-root), linie i przygaszony tekst jak w „Jak działamy”.
+ * Kolor usługi w --sv-c, tekst na nim w --sv-on (data.ts).
+ */
+.sv {
+  --sv-line: var(--i4-line);
+  --sv-soft: var(--i4-surface);
+  --sv-mid: var(--i4-muted);
+  --sv-r: calc(20 * var(--i4-u));
+  --sv-ease: var(--i4-ease-move);
+  --sv-w: clamp(240px, 21vw, 300 * var(--i4-u)); /* karta zwinięta */
+  --sv-open: clamp(460px, 40vw, 600 * var(--i4-u)); /* karta rozwinięta */
+  padding-top: var(--i4-section-space); /* wspólny odstęp sekcji (iteracja4.css); dolnego brak – ma go sekcja niżej */
+  color: var(--i4-ink);
+  font-family: var(--i4-font-body), system-ui, sans-serif;
+}
+
+.sv-in {
+  display: flex;
+  flex-direction: column;
+  gap: var(--i4-head-gap); /* nagłówek → karty, wspólny (iteracja4.css) */
+}
+
+/* Nagłówek jak w „Jak działamy”: tytuł (ze strzałką ↴) z lewej, krótki wstęp z prawej. */
+.sv-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+.sv-title {
+  margin: 0;
+  font-family: var(--i4-font-head), system-ui, sans-serif;
+  font-size: clamp(36px, 4.4vw, 64 * var(--i4-u));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.sv-lead {
+  max-width: 36ch;
+  margin: 0;
+  color: var(--i4-muted);
+  font-size: max(15px, 17 * var(--i4-u));
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.sv-soon {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #e8f0ff;
+  color: #0750c4;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* Fokus – wspólny obrys z iteracja4.css (.i4-root :focus-visible). */
+
+/* Zastępnik zdjęcia w kolorze usługi (jak w „Jak działamy”). */
+.sv-photo {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: hidden;
+  padding: max(16px, 22 * var(--i4-u));
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgb(255 255 255 / 16%), transparent 60%),
+    var(--sv-c);
+  color: var(--sv-on);
+}
+.sv-photoTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: max(11px, 12 * var(--i4-u));
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.sv-photoCap {
+  max-width: 36ch;
+  font-size: max(12px, 13 * var(--i4-u));
+  line-height: 1.45;
+  opacity: 0.8;
+}
+
+/* ---------- Karuzela ---------- */
+/* Pas kart wychodzi do prawej krawędzi ekranu. */
+.sv-rail {
+  min-width: 0;
+  margin-right: calc(-1 * var(--i4-gutter));
+}
+.sv-track {
+  display: flex;
+  gap: max(12px, 14 * var(--i4-u));
+  margin: 0;
+  padding: 2px var(--i4-gutter) 4px 2px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  /* Bez przyciągania kart na komputerze (2026-12-16): przy zmianie szerokości karty przeglądarka dosuwała cały pas
+     do najbliższej karty i wszystko podskakiwało. Przyciąganie zostaje na telefonie (karty równej szerokości). */
+  scroll-snap-type: none;
+  scrollbar-width: none;
+}
+.sv-track::-webkit-scrollbar {
+  display: none;
+}
+.sv-card {
+  position: relative;
+  display: flex;
+  flex: none;
+  width: var(--sv-w);
+  height: clamp(420px, 34vw, 480 * var(--i4-u));
+  padding: 12px;
+  border: 1px solid var(--sv-line);
+  border-radius: var(--sv-r);
+  background: var(--sv-soft);
+  scroll-snap-align: start;
+  transition: width 0.7s var(--sv-ease), background-color 0.4s, border-color 0.4s;
+}
+.sv-card[data-open="true"] {
+  width: var(--sv-open);
+  border-color: var(--i4-line-strong);
+  background: #fff;
+}
+/* Pusty odstęp z lewej: w rozwiniętej karcie robi miejsce na zdjęcie. */
+.sv-media {
+  flex: 1 1 0;
+  min-width: 0;
+  transition: margin 0.7s var(--sv-ease);
+}
+.sv-card[data-open="true"] .sv-media {
+  margin-right: 14px;
+}
+/* Zdjęcie (2026-12-16, animacja „Okno” – wybrana z czterech): zdjęcie stoi w miejscu w stałym, dużym rozmiarze, zmienia
+   się tylko widoczny wycinek (clip-path). Zwinięta karta: od górnej krawędzi do końca slotu, na całą szerokość karty –
+   nazwa usługi stoi na zdjęciu (--sv-slot-top / --sv-slot-h mierzy Uslugi.tsx; 12 px = odstęp karty). Rozwinięta:
+   cała lewa część karty. Nic się nie przelicza, więc ruch jest gładki, a prawdziwe zdjęcie nie skaluje się, tylko
+   odsłania. Podpis i plakietka zastępnika pokazują się dopiero w dużym zdjęciu. */
+.sv-card {
+  --sv-ph-w: calc(var(--sv-w) - 24px);
+  --sv-ph-h: calc(var(--sv-slot-top, 60%) + var(--sv-slot-h, 0px) - 12px);
+}
+/* Ruch w bok i w dół osobno (2026-12-16): wycinek to inset(0 --sv-cr --sv-cb 0) – prawy i dolny brzeg jako
+   zarejestrowane zmienne (@property), więc każdy ma własny czas i opóźnienie. Dzięki temu zdjęcie może wydłużać się
+   w dół dopiero wtedy, gdy opis karty zjedzie już z jego drogi. */
+@property --sv-cr {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --sv-cb {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+.sv-photoBox {
+  --sv-cr: calc(100% - var(--sv-ph-w));
+  --sv-cb: calc(100% - var(--sv-ph-h));
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  left: 12px;
+  width: max(calc(var(--sv-open) - var(--sv-w) - 14px), var(--sv-ph-w));
+  height: calc(100% - 24px);
+  overflow: hidden;
+  clip-path: inset(0 var(--sv-cr) var(--sv-cb) 0 round calc(14 * var(--i4-u)));
+}
+.sv-card[data-open="true"] .sv-photoBox {
+  --sv-cr: calc(100% - var(--sv-open) + var(--sv-w) + 14px);
+  --sv-cb: 0px;
+}
+/* Animacja dopiero po pierwszym pomiarze slotu (.sv-track[data-ready]) – po wczytaniu nic nie „dojeżdża”.
+   Zwijanie (wariant 2): najpierw szybko chowa się dół – zanim opis wróci na swoje miejsce pod
+   zdjęciem – a prawy brzeg zwęża się razem z kartą. */
+.sv-track[data-ready] .sv-photoBox {
+  transition:
+    --sv-cb 0.3s var(--i4-ease-out),
+    --sv-cr 0.7s var(--sv-ease);
+}
+/* Dwa warianty (wybór w pasku: .sv[data-anim]):
+   1 · Oryginalny: okno rośnie i maleje w bok i w dół razem z kartą (0,7 s) – także przy zwijaniu.
+   2 · Najpierw w bok: rozwijanie w bok razem z kartą, w dół od 0,4 s – gdy opis zjedzie już z drogi (koniec ok.
+       0,95 s); zwijanie jak wyżej (najpierw szybko chowa się dół). */
+.sv[data-anim="1"] .sv-track[data-ready] .sv-photoBox,
+.sv[data-anim="1"] .sv-track[data-ready] .sv-card[data-open="true"] .sv-photoBox {
+  transition:
+    --sv-cb 0.7s var(--sv-ease),
+    --sv-cr 0.7s var(--sv-ease);
+}
+.sv[data-anim="2"] .sv-track[data-ready] .sv-card[data-open="true"] .sv-photoBox {
+  transition:
+    --sv-cb 0.55s var(--sv-ease) 0.4s,
+    --sv-cr 0.7s var(--sv-ease);
+}
+.sv-photoBox .sv-photo {
+  width: 100%;
+  height: 100%;
+}
+.sv-photoCap,
+.sv-photoBox .sv-photoTag {
+  transition: opacity 0.3s;
+}
+.sv-card:not([data-open="true"]) :is(.sv-photoCap, .sv-photoTag) {
+  opacity: 0;
+}
+.sv-card[data-open="true"] :is(.sv-photoCap, .sv-photoTag) {
+  transition-delay: 0.35s;
+}
+/* Opis nad zdjęciem; wcięcie 16 px, żeby nazwa nie stała przy krawędzi zdjęcia. */
+.sv-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 0 0 calc(var(--sv-w) - 26px);
+  flex-direction: column;
+  padding: 14px 16px 6px;
+}
+.sv-name {
+  max-width: 11ch;
+  margin: 4px 0 0;
+  font-family: var(--i4-font-head), system-ui, sans-serif;
+  font-size: clamp(22px, 1.9vw, 28 * var(--i4-u));
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.sv-card[data-soon] .sv-name {
+  color: var(--sv-mid);
+}
+/* Nazwa na zdjęciu – w kolorze tekstu na kolorze usługi (przy prawdziwych zdjęciach: biała + przyciemnienie góry).
+   Kolor zmienia się w trakcie poszerzania karty, gdy nazwa zjeżdża ze zdjęcia. */
+.sv-name {
+  transition: color 0.5s var(--sv-ease) 0.1s;
+}
+.sv-card:not([data-open="true"]) .sv-name {
+  color: var(--sv-on);
+}
+/* Wolne miejsce między nazwą a kreską – tu stoi zdjęcie zwiniętej karty. */
+.sv-slot {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 20px 0 22px;
+}
+.sv-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+/* Kreska nad opisem, przy usłudze zapowiadanej obok niej plakietka „Wkrótce”; stała wysokość wiersza. */
+.sv-ruleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 21px;
+}
+.sv-rule {
+  width: 24px;
+  height: 1.5px;
+  background: var(--i4-ink);
+}
+.sv-cardLead {
+  margin: 0;
+  color: var(--i4-muted);
+  font-size: max(13px, 14 * var(--i4-u));
+  line-height: 1.5;
+}
+/* Link do podstrony w prawym dolnym rogu karty (2026-12-16). Klik w całą kartę też prowadzi na podstronę
+   (Uslugi.tsx), więc karta z podstroną ma kursor „rączki”; strzałka przesuwa się przy najechaniu na kartę. */
+.sv-card[data-link] {
+  cursor: pointer;
+}
+.sv-more {
+  display: inline-flex;
+  align-self: flex-end;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: -6px -4px -10px 0;
+  padding: 0 4px;
+  border-radius: 8px;
+  color: var(--i4-ink);
+  font-size: max(13px, 14 * var(--i4-u));
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+/* Link ze strzałką (.i4-arrowLink, iteracja4.css); strzałka reaguje też na najechanie na całą kartę. */
+.sv-card:hover .sv-more .i4-ctaArrow {
+  transform: rotate(-45deg);
+}
+
+/* Paski na środku pod kartami; każdy to przycisk z polem 44 px wysokości, widoczna jest tylko kreska. */
+.sv-dots {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+.sv-dot {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0 3px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.sv-dot span {
+  width: 22px;
+  height: 2px;
+  background: var(--i4-line-strong);
+  transition: width var(--i4-t-base) var(--sv-ease), background-color var(--i4-t-fast) var(--i4-ease-out);
+}
+.sv-dot:hover span {
+  background: var(--i4-dim);
+}
+.sv-dot[aria-current="true"] span {
+  width: 44px;
+  background: var(--i4-ink);
+}
+
+/* ---------- Pasek przełączników (styl paska ekranu ładowania z hero; chowa go skrót H) ---------- */
+.sv-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  z-index: 60;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 5px;
+  border: 1px solid rgb(11 15 25 / 8%);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 94%);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 28px -10px rgb(11 15 25 / 28%);
+  color: var(--i4-ink);
+  font: 500 13px/1.3 var(--i4-font-body), system-ui, sans-serif;
+  translate: -50% 0;
+}
+.sv-barRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.sv-barLabel {
+  padding: 0 6px 0 10px;
+  color: var(--i4-muted);
+}
+.sv-barGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.sv-barBtn {
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sv-barBtn:hover {
+  background: rgb(11 15 25 / 6%);
+}
+.sv-barBtn[aria-pressed="true"] {
+  background: var(--i4-ink);
+  color: #fff;
+}
+.sv-barBtn:focus-visible {
+  outline: 2px solid var(--i4-acc);
+  outline-offset: 1px;
+}
+.sv-barNote {
+  max-width: 620px;
+  margin: 4px 10px;
+  color: var(--i4-muted);
+  font-size: 12.5px;
+}
+.sv-barNote strong {
+  color: var(--i4-ink);
+}
+@media (max-width: 700px) {
+  .sv-barNote {
+    display: none;
+  }
+  .sv-barBtn {
+    padding: 0 9px;
+  }
+}
+
+/* ---------- Telefon: karty równej szerokości, zdjęcie nad opisem w każdej ---------- */
+@media (max-width: 900px) {
+  .sv {
+    --sv-w: min(78vw, 340px);
+    --sv-open: var(--sv-w);
+  }
+  .sv-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .sv-card {
+    flex-direction: column;
+    height: auto;
+  }
+  /* Na telefonie karty są równe: zdjęcie zawsze na górze, nad nazwą. */
+  .sv-media,
+  .sv-card[data-open="true"] .sv-media {
+    flex: none;
+    height: 190px;
+    margin: 0 0 6px;
+  }
+  .sv-track {
+    scroll-snap-type: x mandatory;
+  }
+  /* Zdjęcie nieruchome, całe widoczne. */
+  .sv-card .sv-photoBox {
+    top: 12px !important;
+    left: 12px !important;
+    width: calc(100% - 24px) !important;
+    height: 190px !important;
+    clip-path: inset(0 round 14px) !important;
+  }
+  .sv-card :is(.sv-photoCap, .sv-photoTag) {
+    opacity: 1 !important;
+  }
+  /* Na telefonie nazwa stoi pod zdjęciem, nie na nim. */
+  .sv .sv-card:not([data-open="true"]) .sv-name {
+    color: var(--i4-ink);
+  }
+  .sv .sv-card[data-soon] .sv-name {
+    color: var(--sv-mid);
+  }
+  .sv-slot {
+    display: none;
+  }
+  .sv-body {
+    flex: auto;
+  }
+  .sv-bottom {
+    margin-top: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sv *,
+  .sv *::before {
+    transition: none !important;
+  }
+}
+
+/* ---------- Podstrona usługi (/uslugi/[slug], 2026-12-16 – szkic) ---------- */
+.sd {
+  padding-block: clamp(24px, 4vw, 48 * var(--i4-u)) clamp(56px, 8vw, 120 * var(--i4-u));
+  color: var(--i4-ink);
+  font-family: var(--i4-font-body), system-ui, sans-serif;
+}
+.sd-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--i4-muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--i4-t-fast) var(--i4-ease-out);
+}
+/* Link ze strzałką (.i4-arrowLink, ← przechyla się w ↖); do tego napis ciemnieje. */
+.sd-back:is(:hover, :focus-visible) {
+  color: var(--i4-ink);
+}
+/* Miejsce na treść, zanim dojdzie (zwykle od razu) – żeby stopka nie podskakiwała. */
+.sd-fallback {
+  min-height: 70svh;
+}
+.sd-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(28px, 5vw, 80 * var(--i4-u));
+  align-items: center;
+  margin-top: clamp(16px, 2vw, 28 * var(--i4-u));
+}
+.sd-title {
+  margin: 0;
+  font-family: var(--i4-font-head), system-ui, sans-serif;
+  font-size: clamp(40px, 5.2vw, 76 * var(--i4-u));
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.sd-lead {
+  max-width: 34ch;
+  margin: clamp(16px, 2vw, 24 * var(--i4-u)) 0 0;
+  color: var(--i4-muted);
+  font-size: clamp(17px, 1.4vw, 20 * var(--i4-u));
+  line-height: 1.5;
+}
+/* Główny przycisk – niebieska pigułka z czarnym kółkiem i poświatą, jak w hero (bez animacji „rolki”). */
+/* Przycisk główny (CtaButton, rozmiar „page” – wygląd w iteracja4.css); tu tylko odstęp od opisu. */
+.sd-cta.i4-cta {
+  margin-top: clamp(24px, 3vw, 40 * var(--i4-u));
+}
+.sd-photo {
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--sv-r, 20px);
+}
+.sd-photo .sv-photo {
+  width: 100%;
+  height: 100%;
+}
+.sd-section {
+  margin-top: clamp(56px, 7vw, 112 * var(--i4-u));
+  padding-top: clamp(24px, 3vw, 40 * var(--i4-u));
+  border-top: 1px solid var(--i4-line);
+}
+.sd-h2 {
+  margin: 0;
+  font-family: var(--i4-font-head), system-ui, sans-serif;
+  font-size: clamp(26px, 2.6vw, 38 * var(--i4-u));
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+.sd-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: clamp(20px, 2.4vw, 32 * var(--i4-u)) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sd-list li {
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: var(--i4-surface);
+  font-weight: 500;
+  line-height: 1.35;
+}
+.sd-todo {
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  margin-top: clamp(40px, 5vw, 72 * var(--i4-u));
+  border: 1px dashed var(--i4-line-strong);
+  border-radius: 20px;
+  color: var(--i4-dim);
+  text-align: center;
+  padding: 24px;
+}
+.sd-others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: clamp(20px, 2.4vw, 32 * var(--i4-u)) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sd-others a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--i4-line);
+  border-radius: 999px;
+  color: var(--i4-ink);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color var(--i4-t-fast) var(--i4-ease-out), background-color var(--i4-t-fast) var(--i4-ease-out);
+}
+.sd-others a:hover {
+  border-color: var(--i4-line-strong);
+  background: var(--i4-surface);
+}
+@media (max-width: 900px) {
+  .sd-hero {
+    grid-template-columns: 1fr;
+  }
+  .sd-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .sd-list {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sd *,
+  .sd *::before {
+    transition: none !important;
+  }
+}

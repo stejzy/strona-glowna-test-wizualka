@@ -1,0 +1,72 @@
+/* ==========================================================================
+   Wejście hero – „Odsłonięcie linii” (wybrane 2026-12-17 z czterech wariantów).
+
+   Linie hasła wysuwają się spod niewidocznej krawędzi, podtytuł i przycisk pojawiają się miękko, nagłówek strony
+   wsuwa się od góry, wstęga wpływa od lewej z szerokim, miękkim brzegiem.
+
+   Pod Core Web Vitals (zmierzone Lighthouse'em, telefon: LCP 1,1 s, CLS 0): sam CSS od pierwszego malowania – nie
+   czeka na JavaScript. Linie hasła NIE startują z opacity 0 – są od razu nieprzezroczyste, tylko przycięte
+   (clip-path) i przesunięte, więc Chrome liczy LCP od pierwszego malowania. Przy wejściu przez przenikanie
+   z opacity 0 LCP wychodziło ok. 6,5 s – nie zmieniać na fade. Ruch tylko translate / clip-path (bez zmian układu).
+   Wstęga (canvas WebGL, nie liczy się do LCP) wchodzi, gdy jest gotowa (data-ready).
+   Przy ?intro=N (podgląd ekranów ładowania, data-i4-preview) wejście robi intro.css; „Ogranicz ruch” – bez animacji.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  .i4-root:not([data-i4-preview]) {
+    --i4-enter-ease: var(--i4-ease-out);
+
+    /* Kolejność: podtytuł → linia 1 → linia 2 → „Porozmawiajmy.” → przycisk, co 90 ms. */
+    .i4-copy {
+      .i4-eyebrow { --i4-n: 0; }
+      h1 > span:first-child { --i4-n: 1; }
+      h1 > span:nth-child(2) { --i4-n: 2; }
+      .i4-row .i4-eyebrow,
+      .i4-accent { --i4-n: 3; }
+      .i4-cta { --i4-n: 4; }
+    }
+    .i4-copy :is(h1 > span, .i4-accent) {
+      animation: i4-enter-line var(--i4-t-enter) var(--i4-enter-ease) backwards;
+      animation-delay: calc(var(--i4-n) * var(--i4-stagger));
+    }
+    .i4-copy :is(.i4-eyebrow, .i4-cta) {
+      animation: i4-enter-soft var(--i4-t-enter) var(--i4-enter-ease) backwards;
+      animation-delay: calc(var(--i4-n) * var(--i4-stagger));
+    }
+    .i4-header {
+      animation: i4-enter-drop var(--i4-t-enter) var(--i4-enter-ease) backwards;
+    }
+    .i4-ribbon[data-ready] {
+      mask-image: linear-gradient(90deg, black 30%, transparent 70%);
+      mask-size: 300% 100%;
+      mask-repeat: no-repeat;
+      mask-position: 0 0;
+      animation: i4-in-sweep 1.7s var(--i4-ease-move) backwards;
+    }
+  }
+}
+
+@keyframes i4-enter-soft {
+  from {
+    opacity: 0;
+    translate: 0 calc(10 * var(--i4-u));
+  }
+}
+/* Krawędź odsłonięcia stoi w miejscu: przesunięcie w dół = tyle samo przycięcia od dołu (clip-path jedzie razem
+   z elementem). Ujemne marginesy przycięcia na końcu – żeby nie ciąć ogonków (ą, ę) i kresek (Ż). */
+@keyframes i4-enter-line {
+  from {
+    translate: 0 1.1em;
+    clip-path: inset(-0.3em -0.2em 1.1em -0.2em);
+  }
+  to {
+    translate: 0 0;
+    clip-path: inset(-0.3em -0.2em -0.3em -0.2em);
+  }
+}
+@keyframes i4-enter-drop {
+  from {
+    opacity: 0;
+    translate: 0 -100%;
+  }
+}

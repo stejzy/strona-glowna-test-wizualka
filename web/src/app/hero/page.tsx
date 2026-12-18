@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
-import { HeroDemoClient } from "@/components/hero/HeroDemoClient";
+import { HomeHero } from "@/components/iteracja4/Hero";
+import SiteFrame, { metadata as siteMetadata } from "@/components/iteracja4/SiteFrame";
 
-export const metadata: Metadata = {
-  title: "Hero – prototyp wariantów",
-  description: "Podgląd sekcji hero z iteracji 2 (kierunek 1) z możliwością przełączania wariantów.",
-};
+export const metadata: Metadata = { ...siteMetadata, title: "Hero – K3Flow" };
 
+/** Sama sekcja hero (2026-12-17) – do pracy nad nią osobno; cała strona jest pod „/”. */
 export default function HeroPage() {
-  return <HeroDemoClient />;
+  return (
+    <SiteFrame>
+      <HomeHero />
+    </SiteFrame>
+  );
 }

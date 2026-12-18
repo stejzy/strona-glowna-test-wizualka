@@ -7,27 +7,38 @@
  */
 .jd {
   --jd-step: 70svh; /* ile przewijania przypada na jeden etap */
-  --jd-ease: cubic-bezier(0.76, 0, 0.24, 1); /* łagodny start i koniec – jak przesuwanie zdjęć w inspiracji */
-  --jd-line: #e6edf5;
-  --jd-dim: #9aa2b1;
+  --jd-ease: var(--i4-ease-move); /* łagodny start i koniec – jak przesuwanie zdjęć w inspiracji */
+  --jd-line: var(--i4-line);
+  --jd-dim: var(--i4-dim);
   position: relative;
   height: calc(100svh + (var(--jd-n) - 1) * var(--jd-step));
 }
 
 
+/* Treść od góry ramki, ze wspólnym odstępem sekcji nad tytułem – tak sekcja wjeżdża w ekran (ten sam odstęp od
+   poprzedniej sekcji co wszędzie). Odstęp to element ::before, który ustępuje (flex-shrink) tylko wtedy, gdy treść
+   z pełnym odstępem nie zmieściłaby się w ekranie – np. laptop 1366×768 z paskami przeglądarki.
+   Ramka przykleja się później – gdy treść dojedzie do środka ekranu (--jd-shift liczy JakDzialamy.tsx), więc
+   przyklejona treść stoi pośrodku, z równym miejscem nad i pod. */
 .jd-sticky {
   position: sticky;
-  top: 0;
+  top: calc(-1 * var(--jd-shift, 0px));
   display: flex;
-  align-items: center;
+  flex-direction: column;
   height: 100svh;
   overflow: hidden;
 }
 
+.jd-sticky::before {
+  content: "";
+  flex: 0 1 var(--i4-section-space);
+}
+
 .jd-inner {
+  flex: none;
   display: flex;
   flex-direction: column;
-  gap: clamp(24px, 5svh, 56 * var(--i4-u));
+  gap: var(--i4-head-gap); /* nagłówek → lista i zdjęcie, wspólny (iteracja4.css) */
 }
 
 /* Nagłówek: tytuł, obok krótki wstęp. */
@@ -106,13 +117,14 @@
   transition: color 0.45s var(--jd-ease);
 }
 .jd-btn:hover {
-  color: #5d6676;
+  color: var(--i4-muted);
 }
 .jd-item[data-active="true"] .jd-btn {
   color: var(--i4-ink);
 }
+/* Wspólny obrys fokusu, ale do środka – przycisk sięga krawędzi przyciętej ramki. */
 .jd-btn:focus-visible {
-  outline: 2px solid var(--i4-acc);
+  outline: var(--i4-focus-ring);
   outline-offset: -2px;
 }
 .jd-num {
@@ -172,7 +184,7 @@
   overflow: hidden;
   height: max(min(64svh, 620 * var(--i4-u)), var(--jd-list-h, 0px));
   border-radius: calc(20 * var(--i4-u));
-  background: #eef1f6;
+  background: var(--i4-surface);
 }
 .jd-slide,
 .jd-media {
@@ -319,7 +331,7 @@
     display: block;
     height: auto;
     overflow: visible;
-    padding-block: clamp(56px, 10vw, 96px);
+    padding-block: var(--i4-section-space) 0;
   }
   .jd-head {
     flex-direction: column;
@@ -387,7 +399,7 @@
   }
 }
 
-/* Wariant „samo zdjęcie” (data-bare, /proces/samo-zdjecie): lista bez numerów etapów (opis wyrównany do nazwy),
+/* Wariant „samo zdjęcie” (data-bare, /proces): lista bez numerów etapów (opis wyrównany do nazwy),
    na slajdzie tylko duża biała cyfra z prawej i jedyny gradient – czarny, od dołu. */
 .jd[data-bare] .jd-list {
   --jd-numw: 0px;

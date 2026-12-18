@@ -15,6 +15,38 @@
   --i4-muted: #4b5363;
   --i4-acc: #0a6aff; /* akcent Vivid Azure+ (napis, kółko przycisku), wybrany 2026-12-11 */
   --i4-acc-on: #fff; /* strzałka na kółku w kolorze akcentu */
+
+  /* ---------- Wspólne zasady całej strony (2026-12-17, do system designu) ----------
+     Każda sekcja korzysta z tych nazw zamiast własnych wartości. */
+  /* Szarości – pięć ról (tekst drugorzędny to --i4-muted wyżej). */
+  --i4-line: #e6edf5; /* linie i obramowania */
+  --i4-line-strong: #d3dae4; /* linia na hover, nieaktywny znacznik (paski pod kartami), obrys zastępnika */
+  --i4-surface: #f6f8fb; /* tło pomocnicze: zastępniki zdjęć, puste pola */
+  --i4-dim: #9aa2b1; /* tekst przygaszony: nieaktywne etapy, podpisy */
+  /* Ruch – dwie krzywe: „wyhamowanie” do reakcji i wejść (hover, pojawianie się), „przejazd” do zmiany stanu
+     z A do B (karta się rozszerza, zdjęcie jedzie, zmienia się etap). Ruch ciągły (wstęga) – liniowy. */
+  --i4-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --i4-ease-move: cubic-bezier(0.76, 0, 0.24, 1);
+  /* Czasy: zmiana koloru/tła; hover z ruchem (strzałka, podkreślenie, skos); zmiana stanu; wejścia (+ odstęp
+     między kolejnymi elementami). */
+  --i4-t-fast: 0.2s;
+  --i4-t-base: 0.45s;
+  --i4-t-slow: 0.7s;
+  --i4-t-enter: 0.95s;
+  --i4-stagger: 90ms;
+  /* Fokus z klawiatury: jeden obrys dla wszystkich linków i przycisków. */
+  --i4-focus-ring: 2px solid var(--i4-acc);
+  --i4-focus-offset: 3px;
+  /* Odstęp sekcji: od końca treści poprzedniej sekcji do nagłówka następnej – wszędzie ten sam. Należy do sekcji
+     poniżej (jej górny odstęp; dolnego sekcje nie mają, ostatnia na stronie dostaje go od ramy – .i4-site).
+     Rośnie z szerokością, ale najwyżej do 18 % wysokości ekranu, żeby przyklejona sekcja („Jak działamy”)
+     z tym odstępem nad tytułem mieściła się w ekranie. */
+  --i4-section-space: clamp(96px, min(11vw, 18svh), 160 * var(--i4-u));
+  /* Odstęp nagłówka sekcji (tytuł + opis) od jej treści – w każdej sekcji ten sam (2026-12-17). Jak odstęp sekcji
+     zależy od szerokości i wysokości ekranu (przyklejona „Jak działamy” musi się zmieścić). Mierzony do krawędzi
+     treści: obrysu karty w „Usługach”, górnej linii listy w „Jak działamy”. */
+  --i4-head-gap: clamp(32px, min(4vw, 6svh), 56 * var(--i4-u));
+
   --i4-page: 2560px;
   --i4-u: max(1px, min(100vw, var(--i4-page)) / 1440);
   --i4-content: calc(1440 * var(--i4-u));
@@ -34,7 +66,19 @@
   isolation: isolate;
   min-height: max(540px, 100svh);
   margin-inline: auto;
-  overflow: hidden;
+  /* Na boki ucinamy (wstęga jest szersza niż ekran), w dół nie (2026-12-17): cień wstęgi (drop-shadow niżej) ma
+     łagodnie zejść na następną sekcję strony, zamiast kończyć się równą linią na dole hero. Pionowo przycina dopiero
+     .i4-site (koniec całej strony) – na samym /hero to dół hero, więc nic nie wystaje i nie da się przewinąć. */
+  overflow-x: clip;
+  overflow-y: visible;
+}
+.i4-site {
+  overflow-y: clip;
+}
+/* Ostatnia sekcja strony: odstęp sekcji także pod nią (do czasu stopki). last-of-type, bo za sekcjami stoi jeszcze
+   pasek wariantów przycisku (HeroCta). */
+.i4-site > section:last-of-type {
+  margin-bottom: var(--i4-section-space);
 }
 
 /* Kolumna treści: 1440 px + marginesy boczne. */
@@ -129,6 +173,7 @@
   padding: 0 calc(14 * var(--i4-u));
   color: inherit;
   text-decoration: none;
+  white-space: nowrap;
   border-radius: 999px;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
@@ -139,7 +184,7 @@
    a nowa (już widoczna od najechania) płynnie zmienia kolor z czarnego na niebieski. */
 .i4-nav a {
   position: relative;
-  --i4-ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
+  --i4-ease-ui: var(--i4-ease-out);
 }
 .i4-nav a::after {
   content: "";
@@ -152,7 +197,7 @@
   pointer-events: none;
   transform: scaleX(0);
   transform-origin: 50% 50%;
-  transition: transform 0.35s var(--i4-ease-ui), background-color 0.3s var(--i4-ease-ui);
+  transition: transform var(--i4-t-base) var(--i4-ease-out), background-color var(--i4-t-fast) var(--i4-ease-out);
 }
 .i4-nav a:hover::after,
 .i4-nav a[aria-current]::after {
@@ -162,26 +207,9 @@
   background: var(--i4-acc);
 }
 
+/* Przycisk główny w nagłówku (CtaButton, rozmiar „header” – niżej przy wariancie „Skos”); tu tylko miejsce w siatce. */
 .i4-hcta {
   justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  gap: calc(8 * var(--i4-u));
-  height: calc(44 * var(--i4-u));
-  padding: 0 calc(20 * var(--i4-u));
-  border: 1.5px solid var(--i4-ink);
-  border-radius: 999px;
-  background: var(--i4-ink);
-  color: #fff;
-  font-size: calc(15 * var(--i4-u));
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-}
-.i4-hcta:hover {
-  border-color: var(--i4-acc);
 }
 /* Przycisk menu (do 760 px, wzór z 2026-12-12): napis „MENU” wersalikami i dwie kreski, bez obramowania. Pole
    kliknięcia 44 px wysokości; z prawej wyrównany do krawędzi treści (ikona kończy się tam, gdzie kolumna). */
@@ -208,7 +236,7 @@
     justify-content: space-between;
   }
   .i4-nav,
-  .i4-hcta {
+  .i4-hcta.i4-cta {
     display: none;
   }
   .i4-menu {
@@ -287,7 +315,7 @@
   padding: calc(6px + var(--i4-p) * 2 + var(--i4-q) * 8);
   padding-left: calc(22px + var(--i4-p) * 6 + var(--i4-q) * 28);
   border-radius: 999px;
-  background: #0862ec;
+  background: var(--i4-acc);
   color: #fff;
   font-size: calc(15px + var(--i4-p) * 2 + var(--i4-q) * 17);
   font-weight: 600;
@@ -301,7 +329,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  --i4-flow: cubic-bezier(0.22, 1, 0.36, 1); /* łagodne wyhamowanie – jak ruch wstęgi */
+  --i4-flow: var(--i4-ease-out); /* łagodne wyhamowanie – jak ruch wstęgi */
   --i4-dot: calc(40px + var(--i4-p) * 8 + var(--i4-q) * 48);
   --i4-dot-x: calc(6px + var(--i4-p) * 2 + var(--i4-q) * 8 + var(--i4-dot) / 2); /* środek kółka od prawej */
 }
@@ -365,7 +393,7 @@
    wjeżdżają od dołu; w hero (przycisk niebieski) kurtyna jest czarna, kółko robi się niebieskie, a strzałka unosi się. Wejście 250 ms, powrót 200 ms,
    rozrzut liter stały (120 ms) niezależnie od długości napisu – czasy i krzywa jak w iteracji 3 (hover.css). */
 .i4-roll {
-  --i4-ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
+  --i4-ease-ui: var(--i4-ease-out);
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -412,7 +440,7 @@
   transition-delay: 60ms;
 }
 
-/* Wariant „Kropka w prawo” (i4-ctaSlide, 2026-12-15, na /iteracja4), wzór od klienta: w spoczynku czarne kółko ze
+/* Wariant „Kropka w prawo” (i4-ctaSlide, 2026-12-15, wariant 2 na /), wzór od klienta: w spoczynku czarne kółko ze
    strzałką stoi z lewej, a napis za nim. Na hover kółko rozciąga się w prawo w czarną kapsułę na tej samej wysokości
    (i4-ctaFill), więc niebieska pigułka zostaje tylko jako obwódka; strzałka jedzie razem z prawą krawędzią kapsuły,
    a napis ustępuje w lewo. W stanie końcowym nie ma już osobnego kółka – sama strzałka przy prawej krawędzi.
@@ -476,7 +504,7 @@
   transform: none;
 }
 
-/* Wariant „Skos” (i4-ctaSkew, 2026-12-15, na /iteracja4/przycisk-skos), wzór od klienta: dwie części – czarna z napisem
+/* Wariant „Skos” (i4-ctaSkew, 2026-12-15, wariant 3 na /), wzór od klienta: dwie części – czarna z napisem
    i niebieski kafelek ze strzałką – rozdzielone wąską szczeliną ze skośnym cięciem („/”). Na hover zamieniają się
    kolorami (napis na niebieskim, strzałka na czarnym), a cięcie przechyla się w drugą stronę („\”).
    Każda część to dwa kawałki tła w jednym kolorze: prosty (zaokrąglony od strony zewnętrznej) i pochylony (skewX) od
@@ -487,7 +515,7 @@
   --i4-cut: 2.2em; /* szerokość pochylonego kawałka */
   --i4-tilt: -12deg; /* „/” w spoczynku */
   --i4-skew: 0.45s var(--i4-flow);
-  --i4-on: #0862ec; /* niebieski przycisku (jak pigułka w hero) */
+  --i4-on: var(--i4-acc); /* jeden niebieski: akcent (2026-12-17, wcześniej osobny #0862ec) */
   --i4-glow-c: rgb(10 106 255 / 45%);
   justify-content: flex-start;
   gap: 0.4em;
@@ -562,20 +590,50 @@
   width: calc(17px + var(--i4-p) * 3 + var(--i4-q) * 20);
   height: calc(17px + var(--i4-p) * 3 + var(--i4-q) * 20);
 }
-.i4-ctaSkew:is(:hover, :focus-visible) {
+.i4-ctaSkew:is(:not([data-hover]), [data-hover="dim"]):is(:hover, :focus-visible) {
   --i4-tilt: 12deg;
 }
-.i4-ctaSkew:is(:hover, :focus-visible) .i4-skewMain {
+.i4-ctaSkew:is(:not([data-hover]), [data-hover="dim"]):is(:hover, :focus-visible) .i4-skewMain {
   --i4-fill: var(--i4-on);
   --i4-shade: var(--i4-glow-c);
 }
-.i4-ctaSkew:is(:hover, :focus-visible) .i4-skewTile {
+.i4-ctaSkew:is(:not([data-hover]), [data-hover="dim"]):is(:hover, :focus-visible) .i4-skewTile {
   --i4-fill: var(--i4-ink);
   --i4-shade: transparent;
 }
 /* Strzałka zostaje pozioma (w wariancie z rolką unosi się o 45°). */
 .i4-ctaSkew:is(:hover, :focus-visible) .i4-ctaArrow {
   transform: none;
+}
+
+/* Wariant 4 „Bez poświaty” (data-hover="dim", 2026-12-17): „Skos” bez niebieskiej poświaty, ani w spoczynku, ani
+   na hover; hover ten sam co w „Skosie” (zamiana kolorów, skos przechyla się w drugą stronę – reguły wyżej). */
+.i4-ctaSkew[data-hover="dim"] {
+  --i4-glow-c: transparent;
+}
+
+/* Rozmiary przycisku głównego (CtaButton, 2026-12-17). „hero” – liczony z wielkości hasła (--i4-p, --i4-q
+   w .i4-copy); „header” i „page” – stałe (ustawiamy p i q same, poza hero ich nie ma). Kształt skosu jest w em,
+   więc rośnie razem z napisem. */
+.i4-cta[data-size="header"] {
+  --i4-p: 0px;
+  --i4-q: 0px;
+  height: calc(44 * var(--i4-u));
+  margin-top: 0;
+  font-size: calc(15 * var(--i4-u));
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.i4-cta[data-size="header"] .i4-skewMain {
+  padding-inline: calc(18 * var(--i4-u));
+}
+.i4-cta[data-size="header"] .i4-skewTile svg {
+  width: calc(16 * var(--i4-u));
+  height: calc(16 * var(--i4-u));
+}
+.i4-cta[data-size="page"] {
+  --i4-p: 0.5px; /* 58 px wysokości, napis 16 px */
+  --i4-q: 0px;
 }
 
 /* Tryb telefonu (do 460 px): treść pośrodku między nagłówkiem a wstęgą, przycisk na całą szerokość; hasło nadal w trzech stałych liniach, a jego rozmiar
@@ -622,7 +680,22 @@
 .i4-copy { pointer-events: none; }
 .i4-copy :is(p,h1) { width: fit-content; }
 .i4-copy :is(p,h1,a) { pointer-events: auto; }
-.i4-root :focus-visible { outline: 3px solid #085ae0; outline-offset: 4px; }
+.i4-root :focus-visible { outline: var(--i4-focus-ring); outline-offset: var(--i4-focus-offset); }
+
+/* ---------- Reakcje na hover – trzy wzory dla całej strony (2026-12-17) ----------
+   1. Przycisk główny (CtaButton): skos przechyla się w drugą stronę, części zamieniają się kolorami – wyżej.
+   2. Link ze strzałką (.i4-arrowLink): napis stoi, strzałka przechyla się o 45° w górę (→ w ↗, ← w ↖).
+   3. Link tekstowy (menu w nagłówku): kreska pod napisem rozchodzi się od środka – .i4-nav a::after.
+   Do tego zmiana koloru (paski, etapy, pigułki) – zawsze --i4-t-fast. Wszystko z krzywą --i4-ease-out. */
+.i4-arrowLink .i4-ctaArrow {
+  transition: transform var(--i4-t-base) var(--i4-ease-out);
+}
+.i4-arrowLink:is(:hover, :focus-visible) .i4-ctaArrow {
+  transform: rotate(-45deg);
+}
+.i4-arrowLink[data-back]:is(:hover, :focus-visible) .i4-ctaArrow {
+  transform: rotate(45deg);
+}
 
 .i4-spin {
   position: absolute;
@@ -639,7 +712,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .i4-ribbon[data-ready] ~ .i4-spin:enabled { visibility: visible; }
 }
-.i4-logoMark { transition: transform .6s cubic-bezier(.22,1,.36,1); }
+.i4-logoMark { transition: transform .6s var(--i4-ease-out); }
 .i4-logo:hover .i4-logoMark { transform: rotate(120deg); }
 .i4-root:not([data-i4-preview]) .i4-introHost { display: none; }
 
@@ -661,10 +734,10 @@
   .i4-nav a {
     padding: 12px 0;
     border-radius: 0;
-    border-top: 1px solid #dce5ef;
+    border-top: 1px solid var(--i4-line);
   }
   .i4-nav a::after { display: none; }
-  .i4-nav a[aria-current] { color: #0756d6; }
+  .i4-nav a[aria-current] { color: var(--i4-acc); }
 }
 @media (orientation: portrait) {
   .i4-hero {
@@ -717,23 +790,7 @@
   .i4-hero .i4-compare { bottom: 10px; }
   .i4-header[data-open="true"] .i4-nav { max-height: calc(100svh - 56px); overflow-y: auto; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .i4-root:not([data-i4-preview]) .i4-copy :is(.i4-eyebrow,h1 > span,.i4-accent,.i4-cta) {
-    animation: i4-in-rise .75s var(--i4-in-ease) backwards;
-    animation-delay: var(--enter, 0ms);
-  }
-  .i4-h1 > span:first-child { --enter: 70ms; }
-  .i4-h1 > span:nth-child(2) { --enter: 130ms; }
-  .i4-accent { --enter: 190ms; }
-  .i4-cta { --enter: 250ms; }
-  .i4-root:not([data-i4-preview]) .i4-ribbon[data-ready] {
-    mask-image: linear-gradient(90deg, black 35%, transparent 65%);
-    mask-size: 300% 100%;
-    mask-repeat: no-repeat;
-    animation: i4-in-sweep 1.15s cubic-bezier(.4,0,.2,1) backwards;
-    mask-position: 0 0;
-  }
-}
+/* Wejście hero (tekst i wstęga) – warianty w entrance.css. */
 @media (prefers-reduced-motion: reduce) {
   .i4-root *, .i4-root *::before, .i4-root *::after { animation: none !important; transition: none !important; }
 }

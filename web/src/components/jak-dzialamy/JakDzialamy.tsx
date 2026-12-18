@@ -25,7 +25,7 @@ const SKIP_MS = 1100;
  * każdy z opisem i własnym zastępnikiem zdjęcia.
  */
 /**
- * `bare` – wariant „samo zdjęcie” (2026-12-15, /proces/samo-zdjecie): lista bez numerów etapów, a na zdjęciu tylko
+ * `bare` – wariant „samo zdjęcie” (2026-12-15, /proces): lista bez numerów etapów, a na zdjęciu tylko
  * duża biała cyfra z prawej, na czarnym gradiencie od dołu (bez nazwy etapu).
  */
 export function JakDzialamy({ bare = false }: { bare?: boolean }) {
@@ -37,11 +37,16 @@ export function JakDzialamy({ bare = false }: { bare?: boolean }) {
 
   /* Stała wysokość bloku (2026-12-15): lista rośnie, gdy rozwija się opis etapu, a wyśrodkowany blok podnosiłby wtedy
      nagłówek. Mierzymy listę z najdłuższym rozwiniętym opisem i tyle wysokości dostaje zdjęcie (--jd-list-h) –
-     blok ma zawsze tę samą wysokość, więc nagłówek stoi w miejscu. */
+     blok ma zawsze tę samą wysokość, więc nagłówek stoi w miejscu.
+     Przyklejenie na środku (2026-12-17): treść stoi u góry ramki, ze wspólnym odstępem sekcji nad tytułem – tak
+     wjeżdża w ekran. Ramka przykleja się dopiero, gdy treść dojedzie do środka ekranu: --jd-shift to o ile treść
+     musi jeszcze podjechać, a ramka dostaje top: −shift (jak-dzialamy.css). */
   useEffect(() => {
     const body = bodyRef.current;
     const list = listRef.current;
-    if (!body || !list) return;
+    const sticky = stickyRef.current;
+    const inner = sticky?.querySelector<HTMLElement>(".jd-inner");
+    if (!body || !list || !sticky || !inner) return;
     let frame = 0;
     const size = () => {
       frame = 0;
@@ -56,6 +61,8 @@ export function JakDzialamy({ bare = false }: { bare?: boolean }) {
         longest = Math.max(longest, inner.scrollHeight);
       }
       body.style.setProperty("--jd-list-h", `${Math.ceil(collapsed + longest)}px`);
+      const shift = inner.offsetTop - (sticky.clientHeight - inner.offsetHeight) / 2;
+      sticky.style.setProperty("--jd-shift", `${Math.round(shift)}px`);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(size);
@@ -64,6 +71,7 @@ export function JakDzialamy({ bare = false }: { bare?: boolean }) {
     document.fonts?.ready.then(schedule);
     const observer = new ResizeObserver(schedule);
     observer.observe(list);
+    observer.observe(inner);
     window.addEventListener("resize", schedule);
     return () => {
       observer.disconnect();
@@ -72,14 +80,18 @@ export function JakDzialamy({ bare = false }: { bare?: boolean }) {
     };
   }, []);
 
-  /** Ile pikseli przewijania przypada na całą sekcję; null, gdy układ nie jest przyklejony (telefon). */
+  /** Ile pikseli przewijania przypada na całą sekcję (run) i o ile później niż na górze sekcji ramka się przykleja
+   *  (shift); null, gdy układ nie jest przyklejony (telefon). */
   const measure = useCallback(() => {
     const track = trackRef.current;
     const sticky = stickyRef.current;
-    if (!track || !sticky || getComputedStyle(sticky).position !== "sticky") return null;
+    if (!track || !sticky) return null;
+    const style = getComputedStyle(sticky);
+    if (style.position !== "sticky") return null;
     const rect = track.getBoundingClientRect();
     const run = rect.height - window.innerHeight;
-    return run > 0 ? { rect, run } : null;
+    const shift = -(parseFloat(style.top) || 0);
+    return run > 0 ? { rect, run, shift } : null;
   }, []);
 
   /* Etap po etapie (2026-12-15). Dwie warstwy:
@@ -99,7 +111,7 @@ export function JakDzialamy({ bare = false }: { bare?: boolean }) {
       frame = 0;
       const m = measure();
       if (!m) return setTarget(0);
-      const progress = Math.min(Math.max(-m.rect.top / m.run, 0), 0.9999);
+      const progress = Math.min(Math.max((-m.rect.top - m.shift) / m.run, 0), 0.9999);
       setTarget(Math.floor(progress * STEPS.length));
     };
     const schedule = () => {
@@ -129,7 +141,7 @@ export function JakDzialamy({ bare = false }: { bare?: boolean }) {
   const stepStops = useCallback(() => {
     const m = measure();
     if (!m) return null;
-    const top = window.scrollY + m.rect.top;
+    const top = window.scrollY + m.rect.top + m.shift;
     return STEPS.map((_, i) => top + (m.run * (i + 0.5)) / STEPS.length);
   }, [measure]);
 
@@ -221,7 +233,7 @@ export function JakDzialamy({ bare = false }: { bare?: boolean }) {
     >
       <div ref={stickyRef} className="jd-sticky">
         <div className="jd-inner i4-container">
-          <header className="jd-head">
+          <header className="jd-head" data-head>
             <h2 id="jd-title" className="jd-title">
               Jak działamy
             </h2>

@@ -54,7 +54,7 @@
 }
 
 .i4-root {
-  --i4-in-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --i4-in-ease: var(--i4-ease-out);
 }
 
 @keyframes i4-in-fade {
@@ -355,6 +355,23 @@
 .i4-introBarReplay {
   margin-left: 2px;
   border: 1px solid rgba(11, 15, 25, 0.12);
+}
+/* Pasek wariantów przycisku (HeroCta.tsx) – ten sam wygląd; gdy widać też pasek ładowania (?intro=N), stoi nad nim. */
+.i4-root[data-i4-preview] .i4-ctaBar {
+  bottom: 64px;
+}
+/* Pasek ruchu wstęgi (RibbonMotion.tsx) – nad paskiem przycisku (a przy ?intro=N nad oboma). */
+.i4-motionBar {
+  bottom: 64px;
+}
+.i4-root[data-i4-preview] .i4-motionBar {
+  bottom: 112px;
+}
+/* Na telefonie bez etykiet „Przycisk” i „Ruch wstęgi” – inaczej ostatni wariant wypada poza ekran. */
+@media (max-width: 440px) {
+  :is(.i4-ctaBar, .i4-motionBar) .i4-introBarLabel {
+    display: none;
+  }
 }
 
 /* „Ogranicz ruch” – bez ekranu i bez wejścia (skrypt przed malowaniem i tak ustawia done). */

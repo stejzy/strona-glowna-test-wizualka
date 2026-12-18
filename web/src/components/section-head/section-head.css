@@ -1,0 +1,46 @@
+/* ==========================================================================
+   Wejście nagłówków sekcji – „Odsłonięcie” (wybrane 2026-12-17; sectionHead.ts, SectionHeads.tsx).
+   Tytuł wysuwa się spod niewidocznej krawędzi (jak hasło w hero), opis pojawia się miękko chwilę później.
+   [data-head] > :first-child – tytuł, > :nth-child(2) – opis. Animacja stoi na pierwszej klatce (paused), dopóki
+   nagłówek nie wjedzie w ekran (data-shown).
+   Bez JS (brak html[data-head-anim]) i przy „Ogranicz ruch” – nagłówki od razu widoczne, bez animacji.
+   Ruch tylko translate / clip-path / opacity – bez przesuwania reszty sekcji.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-head-anim] [data-head] > * {
+    animation-duration: var(--i4-t-enter);
+    animation-timing-function: var(--i4-ease-out);
+    animation-fill-mode: both;
+    animation-play-state: paused;
+  }
+  html[data-head-anim] [data-head] > :first-child {
+    animation-name: sh-line;
+  }
+  html[data-head-anim] [data-head] > :nth-child(2) {
+    animation-name: sh-soft;
+    animation-delay: 0.16s;
+  }
+  html[data-head-anim] [data-head][data-shown] > * {
+    animation-play-state: running;
+  }
+}
+
+@keyframes sh-soft {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+/* Krawędź stoi w miejscu: przesunięcie w dół = tyle samo przycięcia od dołu (clip-path jedzie z elementem).
+   Ujemne marginesy przycięcia na końcu – żeby nie ciąć ogonków (ą, ę, g) i kresek (Ż). */
+@keyframes sh-line {
+  from {
+    translate: 0 1.1em;
+    clip-path: inset(-0.3em -0.2em 1.1em -0.2em);
+  }
+  to {
+    translate: 0 0;
+    clip-path: inset(-0.3em -0.2em -0.3em -0.2em);
+  }
+}
