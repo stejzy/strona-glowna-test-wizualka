@@ -20,7 +20,7 @@ const ANIMS = [
 ] as const;
 type AnimId = (typeof ANIMS)[number]["id"];
 const isAnim = (v: string | null): v is AnimId => ANIMS.some((a) => a.id === v);
-const DEFAULT: AnimId = "2";
+const DEFAULT: AnimId = "1"; // 2026-12-19, wybór klienta: „Oryginalny”
 
 function readAnim(): AnimId {
   try {
@@ -63,7 +63,7 @@ export function UslugiSection() {
  */
 export function UslugiPageClient() {
   const anim = useAnim();
-  const current = ANIMS.find((a) => a.id === anim) ?? ANIMS[1];
+  const current = ANIMS.find((a) => a.id === anim) ?? ANIMS[0];
 
   const write = useCallback((next: AnimId) => {
     try {

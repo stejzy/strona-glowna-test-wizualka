@@ -244,7 +244,7 @@ body {
 
 /* Skrót H (components/demo/VariantsToggle.tsx) chowa paski wariantów na wszystkich stronach podglądu.
    Nowy pasek wariantów? Dopisz tu jego klasę. */
-html[data-hide-variants] :is(.sv-bar, .i4-introBar, .k4-switcherWrap, .k4-v2TunerWrap, .fq-switcherWrap, .on-switcherWrap, .demo-bar) {
+html[data-hide-variants] :is(.sv-bar, .i4-introBar, .k4-switcherWrap, .k4-v2TunerWrap, .fq-switcherWrap, .on-switcherWrap, .rz-bar, .demo-bar) {
   display: none !important;
 }
 

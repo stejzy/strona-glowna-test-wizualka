@@ -15,13 +15,23 @@ export const metadata: Metadata = {
 /**
  * Rama strony: ekran ładowania i hero (nagłówek + `children`, na wysokość ekranu, z ucinaniem wstęgi).
  * `sections` – kolejne sekcje strony pod hero (2026-12-17: „/” to cała strona, „/hero” samo hero).
+ * `heroBars` – paski wariantów hero (przycisk, ruch wstęgi); tylko w podglądzie /hero, wybór pokazuje się też na „/”.
  */
-export default function SiteFrame({ children, sections }: { children: React.ReactNode; sections?: React.ReactNode }) {
+export default function SiteFrame({
+  children,
+  sections,
+  heroBars = false,
+}: {
+  children: React.ReactNode;
+  sections?: React.ReactNode;
+  heroBars?: boolean;
+}) {
   return (
     <div
       className={"i4-root i4-site"}
       data-i4-intro="done"
       data-i4-variant="1"
+      data-hero-bars={heroBars || undefined}
       suppressHydrationWarning
     >
       {/* Ekran ładowania (5 wariantów do porównania, Intro.tsx): skrypt wybiera wariant przed pierwszym malowaniem. */}

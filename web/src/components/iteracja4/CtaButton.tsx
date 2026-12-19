@@ -5,7 +5,10 @@ import Link from "next/link";
  * strzałką rozdzielone skosem; na hover zamieniają się kolorami, a skos przechyla się w drugą stronę (style:
  * iteracja4.css, .i4-ctaSkew). Ten sam w hero, w nagłówku strony i na podstronach – zmienia się tylko rozmiar:
  * „hero” rośnie razem z hasłem, „header” i „page” mają stałą wielkość (data-size).
- * Zawsze prowadzi do sekcji kontaktu na stronie głównej.
+ * Domyślnie prowadzi do sekcji kontaktu na stronie głównej.
+ * `tone="light"` (2026-12-19) – przycisk drugorzędny tego samego kształtu: jasnoszara część z czarnym napisem
+ * i czarny kafelek ze strzałką; na hover napis na czarnym, strzałka na niebieskim. Do działań innych niż kontakt
+ * (np. „Zobacz realizację”), żeby czarno-niebieski główny został jeden na widok.
  */
 export const CONTACT_HREF = "/#kontakt";
 export const CTA_LABEL = "Umów bezpłatną rozmowę";
@@ -27,22 +30,27 @@ export function CtaArrow({ size = 20, back = false }: { size?: number; back?: bo
 
 export function CtaButton({
   label = CTA_LABEL,
+  href = CONTACT_HREF,
   size = "hero",
+  tone = "primary",
   glow = false,
   className,
 }: {
   label?: string;
+  href?: string;
   size?: "hero" | "header" | "page";
+  tone?: "primary" | "light";
   /** Tylko do porównania w hero (wariant „Skos” z poświatą) – bazowo bez poświaty. */
   glow?: boolean;
   className?: string;
 }) {
   return (
     <Link
-      href={CONTACT_HREF}
+      href={href}
       className={`i4-cta i4-ctaSkew${className ? ` ${className}` : ""}`}
       data-hover={glow ? undefined : "dim"}
       data-size={size}
+      data-tone={tone === "light" ? "light" : undefined}
     >
       <span className="i4-skewMain">
         <span className="i4-ctaLabel">{label}</span>

@@ -14,8 +14,8 @@ const CTA = CTA_LABEL;
  * napis ustępuje jej w lewo; „skew” – dwie części ze skośnym cięciem między nimi (napis i kafelek ze strzałką),
  * na hover zamieniają się kolorami, a skos przechyla się w drugą stronę.
  * „skew-dim” (2026-12-17, wariant 4) – „Skos” bez poświaty, z tym samym hoverem (data-hover, style w iteracja4.css).
- * Domyślny i zawsze bazowy (2026-12-17): „skew-dim”. Wybór z paska trafia tylko do ?cta= w adresie (do porównania
- * i podlinkowania) – nie jest zapamiętywany, więc każde wejście na stronę bez ?cta= pokazuje wariant bazowy.
+ * Domyślny (2026-12-17): „skew-dim”. Od 2026-12-19 jak w pozostałych sekcjach: pasek jest tylko w podglądzie /hero,
+ * a wybór trafia do ?cta= i do localStorage – „/” pokazuje wariant wybrany na /hero (bez wyboru – domyślny).
  */
 export const CTA_VARIANTS = [
   { id: "roll", num: "1", name: "Rolka" },
@@ -27,6 +27,7 @@ export const CTA_VARIANTS = [
 export type CtaVariant = (typeof CTA_VARIANTS)[number]["id"];
 
 const CHANGE_EVENT = "i4-cta-change";
+const STORAGE_KEY = "k3flow-hero-przycisk";
 const DEFAULT: CtaVariant = "skew-dim";
 
 function isCta(v: string | null): v is CtaVariant {
@@ -37,6 +38,8 @@ function readCta(): CtaVariant {
   try {
     const fromUrl = new URLSearchParams(window.location.search).get("cta");
     if (isCta(fromUrl)) return fromUrl;
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (isCta(stored)) return stored;
   } catch {}
   return DEFAULT;
 }
@@ -51,7 +54,8 @@ function subscribe(onChange: () => void) {
 }
 
 const noSubscribe = () => () => {};
-const findBarHost = () => document.querySelector<HTMLElement>(".i4-root");
+/* Paski wariantów hero tylko w podglądzie /hero (SiteFrame z `heroBars` → data-hero-bars na .i4-root). */
+const findBarHost = () => document.querySelector<HTMLElement>(".i4-root[data-hero-bars]");
 
 function RollCta() {
   return (
@@ -87,6 +91,7 @@ export function HeroCta() {
 
   const choose = useCallback((next: CtaVariant) => {
     try {
+      localStorage.setItem(STORAGE_KEY, next);
       const url = new URL(window.location.href);
       url.searchParams.set("cta", next);
       window.history.replaceState(window.history.state, "", url);

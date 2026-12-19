@@ -612,6 +612,24 @@
   --i4-glow-c: transparent;
 }
 
+/* Odmiana jasna – przycisk drugorzędny (data-tone="light", 2026-12-19, np. „Zobacz realizację”): ten sam skos,
+   jasnoszara część z czarnym napisem i czarny kafelek; na hover napis na czarnym, strzałka na niebieskim. */
+.i4-ctaSkew[data-tone="light"] .i4-skewMain {
+  --i4-fill: var(--i4-line);
+  color: var(--i4-ink);
+  transition: filter var(--i4-skew), color var(--i4-skew);
+}
+.i4-ctaSkew[data-tone="light"] .i4-skewTile {
+  --i4-fill: var(--i4-ink);
+}
+.i4-ctaSkew[data-tone="light"]:is(:hover, :focus-visible) .i4-skewMain {
+  --i4-fill: var(--i4-ink);
+  color: #fff;
+}
+.i4-ctaSkew[data-tone="light"]:is(:hover, :focus-visible) .i4-skewTile {
+  --i4-fill: var(--i4-acc);
+}
+
 /* Rozmiary przycisku głównego (CtaButton, 2026-12-17). „hero” – liczony z wielkości hasła (--i4-p, --i4-q
    w .i4-copy); „header” i „page” – stałe (ustawiamy p i q same, poza hero ich nie ma). Kształt skosu jest w em,
    więc rośnie razem z napisem. */

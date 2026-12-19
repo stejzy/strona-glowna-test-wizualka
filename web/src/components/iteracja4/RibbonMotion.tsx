@@ -8,8 +8,8 @@ import { createPortal } from "react-dom";
  * speed – tempo fali i odbić na tkaninie (1 = obecne); amp – wysokość fali (1 = obecna; spoczynkowe położenie wstęgi
  * zostaje, mniejsze są tylko wychylenia, także po najechaniu i kliknięciu); length – ile fali mieści się na
  * szerokości (8,2 = obecnie; mniej = dłuższa, łagodniejsza fala).
- * Jak przy przycisku (HeroCta.tsx): wybór z paska trafia tylko do ?ruch= w adresie, bez zapamiętywania – wejście bez
- * ?ruch= pokazuje wariant bazowy.
+ * Jak przy przycisku (HeroCta.tsx): pasek tylko w podglądzie /hero, wybór w ?ruch= i w localStorage – „/” pokazuje
+ * ruch wybrany na /hero (bez wyboru – „Spokojny”).
  */
 export const RIBBON_MOTIONS = [
   { id: "base", num: "0", name: "Obecny", speed: 1, amp: 1, length: 8.2 },
@@ -22,7 +22,8 @@ export type RibbonMotionId = (typeof RIBBON_MOTIONS)[number]["id"];
 export type MotionParams = { speed: number; amp: number; length: number };
 
 const CHANGE_EVENT = "i4-ribbon-motion-change";
-const DEFAULT: RibbonMotionId = "base";
+const DEFAULT: RibbonMotionId = "calm"; // 2026-12-19, wybór klienta: „Spokojny”
+const STORAGE_KEY = "k3flow-hero-wstega";
 
 export function motionParams(id: RibbonMotionId): MotionParams {
   const { speed, amp, length } = RIBBON_MOTIONS.find((m) => m.id === id)!;
@@ -37,6 +38,8 @@ function readMotion(): RibbonMotionId {
   try {
     const fromUrl = new URLSearchParams(window.location.search).get("ruch");
     if (isMotion(fromUrl)) return fromUrl;
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (isMotion(stored)) return stored;
   } catch {}
   return DEFAULT;
 }
@@ -55,7 +58,7 @@ export function useRibbonMotion() {
 }
 
 const noSubscribe = () => () => {};
-const findBarHost = () => document.querySelector<HTMLElement>(".i4-root");
+const findBarHost = () => document.querySelector<HTMLElement>(".i4-root[data-hero-bars]");
 
 /** Pasek do przełączania ruchu wstęgi – stoi nad paskiem przycisku. */
 export function RibbonMotionBar() {
@@ -64,6 +67,7 @@ export function RibbonMotionBar() {
 
   const choose = useCallback((next: RibbonMotionId) => {
     try {
+      localStorage.setItem(STORAGE_KEY, next);
       const url = new URL(window.location.href);
       url.searchParams.set("ruch", next);
       window.history.replaceState(window.history.state, "", url);

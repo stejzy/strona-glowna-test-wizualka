@@ -1,0 +1,1407 @@
+/*
+ * Sekcja „Realizacje” (iteracja 4, 2026-12-19) – 5 wariantów do porównania (variants.tsx, podgląd /realizacje).
+ * Klasy z przedrostkiem rz-. Kolory, czcionki, odstępy, krzywe i czasy – wspólne tokeny z iteracja4.css (.i4-root);
+ * kolor realizacji w --rz-c, tekst na nim w --rz-on (data.ts, te same kolory co usługi).
+ */
+.rz {
+  --rz-r: calc(28 * var(--i4-u)); /* zaokrąglenie dużych kart */
+  --rz-r-sm: calc(20 * var(--i4-u));
+  --rz-gap: calc(24 * var(--i4-u));
+  padding-top: var(--i4-section-space); /* wspólny odstęp sekcji */
+  overflow-x: clip; /* taśma i podgląd za kursorem wychodzą poza kolumnę */
+  color: var(--i4-ink);
+  font-family: var(--i4-font-body), system-ui, sans-serif;
+}
+.rz-in {
+  display: flex;
+  flex-direction: column;
+  gap: var(--i4-head-gap); /* nagłówek → treść, wspólny */
+}
+
+/* Nagłówek – jak w „Usługach” i „Jak działamy”. */
+.rz-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+.rz-title {
+  margin: 0;
+  font-family: var(--i4-font-head), system-ui, sans-serif;
+  font-size: clamp(36px, 4.4vw, 64 * var(--i4-u));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.rz-lead {
+  max-width: 36ch;
+  margin: 0;
+  color: var(--i4-muted);
+  font-size: max(15px, 17 * var(--i4-u));
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+/* ---------- Wspólne elementy kart ---------- */
+.rz-chip {
+  display: inline-block;
+  margin-bottom: 10px;
+  font-size: max(12px, 13 * var(--i4-u));
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  opacity: 0.72;
+}
+.rz-name {
+  margin: 0;
+  font-family: var(--i4-font-head), system-ui, sans-serif;
+  font-size: clamp(26px, 2.8vw, 44 * var(--i4-u));
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.rz-text {
+  max-width: 42ch;
+  margin: 14px 0 0;
+  font-size: max(15px, 17 * var(--i4-u));
+  line-height: 1.5;
+  opacity: 0.78;
+}
+.rz-result {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+}
+.rz-result strong {
+  font-family: var(--i4-font-head), system-ui, sans-serif;
+  font-size: clamp(32px, 3.4vw, 52 * var(--i4-u));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.rz-result span {
+  max-width: 16ch;
+  font-size: max(13px, 14 * var(--i4-u));
+  line-height: 1.35;
+  opacity: 0.72;
+}
+.rz-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: inherit;
+  font-size: max(14px, 15 * var(--i4-u));
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* ---------- Makieta: laptop + telefon (Devices.tsx), rozmiary w cqw szerokości makiety ----------
+   Dwa wyglądy urządzeń (atrybut data-dev sekcji, przełącznik „Urządzenia” w podglądzie):
+   line  – „Kontur”: białe urządzenia z cienką szarą linią, jak w inspiracji (Notion-owy styl makiet);
+   apple – „MacBook i iPhone”: czarna ramka, notch i aluminiowa podstawa; iPhone z wyspą i tytanową ramką. */
+.rz-devices {
+  --rz-stroke: max(1px, 0.16cqw) solid #c3c9d2;
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 16 / 11;
+}
+.rz-laptop {
+  position: absolute;
+  left: 3%;
+  right: 13%;
+  bottom: 4%;
+}
+.rz-lid {
+  position: relative;
+  box-sizing: border-box;
+  aspect-ratio: 16 / 10;
+}
+.rz-base {
+  position: relative;
+}
+.rz-notch,
+.rz-cam,
+.rz-island {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
+.rz-phone {
+  position: absolute;
+  right: 3%;
+  bottom: 2%;
+  box-sizing: border-box;
+  width: 21%;
+  aspect-ratio: 9 / 19.5;
+}
+.rz-screen {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+  font-size: 1cqw;
+}
+.rz-screen[data-phone] {
+  font-size: 0.5cqw;
+}
+.rz-sPage {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1em;
+  min-height: 0;
+  padding: 1.2em;
+}
+.rz-screen[data-phone] .rz-sPage {
+  gap: 1em;
+  padding: 1.6em 1em;
+}
+/* Pasek przeglądarki: trzy kropki i pole adresu – pole na środku okna (jak w Safari/Chrome), nie za kropkami. */
+.rz-sChrome {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  height: 2.6em;
+  padding: 0 1.1em;
+  border-bottom: 1px solid #e6edf5;
+  background: #f6f8fb;
+}
+.rz-screen .rz-sChrome i {
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 50%;
+  background: #dfe3e9;
+}
+.rz-sChrome b {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 32%;
+  height: 1.4em;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #e6edf5;
+}
+
+/* ---- 1 · Kontur ---- */
+.rz[data-dev="line"] .rz-lid {
+  padding: 1.5cqw 1.5cqw 1.7cqw;
+  border: var(--rz-stroke);
+  border-radius: 2.2cqw 2.2cqw 0.5cqw 0.5cqw;
+  background: #fff;
+}
+.rz[data-dev="line"] .rz-cam {
+  top: 0.55cqw;
+  width: 0.5cqw;
+  height: 0.5cqw;
+  border-radius: 50%;
+  background: #d3dae4;
+}
+.rz[data-dev="line"] .rz-lid .rz-screen {
+  border: 1px solid #e6edf5;
+  border-radius: 0.5cqw;
+}
+.rz[data-dev="line"] .rz-base {
+  box-sizing: border-box;
+  height: 1.5cqw;
+  margin: 0 -6%;
+  border: var(--rz-stroke);
+  border-radius: 0.3cqw 0.3cqw 1.6cqw 1.6cqw / 0.3cqw 0.3cqw 1.2cqw 1.2cqw;
+  background: #fff;
+  box-shadow: 0 1.6cqw 3cqw -1.6cqw rgb(11 15 25 / 22%);
+}
+.rz[data-dev="line"] .rz-notch {
+  top: -1px;
+  width: 13%;
+  height: 0.55cqw;
+  border: var(--rz-stroke);
+  border-top: 0;
+  border-radius: 0 0 0.7cqw 0.7cqw;
+  background: #fff;
+}
+.rz[data-dev="line"] .rz-phone {
+  padding: 2.3cqw 0.9cqw 1.2cqw;
+  border: var(--rz-stroke);
+  border-radius: 3.6cqw;
+  background: #fff;
+  box-shadow: 0 2.4cqw 5cqw -2.4cqw rgb(11 15 25 / 28%);
+}
+.rz[data-dev="line"] .rz-island {
+  top: 0.95cqw;
+  width: 4.4cqw;
+  height: 0.6cqw;
+  border-radius: 99px;
+  background: #dfe3e9;
+}
+.rz[data-dev="line"] .rz-phone .rz-screen {
+  border: 1px solid #e6edf5;
+  border-radius: 1.6cqw;
+}
+
+/* ---- 2 · MacBook i iPhone ---- */
+.rz[data-dev="apple"] .rz-lid {
+  padding: 0.85cqw 0.85cqw 1.1cqw;
+  border-radius: 2cqw 2cqw 0.5cqw 0.5cqw;
+  background: #0a0a0c;
+  /* aluminiowa krawędź pokrywy */
+  box-shadow:
+    0 0 0 0.28cqw #b9bdc4,
+    0 0 0 0.36cqw #8c9198,
+    0 3cqw 6cqw -3.4cqw rgb(11 15 25 / 55%);
+}
+.rz[data-dev="apple"] .rz-lid .rz-screen {
+  border-radius: 1.2cqw 1.2cqw 0.15cqw 0.15cqw;
+}
+/* notch z kamerą */
+.rz[data-dev="apple"] .rz-cam {
+  top: 0.85cqw;
+  z-index: 1;
+  width: 9%;
+  height: 1.35cqw;
+  border-radius: 0 0 0.7cqw 0.7cqw;
+  background: radial-gradient(circle at 50% 45%, #2a3140 0 0.22cqw, #0a0a0c 0.24cqw);
+}
+.rz[data-dev="apple"] .rz-sChrome {
+  padding-left: 1.4em;
+}
+/* Pasek menu macOS na wysokość notcha – jak w prawdziwym MacBooku kamera siedzi w nim, a okno przeglądarki
+   zaczyna się pod spodem (notch niczego nie zasłania). */
+.rz[data-dev="apple"] .rz-lid .rz-screen::before {
+  content: "";
+  flex: none;
+  height: 1.35cqw;
+  background: #eceff3;
+}
+.rz[data-dev="apple"] .rz-sChrome i:nth-child(1) {
+  background: #ff5f57;
+}
+.rz[data-dev="apple"] .rz-sChrome i:nth-child(2) {
+  background: #febc2e;
+}
+.rz[data-dev="apple"] .rz-sChrome i:nth-child(3) {
+  background: #28c840;
+}
+/* aluminiowa podstawa z wycięciem na palec */
+.rz[data-dev="apple"] .rz-base {
+  height: 1.55cqw;
+  margin: 0.36cqw -8% 0;
+  border-radius: 0.25cqw 0.25cqw 2.6cqw 2.6cqw / 0.25cqw 0.25cqw 1.3cqw 1.3cqw;
+  background: linear-gradient(180deg, #f1f2f4 0%, #d9dce0 30%, #b3b8be 72%, #80868e 100%);
+  box-shadow: 0 1.8cqw 3cqw -1.4cqw rgb(11 15 25 / 45%);
+}
+.rz[data-dev="apple"] .rz-notch {
+  top: 0;
+  width: 14%;
+  height: 0.55cqw;
+  border-radius: 0 0 0.9cqw 0.9cqw;
+  background: linear-gradient(180deg, #a6abb2, #cfd2d7);
+}
+.rz[data-dev="apple"] .rz-phone {
+  padding: 0.7cqw;
+  border-radius: 4cqw;
+  background: #0a0a0c;
+  /* tytanowa ramka */
+  box-shadow:
+    0 0 0 0.34cqw #a3a7ad,
+    0 0 0 0.44cqw #6f747b,
+    0 3cqw 6cqw -2cqw rgb(11 15 25 / 50%);
+}
+/* przyciski z boku: głośność z lewej (dwa), zasilanie z prawej */
+.rz[data-dev="apple"] .rz-phone::before,
+.rz[data-dev="apple"] .rz-phone::after {
+  content: "";
+  position: absolute;
+  width: 0.36cqw;
+  background: #8e939a;
+}
+.rz[data-dev="apple"] .rz-phone::before {
+  top: 24%;
+  left: -0.78cqw;
+  height: 4.6cqw;
+  border-radius: 0.2cqw 0 0 0.2cqw;
+  box-shadow: 0 6cqw 0 #8e939a;
+}
+.rz[data-dev="apple"] .rz-phone::after {
+  top: 30%;
+  right: -0.78cqw;
+  height: 7.4cqw;
+  border-radius: 0 0.2cqw 0.2cqw 0;
+}
+.rz[data-dev="apple"] .rz-phone .rz-screen {
+  border-radius: 3.3cqw;
+}
+.rz[data-dev="apple"] .rz-island {
+  top: 1.45cqw;
+  z-index: 1;
+  width: 6.4cqw;
+  height: 1.8cqw;
+  border-radius: 99px;
+  background: #000;
+}
+.rz[data-dev="apple"] .rz-screen[data-phone] .rz-sPage {
+  padding-top: 6.2em; /* pod wyspą */
+}
+.rz-screen i {
+  display: block;
+  border-radius: 0.6em;
+  background: #eef1f6;
+}
+.rz-sNav {
+  display: flex;
+  align-items: center;
+  gap: 1.4em;
+}
+.rz-sNav i {
+  width: 5em;
+  height: 0.7em;
+  border-radius: 99px;
+}
+.rz-sNav .rz-sLogo {
+  width: 2.2em;
+  height: 2.2em;
+  border-radius: 0.6em;
+  background: var(--rz-c);
+  box-shadow: inset 0 0 0 1px rgb(11 15 25 / 10%);
+}
+.rz-sNav .rz-sBtn {
+  width: 6.5em;
+  height: 2.2em;
+  margin-left: auto;
+  border-radius: 99px;
+  background: #0b0f19;
+}
+.rz-sHero {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1em;
+  min-height: 0;
+  padding: 2.4em;
+  border-radius: 1.2em;
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgb(255 255 255 / 18%), transparent 60%),
+    var(--rz-c);
+}
+.rz-screen[data-phone] .rz-sHero {
+  padding: 2em 1.6em;
+}
+.rz-sHero i {
+  background: var(--rz-on);
+}
+.rz-sHero .rz-sH1 {
+  width: 62%;
+  height: 2.8em;
+}
+.rz-screen[data-phone] .rz-sHero .rz-sH1 {
+  width: 90%;
+}
+.rz-sHero .rz-sH2 {
+  width: 40%;
+  height: 1.2em;
+  opacity: 0.55;
+}
+.rz-sHero .rz-sPill {
+  width: 12em;
+  height: 3em;
+  margin-top: 0.6em;
+  border-radius: 99px;
+}
+.rz-sGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1em;
+  height: 30%;
+}
+.rz-sGrid[data-n="8"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  height: 42%;
+}
+.rz-screen[data-phone] .rz-sGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  height: 34%;
+}
+.rz-sApp {
+  flex: 1 1 auto;
+  display: flex;
+  gap: 1.2em;
+  min-height: 0;
+}
+.rz-sApp .rz-sSide {
+  width: 20%;
+  border-radius: 0.8em;
+}
+.rz-sCal {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: 4.2em;
+  align-content: start;
+  gap: 0.8em;
+}
+.rz-screen[data-phone] .rz-sCal {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.rz-sCal i[data-on] {
+  background: var(--i4-acc);
+}
+.rz-shotTag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: max(10px, 11 * var(--i4-u));
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+/* Tło pod makietą: kolor realizacji z delikatnym rozjaśnieniem (jak zastępniki zdjęć w „Usługach”). */
+:is(.rz-stackCard, .rz-tileMedia, .rz-floatCard, .rz-rowThumb, .rz-stripCard) {
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgb(255 255 255 / 16%), transparent 60%),
+    var(--rz-c);
+  color: var(--rz-on);
+}
+
+/* =====================================================================================================
+   1 · Stos kart
+   ===================================================================================================== */
+.rz-stack {
+  --rz-tab: calc(56 * var(--i4-u)); /* wysokość paska z nazwą – tyle zostaje widać z poprzedniej karty */
+  display: grid;
+  gap: calc(32 * var(--i4-u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rz-stackCard {
+  position: sticky;
+  top: calc(24 * var(--i4-u) + var(--i) * var(--rz-tab));
+  overflow: hidden;
+  border-radius: var(--rz-r);
+  box-shadow: 0 -18px 40px -28px rgb(11 15 25 / 45%);
+  /* Na końcu stosu karty mają zjechać razem, a nie wsuwać się jedna w drugą: sticky trzyma kartę w rodzicu po
+     dolnej krawędzi marginesu, więc wcześniejsze karty dostają dłuższy margines (o tyle, o ile wyżej stoją),
+     a następna karta oddaje go ujemnym marginesem – w układzie nic się nie przesuwa. */
+  margin-bottom: calc((var(--n) - 1 - var(--i)) * var(--rz-tab));
+}
+.rz-stackCard + .rz-stackCard {
+  margin-top: calc((var(--i) - var(--n)) * var(--rz-tab));
+}
+.rz-stackTab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--rz-tab);
+  padding: 0 calc(32 * var(--i4-u));
+  border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  font-size: max(13px, 15 * var(--i4-u));
+  font-weight: 600;
+}
+.rz-stackTab span:last-child {
+  opacity: 0.6;
+}
+.rz-stackBody {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: calc(48 * var(--i4-u));
+  min-height: min(62svh, 560 * var(--i4-u));
+  padding: calc(40 * var(--i4-u)) calc(48 * var(--i4-u));
+}
+.rz-stackCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(28 * var(--i4-u));
+}
+.rz-stackCopy .rz-text {
+  margin-top: calc(-14 * var(--i4-u));
+}
+
+/* =====================================================================================================
+   2 · Scena
+   ===================================================================================================== */
+.rz-stageWrap {
+  display: grid;
+  grid-template-columns: minmax(200px, 2.4fr) minmax(0, 9.6fr);
+  gap: calc(24 * var(--i4-u)) calc(32 * var(--i4-u));
+}
+/* Lewa kolumna rozciąga się na wysokość sceny; lista w niej jest przyklejona, więc przy przewijaniu zjeżdża w dół,
+   aż jej dół dojdzie do dołu sceny (dalej jedzie razem z sekcją). */
+.rz-stageSide {
+  min-width: 0;
+}
+.rz-stageList {
+  position: sticky;
+  top: calc(24 * var(--i4-u));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Wariant 6: lista nie wpływa na wysokość wiersza (liczy ją scena), pozycje, które się nie mieszczą, są ucięte. */
+@media (min-width: 901px) {
+  .rz-stageWrap[data-fill] .rz-stageSide {
+    contain: size;
+    overflow: hidden;
+  }
+  .rz-stageWrap[data-fill] .rz-stageList {
+    position: static;
+  }
+}
+.rz-stageAll {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 14px;
+  color: var(--i4-ink);
+  font-size: max(15px, 16 * var(--i4-u));
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.rz-fitNote {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--i4-line-strong);
+  border-radius: 12px;
+  color: var(--i4-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.rz-fitNote strong {
+  color: var(--i4-acc);
+}
+.rz-stageBtn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--i4-dim);
+  font: inherit;
+  font-size: max(15px, 16 * var(--i4-u));
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--i4-t-fast) var(--i4-ease-out), background-color var(--i4-t-fast) var(--i4-ease-out);
+}
+.rz-stageBtn:hover {
+  color: var(--i4-muted);
+}
+.rz-stageBtn[aria-pressed="true"] {
+  background: var(--i4-surface);
+  color: var(--i4-ink);
+}
+/* Numer realizacji (01, 02…) zamiast kolorowego kwadracika – aktywny w kolorze akcentu. */
+.rz-stageBtn i {
+  flex: none;
+  min-width: 2ch;
+  font-style: normal;
+  font-size: 0.8em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--i4-dim);
+  transition: color var(--i4-t-fast) var(--i4-ease-out);
+}
+.rz-stageBtn[aria-pressed="true"] i {
+  color: var(--i4-acc);
+}
+.rz-stage {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 7.8;
+  overflow: hidden;
+  border-radius: var(--rz-r);
+  background:
+    radial-gradient(70% 80% at 50% 100%, rgb(10 106 255 / 7%), transparent 70%),
+    var(--i4-surface);
+  color: var(--i4-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rz-stage {
+    cursor: none;
+  }
+}
+/* Urządzenia na środku sceny: pole slajdu to kontener (cqw/cqh), makieta bierze największy rozmiar 16:11, jaki
+   się w nim mieści. Sama makieta ma rysunek przesunięty w lewo-dół (telefon wystaje w prawo, nad laptopem jest
+   miejsce na podpis) – `translate` przesuwa ją tak, żeby środek rysunku wypadł na środku sceny. */
+.rz-stageSlide {
+  position: absolute;
+  inset: 3% 4%;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rz-stageSlide .rz-devices {
+  flex: none;
+  width: min(100cqw, 100cqh * 16 / 11);
+  translate: -0.1% -7.85%; /* zmierzone z przechylonym telefonem (2026-12-19) */
+}
+/* Telefon w Scenie lekko przechylony na zewnątrz (2026-12-19, mniej niż w wariancie 7) – odsłania więcej ekranu
+   laptopa; obrót wokół dolnej krawędzi. */
+.rz-stageWrap .rz-phone {
+  right: 0%;
+  bottom: 2.5%;
+  rotate: 5deg;
+  transform-origin: 50% 100%;
+}
+/* ---- Scena: urządzenia stoją, ekrany przełączają się jak aplikacje (SwitchDevices w Devices.tsx) ---- */
+/* Laptop – okna realizacji ułożone jedno na drugim; na wierzchu `win`. Wychodzi do przodu (treść, nie pasek menu). */
+.rz-wins {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.rz-win {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.rz-win[data-on] {
+  visibility: visible;
+}
+.rz-win[data-on] > .rz-screen > * {
+  animation: rz-winIn 280ms var(--i4-ease-out);
+}
+@keyframes rz-winIn {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+/* Pasek Cmd+Tab: na środku ekranu, ikony realizacji (kolor + pierwsza litera), podświetlona wybrana, pod nią nazwa. */
+.rz-cmdtab {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  font-size: 1cqw;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms var(--i4-ease-out);
+}
+.rz-devices[data-switching] .rz-cmdtab {
+  opacity: 1;
+}
+.rz-cmdtabBar {
+  display: flex;
+  gap: 0.5em;
+  margin: 0;
+  padding: 1em 1em 2.8em;
+  list-style: none;
+  border-radius: 2em;
+  background: rgb(30 33 40 / 62%);
+  backdrop-filter: blur(1.4em) saturate(1.4);
+  box-shadow:
+    0 1.6em 3.2em -1em rgb(11 15 25 / 45%),
+    inset 0 0 0 1px rgb(255 255 255 / 12%);
+  font-size: min(1.4em, calc(11em / var(--n))); /* przy wielu realizacjach (wariant 6) ikony maleją */
+  scale: 0.96;
+  transition: scale 200ms var(--i4-ease-out);
+}
+.rz-devices[data-switching] .rz-cmdtabBar {
+  scale: 1;
+}
+.rz-cmdtabBar li {
+  position: relative;
+  padding: 0.6em;
+  border-radius: 1.3em;
+}
+.rz-cmdtabBar li[data-on] {
+  background: rgb(255 255 255 / 18%);
+}
+.rz-cmdtabBar i {
+  display: grid;
+  place-items: center;
+  width: 2.3em;
+  height: 2.3em;
+  border-radius: 0.55em;
+  background: var(--rz-c);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 16%);
+  color: var(--rz-on);
+  font-size: 2.2em;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+}
+.rz-cmdtabBar span {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% 0;
+  margin-top: 0.5em;
+  color: #fff;
+  font-size: 1.15em;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+}
+.rz-cmdtabBar li[data-on] span {
+  opacity: 1;
+}
+/* Nazwa skrajnej ikony nie wychodzi poza pasek: przy pierwszej wyrównana do lewej, przy ostatniej do prawej
+   (jak w macOS – nazwa zawsze mieści się w panelu). */
+.rz-cmdtabBar li:first-child span {
+  left: 0;
+  translate: none;
+}
+.rz-cmdtabBar li:last-child span {
+  left: auto;
+  right: 0;
+  translate: none;
+}
+/* Telefon – karty realizacji w rzędzie; przy przełączaniu ekran zmniejsza się do karty (.rz-pZoom), rząd jedzie
+   w bok do wybranej (.rz-pStrip, z opóźnieniem – najpierw zmniejszenie), po przełączeniu karta wraca na cały ekran. */
+.rz-island {
+  z-index: 2;
+}
+.rz-pView {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #262a33;
+}
+.rz[data-dev="apple"] .rz-pView {
+  border-radius: 3.3cqw;
+}
+.rz[data-dev="line"] .rz-pView {
+  border-radius: 1.6cqw;
+  background: #e9edf2;
+}
+.rz-pZoom {
+  width: 100%;
+  height: 100%;
+  transition: scale 260ms var(--i4-ease-out);
+}
+.rz-devices[data-switching] .rz-pZoom {
+  scale: 0.74;
+}
+.rz-pStrip {
+  display: flex;
+  gap: 8%;
+  width: 100%;
+  height: 100%;
+  translate: calc(var(--k) * -108%) 0;
+  transition: translate 340ms var(--i4-ease-move) 140ms;
+}
+.rz-pCard {
+  flex: 0 0 100%;
+  height: 100%;
+}
+.rz-devices[data-switching] .rz-pCard .rz-screen {
+  box-shadow: 0 2em 4em -1em rgb(0 0 0 / 45%);
+}
+.rz-stageTag {
+  top: 20px;
+  left: 24px;
+  color: var(--i4-muted);
+}
+/* Kursor nad sceną (pozycja z useFollow: --rz-x, --rz-y): wygląd to przycisk skośny w rozmiarze nagłówka
+   (iteracja4.css, .i4-ctaSkew[data-size="header"]) – tu tylko pozycja, pojawianie się i lekki cień. */
+.rz-cursor.i4-cta {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: auto; /* przy wąskim oknie przycisk główny rozciąga się na całą szerokość – kursor nie */
+  margin: 0;
+  /* miękki cień – odcina kursor od zrzutu ekranu pod spodem (docelowo prawdziwe strony klientów, w dowolnych
+     kolorach); bez obwódki, żeby wyglądał jak przycisk z systemu */
+  filter: drop-shadow(0 10px 18px rgb(11 15 25 / 22%));
+  pointer-events: none;
+  translate: calc(var(--rz-x, 0px) - 50%) calc(var(--rz-y, 0px) - 50%);
+  opacity: 0;
+  scale: 0.6;
+  transition: opacity var(--i4-t-fast) var(--i4-ease-out), scale var(--i4-t-base) var(--i4-ease-out);
+}
+.rz-stage:hover .rz-cursor {
+  opacity: 1;
+  scale: 1;
+}
+@media (hover: none), (pointer: coarse) {
+  .rz-cursor {
+    display: none;
+  }
+}
+/* ---- 7 · Scena – przyciemnienie: po najechaniu cała scena lekko ciemnieje, na środku pojawia się przycisk
+   (ten sam skos co pod sceną, rozmiar „page”); telefon przechylony na zewnątrz, odsłania więcej ekranu laptopa. */
+.rz-stageWrap[data-dim] .rz-stage {
+  cursor: pointer;
+}
+.rz-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background: rgb(11 15 25 / 30%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--i4-t-base) var(--i4-ease-out);
+}
+.rz-stage:is(:hover, :focus-visible) .rz-dim {
+  opacity: 1;
+}
+.rz-dimBtn.i4-cta {
+  width: auto;
+  margin: 0;
+  filter: drop-shadow(0 12px 24px rgb(11 15 25 / 28%));
+  translate: 0 12px;
+  scale: 0.96;
+  transition: translate var(--i4-t-base) var(--i4-ease-out), scale var(--i4-t-base) var(--i4-ease-out);
+}
+.rz-stage:is(:hover, :focus-visible) .rz-dimBtn {
+  translate: none;
+  scale: 1;
+}
+@media (hover: none), (pointer: coarse) {
+  .rz-dim {
+    display: none;
+  }
+}
+/* Telefon przechylony na zewnątrz (wokół dolnej krawędzi) i odsunięty w prawo. */
+/* Przechylony telefon wystaje dalej w prawo – środek rysunku liczony na nowo (zmierzone 2026-12-19). */
+.rz-stageWrap[data-dim] .rz-stageSlide .rz-devices {
+  translate: -3.1% -8.1%;
+}
+.rz-stageWrap[data-dim] .rz-phone {
+  right: -3%;
+  bottom: 3%;
+  rotate: 9deg;
+  transform-origin: 50% 100%;
+}
+.rz-stageCopy {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0 32px;
+  animation: rz-in var(--i4-t-base) var(--i4-ease-out);
+}
+.rz-stageCopy .rz-chip {
+  grid-column: 1;
+}
+.rz-stageCopy .rz-name,
+.rz-stageCopy .rz-text {
+  grid-column: 1;
+}
+.rz-stageCopy .rz-stageGo {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: end;
+}
+.rz-stageCopy .rz-chip,
+.rz-stageCopy .rz-text {
+  color: var(--i4-muted);
+  opacity: 1;
+}
+/* Przycisk do realizacji: CtaButton w odmianie jasnej (drugorzędny, iteracja4.css) – tu tylko jego miejsce. */
+.rz-stageGo.i4-cta {
+  margin-top: 0;
+}
+@keyframes rz-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+/* =====================================================================================================
+   3 · Kafle z filtrami
+   ===================================================================================================== */
+.rz-bentoWrap {
+  display: flex;
+  flex-direction: column;
+  gap: calc(24 * var(--i4-u));
+}
+.rz-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rz-filter {
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--i4-line);
+  border-radius: 999px;
+  background: none;
+  color: var(--i4-ink);
+  font: inherit;
+  font-size: max(14px, 15 * var(--i4-u));
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--i4-t-fast) var(--i4-ease-out), background-color var(--i4-t-fast) var(--i4-ease-out),
+    color var(--i4-t-fast) var(--i4-ease-out);
+}
+.rz-filter:hover {
+  border-color: var(--i4-line-strong);
+  background: var(--i4-surface);
+}
+.rz-filter[aria-pressed="true"] {
+  border-color: var(--i4-ink);
+  background: var(--i4-ink);
+  color: #fff;
+}
+.rz-bento {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--rz-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rz-tile {
+  grid-column: span 3;
+  animation: rz-in var(--i4-t-base) var(--i4-ease-out);
+}
+.rz-bento[data-n="4"] .rz-tile:nth-child(1) {
+  grid-column: span 4;
+}
+.rz-bento[data-n="4"] .rz-tile:nth-child(2) {
+  grid-column: span 2;
+}
+.rz-bento[data-n="1"] .rz-tile {
+  grid-column: span 6;
+}
+.rz-bento[data-n="3"] .rz-tile {
+  grid-column: span 2;
+}
+.rz-tileLink {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.rz-tileMedia {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: clamp(240px, 26vw, 400 * var(--i4-u));
+  overflow: hidden;
+  padding: 7% 6% 0;
+  border-radius: var(--rz-r);
+}
+.rz-tileMedia .rz-devices {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  transition: transform var(--i4-t-base) var(--i4-ease-out);
+}
+.rz-tileLink:is(:hover, :focus-visible) .rz-devices {
+  transform: translateY(-8px);
+}
+.rz-tileCopy {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: calc(18 * var(--i4-u)) 4px 0;
+}
+.rz-tileCopy .rz-chip {
+  color: var(--i4-muted);
+  opacity: 1;
+}
+.rz-tileCopy .rz-name {
+  font-size: clamp(22px, 2vw, 32 * var(--i4-u));
+}
+.rz-tileGo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--i4-line);
+  border-radius: 999px;
+  transition: background-color var(--i4-t-fast) var(--i4-ease-out), border-color var(--i4-t-fast) var(--i4-ease-out),
+    color var(--i4-t-fast) var(--i4-ease-out);
+}
+.rz-tileLink:is(:hover, :focus-visible) .rz-tileGo {
+  border-color: var(--i4-ink);
+  background: var(--i4-ink);
+  color: #fff;
+}
+
+/* =====================================================================================================
+   4 · Lista z podglądem
+   ===================================================================================================== */
+.rz-listBox {
+  position: relative;
+}
+.rz-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--i4-line);
+}
+.rz-row {
+  border-top: 1px solid var(--i4-line);
+}
+.rz-rowLink {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr) 56px 24px;
+  align-items: center;
+  gap: calc(24 * var(--i4-u));
+  padding: clamp(18px, 2.3vw, 34 * var(--i4-u)) 0;
+  color: var(--i4-ink);
+  font-size: max(14px, 15 * var(--i4-u));
+  text-decoration: none;
+}
+.rz-rowLink > * {
+  transition: color var(--i4-t-fast) var(--i4-ease-out), translate var(--i4-t-base) var(--i4-ease-out);
+}
+.rz-rowName {
+  font-family: var(--i4-font-head), system-ui, sans-serif;
+  font-size: clamp(24px, 2.6vw, 40 * var(--i4-u));
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.rz-rowService,
+.rz-rowYear {
+  color: var(--i4-muted);
+}
+.rz-rowResult {
+  color: var(--i4-muted);
+}
+.rz-rowResult strong {
+  color: var(--i4-ink);
+  font-weight: 600;
+}
+.rz-row[data-on] .rz-rowName {
+  translate: 12px 0;
+}
+.rz-listBox[data-hover] .rz-row:not([data-on]) .rz-rowLink > *,
+.rz-listBox[data-hover] .rz-row:not([data-on]) .rz-rowResult strong {
+  color: var(--i4-dim);
+}
+.rz-rowThumb {
+  display: none;
+}
+.rz-float {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: clamp(280px, 24vw, 400 * var(--i4-u));
+  aspect-ratio: 4 / 3;
+  pointer-events: none;
+  translate: calc(var(--rz-x, 0px) + 28px) calc(var(--rz-y, 0px) - 50%);
+}
+.rz-floatCard {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  padding: 9% 7% 0;
+  border-radius: var(--rz-r-sm);
+  box-shadow: 0 24px 60px -24px rgb(11 15 25 / 45%);
+  opacity: 0;
+  scale: 0.85;
+  transition: opacity var(--i4-t-fast) var(--i4-ease-out), scale var(--i4-t-base) var(--i4-ease-out);
+}
+.rz-floatCard[data-on] {
+  opacity: 1;
+  scale: 1;
+}
+@media (hover: none), (pointer: coarse), (max-width: 900px) {
+  .rz-float {
+    display: none;
+  }
+  .rz-rowLink {
+    grid-template-columns: minmax(0, 1fr) 24px;
+    gap: 6px 16px;
+  }
+  .rz-rowName {
+    grid-column: 1;
+  }
+  .rz-rowService,
+  .rz-rowResult {
+    grid-column: 1;
+  }
+  .rz-rowYear {
+    display: none;
+  }
+  .rz-rowGo {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .rz-rowThumb {
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    margin-bottom: 20px;
+    padding: 8% 6% 0;
+    border-radius: var(--rz-r-sm);
+  }
+  .rz-listBox[data-hover] .rz-row:not([data-on]) .rz-rowLink > * {
+    color: inherit;
+  }
+}
+
+/* =====================================================================================================
+   5 · Pozioma taśma
+   ===================================================================================================== */
+.rz-stripTall {
+  --rz-h: min(66svh, 600 * var(--i4-u)); /* wysokość kart */
+  --rz-foot: 34px; /* pasek postępu pod kartami */
+  height: calc(var(--rz-h) + var(--rz-foot) + var(--rz-dist, 0px));
+}
+.rz-stripSticky {
+  position: sticky;
+  top: calc((100svh - var(--rz-h) - var(--rz-foot)) / 2);
+}
+.rz-strip {
+  display: flex;
+  gap: var(--rz-gap);
+  height: var(--rz-h);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform: translateX(var(--rz-shift, 0px));
+}
+.rz-stripCard {
+  box-sizing: border-box;
+  flex: 0 0 min(70vw, 900 * var(--i4-u));
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: center;
+  gap: calc(32 * var(--i4-u));
+  padding: calc(36 * var(--i4-u));
+  border-radius: var(--rz-r);
+}
+.rz-stripCopy {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  height: 100%;
+}
+.rz-stripFoot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.rz-stripBar {
+  height: 2px;
+  margin-top: calc(var(--rz-foot) - 2px);
+  overflow: hidden;
+  background: var(--i4-line);
+}
+.rz-stripBar i {
+  display: block;
+  height: 100%;
+  background: var(--i4-ink);
+  transform: scaleX(var(--p, 0));
+  transform-origin: 0 50%;
+}
+
+/* ---------- Telefon i wąskie okna ---------- */
+@media (max-width: 900px) {
+  .rz-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .rz-stack {
+    --rz-tab: 48px;
+  }
+  .rz-stackTab {
+    padding: 0 20px;
+  }
+  .rz-stackBody {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    min-height: 0;
+    padding: 24px 20px 20px;
+  }
+  .rz-stageWrap {
+    grid-template-columns: 1fr;
+  }
+  .rz-stageList {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--i4-gutter));
+    padding-inline: var(--i4-gutter);
+    scrollbar-width: none;
+  }
+  .rz-stageBtn {
+    white-space: nowrap;
+  }
+  .rz-stage {
+    aspect-ratio: 4 / 3;
+  }
+  .rz-stageSlide {
+    inset: 8% 3% 3%;
+  }
+  .rz-fitNote {
+    grid-row: auto;
+  }
+  /* Odstępy jak na komputerze: etykieta → nazwa 10 px, nazwa → opis 14 px (marginesy .rz-chip / .rz-text), bez
+     dodatkowej przerwy siatki; przycisk odsunięty od opisu wyraźniej (24 px) – należy do całego opisu. */
+  .rz-stageCopy {
+    grid-column: 1;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .rz-stageCopy .rz-stageGo.i4-cta {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+    margin-top: 24px;
+  }
+  .rz-bento .rz-tile,
+  .rz-bento[data-n] .rz-tile:nth-child(n) {
+    grid-column: span 6;
+  }
+}
+@media (max-width: 900px), (max-height: 560px) {
+  .rz-stripTall {
+    height: auto;
+  }
+  .rz-stripSticky {
+    position: static;
+  }
+  .rz-strip {
+    height: auto;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--i4-gutter));
+    padding-inline: var(--i4-gutter);
+    scroll-padding-inline: var(--i4-gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    transform: none;
+  }
+  .rz-stripCard {
+    flex-basis: min(86vw, 520px);
+    grid-template-columns: 1fr;
+    padding: 20px;
+    scroll-snap-align: start;
+  }
+  .rz-stripBar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rz-cmdtab {
+    display: none;
+  }
+  .rz-win[data-on] > .rz-screen > *,
+  .rz-pZoom,
+  .rz-pStrip {
+    animation: none;
+    transition: none;
+  }
+  .rz *,
+  .rz *::before {
+    transition-duration: 0s !important;
+    animation: none !important;
+  }
+}
+
+/* ---------- Pasek wariantów (jak w „Usługach”; chowa go skrót H) ---------- */
+.rz-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  z-index: 60;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 5px;
+  border: 1px solid rgb(11 15 25 / 8%);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 94%);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 28px -10px rgb(11 15 25 / 28%);
+  color: var(--i4-ink);
+  font: 500 13px/1.4 var(--i4-font-body), system-ui, sans-serif;
+  translate: -50% 0;
+}
+.rz-barRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.rz-barLabel {
+  padding: 0 6px 0 10px;
+  color: var(--i4-muted);
+}
+.rz-barGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.rz-barBtn {
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rz-barBtn:hover {
+  background: rgb(11 15 25 / 6%);
+}
+.rz-barBtn[aria-pressed="true"] {
+  background: var(--i4-ink);
+  color: #fff;
+}
+.rz-barNote {
+  max-width: 620px;
+  margin: 4px 10px;
+  color: var(--i4-muted);
+  font-size: 12.5px;
+}
+.rz-barNote strong {
+  color: var(--i4-ink);
+}
+@media (max-width: 700px) {
+  .rz-barNote {
+    display: none;
+  }
+  .rz-barBtn {
+    padding: 0 9px;
+  }
+}

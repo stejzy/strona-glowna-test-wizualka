@@ -19,7 +19,9 @@ Jak to utrzymać:
   Obie strony tylko go wstawiają – nie kopiujemy znaczników ani stylów sekcji do `page.tsx`.
 - Style sekcji importuje i podgląd, i `web/src/app/page.tsx`.
 - W samym podglądzie zostaje tylko to, co służy do porównywania wariantów (paski przełączników itp.). Wybrany wariant
-  ma się pokazywać także na `/` (np. Usługi: `UslugiSection` czyta wariant zapisany na `/uslugi`).
+  ma się pokazywać także na `/` (np. Usługi: `UslugiSection` czyta wariant zapisany na `/uslugi`). Wybór zapisujemy
+  w adresie (`?…=`) i w localStorage; paski wariantów są tylko w podglądzie, nie na `/` (hero: `SiteFrame heroBars`
+  tylko na `/hero`).
 - Jeśli zmiana ma dotyczyć tylko jednego miejsca, zrób ją w podglądzie albo w `page.tsx` świadomie, nazwij to
   w odpowiedzi i zapytaj, czy na pewno.
 - Nagłówek sekcji (tytuł, a pod nim opis) oznacz atrybutem `data-head` – dostaje wspólne wejście nagłówków
@@ -29,5 +31,7 @@ Jak to utrzymać:
 
 | Sekcja | Komponent | Podgląd | Na `/` |
 | --- | --- | --- | --- |
-| Hero | `HomeHero` w `components/iteracja4/Hero.tsx` (rama: `SiteFrame.tsx`) | `/hero` | tak |
+| Hero | `HomeHero` w `components/iteracja4/Hero.tsx` (rama: `SiteFrame.tsx`; warianty przycisku i ruchu wstęgi wybierane na `/hero`) | `/hero` | tak |
 | Usługi | `UslugiSection` w `components/uslugi/UslugiPageClient.tsx` | `/uslugi` | tak |
+| Jak działamy | `JakDzialamy` (z `bare`) w `components/jak-dzialamy/JakDzialamy.tsx` | `/proces` | tak |
+| Realizacje | `RealizacjeSection` w `components/realizacje/RealizacjePageClient.tsx` | `/realizacje` | tak |
