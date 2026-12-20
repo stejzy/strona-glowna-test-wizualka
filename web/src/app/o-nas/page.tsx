@@ -7,8 +7,8 @@ import { OnasPageClient } from "@/components/onas/OnasPageClient";
 import "@/components/onas/onas.css";
 
 export const metadata: Metadata = {
-  title: "O nas – K3Flow (5 wariantów)",
-  description: "Podgląd 5 wariantów sekcji O nas K3Flow: Kacper, Kacper, Kacper i Kuba.",
+  title: "O nas – K3Flow (7 wariantów)",
+  description: "Podgląd 7 wariantów sekcji O nas K3Flow: Kacper, Kacper, Kacper i Kuba.",
 };
 
 /** Czcionki strony i ikona – app/layout.tsx; JetBrains Mono (tagi w wariantach) dokłada ta strona. */

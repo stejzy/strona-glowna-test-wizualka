@@ -5,9 +5,16 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import {
   ONAS_FLOW_SUBS,
   ONAS_NADOL_SUBS,
+  ONAS_V6_SUBS,
+  ONAS_V7_SUBS,
   ONAS_VARIANTS,
   type OnasFlowSubId,
+  type OnasGlow,
   type OnasNadolSubId,
+  type OnasRadius,
+  type OnasRoadmapBorderSubId,
+  type OnasTeamAnimSubId,
+  type OnasTone,
   type OnasVariantId,
 } from "./data";
 import {
@@ -17,18 +24,45 @@ import {
   VariantNadol,
   VariantObysIndex,
 } from "./OnasVariants";
+import { VariantAugustRoadmap } from "./VariantAugustRoadmap";
+import { VariantSonoraTeam } from "./VariantSonoraTeam";
 
 const STORAGE_KEY = "k3flow-onas-wariant";
 const SUB2_STORAGE_KEY = "k3flow-onas-sub2";
 const SUB5_STORAGE_KEY = "k3flow-onas-sub5";
+const SUB6_STORAGE_KEY = "k3flow-onas-sub6";
+const SUB7_STORAGE_KEY = "k3flow-onas-sub7";
+const TONE_STORAGE_KEY = "k3flow-onas-tone";
+const RADIUS_STORAGE_KEY = "k3flow-onas-radius";
+const GLOW_STORAGE_KEY = "k3flow-onas-glow";
 const CHANGE_EVENT = "k3flow-onas-change";
 
 function isVariantId(v: string | null): v is OnasVariantId {
-  return v === "1" || v === "2" || v === "3" || v === "4" || v === "5";
+  return v === "1" || v === "2" || v === "3" || v === "4" || v === "5" || v === "6" || v === "7";
 }
 
 function isSubId(v: string | null): v is "a" | "b" | "c" | "d" {
   return v === "a" || v === "b" || v === "c" || v === "d";
+}
+
+function isSub6Id(v: string | null): v is OnasRoadmapBorderSubId {
+  return v === "a" || v === "b";
+}
+
+function isSub7Id(v: string | null): v is OnasTeamAnimSubId {
+  return v === "a" || v === "b" || v === "c";
+}
+
+function isTone(v: string | null): v is OnasTone {
+  return v === "dark" || v === "light";
+}
+
+function isRadius(v: string | null): v is OnasRadius {
+  return v === "rounded" || v === "sharp";
+}
+
+function isGlow(v: string | null): v is OnasGlow {
+  return v === "base" || v === "bright";
 }
 
 function readState(): string {
@@ -36,6 +70,9 @@ function readState(): string {
     const params = new URLSearchParams(window.location.search);
     const vParam = params.get("v");
     const subParam = params.get("sub");
+    const toneParam = params.get("tone");
+    const radiusParam = params.get("radius");
+    const glowParam = params.get("glow");
     const savedV = localStorage.getItem(STORAGE_KEY);
     const v: OnasVariantId = isVariantId(vParam) ? vParam : isVariantId(savedV) ? savedV : "1";
 
@@ -45,9 +82,29 @@ function readState(): string {
     const savedSub5 = localStorage.getItem(SUB5_STORAGE_KEY);
     const sub5: OnasFlowSubId = v === "5" && isSubId(subParam) ? subParam : isSubId(savedSub5) ? savedSub5 : "a";
 
-    return `${v}:${sub2}:${sub5}`;
+    const savedSub6 = localStorage.getItem(SUB6_STORAGE_KEY);
+    const sub6: OnasRoadmapBorderSubId =
+      v === "6" && isSub6Id(subParam) ? subParam : isSub6Id(savedSub6) ? savedSub6 : "a";
+
+    const savedSub7 = localStorage.getItem(SUB7_STORAGE_KEY);
+    const sub7: OnasTeamAnimSubId =
+      v === "7" && isSub7Id(subParam) ? subParam : isSub7Id(savedSub7) ? savedSub7 : "a";
+
+    const savedTone = localStorage.getItem(TONE_STORAGE_KEY);
+    const hasTone = v === "6" || v === "7";
+    const tone: OnasTone = hasTone && isTone(toneParam) ? toneParam : isTone(savedTone) ? savedTone : "dark";
+
+    const savedRadius = localStorage.getItem(RADIUS_STORAGE_KEY);
+    const radius: OnasRadius =
+      v === "7" && isRadius(radiusParam) ? radiusParam : isRadius(savedRadius) ? savedRadius : "rounded";
+
+    const savedGlow = localStorage.getItem(GLOW_STORAGE_KEY);
+    const glow: OnasGlow =
+      v === "7" && isGlow(glowParam) ? glowParam : isGlow(savedGlow) ? savedGlow : "bright";
+
+    return `${v}:${sub2}:${sub5}:${sub6}:${sub7}:${tone}:${radius}:${glow}`;
   } catch {
-    return "1:a:a";
+    return "1:a:a:a:a:dark:rounded:bright";
   }
 }
 
@@ -63,34 +120,104 @@ function subscribeState(onStoreChange: () => void) {
 }
 
 /**
- * Kontener strony /o-nas z przełącznikiem 5 wariantów (1–5, strzałki ← →),
- * podwariantami 2A–2D oraz Flow 5A–5D (klawisze A–D) i przyciskiem powtórki animacji.
+ * Kontener strony /o-nas z przełącznikiem 7 wariantów (1–7, strzałki ← →),
+ * podwariantami 2A–2D, Flow 5A–5D, 6A–6B, 7A–7C (klawisze A–D), przełącznikiem tła
+ * Ciemne/Jasne (T) dla wariantów 6–7, rogów zdjęć (R) i gradientu (G) dla wariantu 7 oraz przyciskiem powtórki animacji.
  */
 export function OnasPageClient() {
-  const raw = useSyncExternalStore(subscribeState, readState, () => "1:a:a");
-  const [variant, sub2, sub5] = raw.split(":") as [OnasVariantId, OnasNadolSubId, OnasFlowSubId];
+  const raw = useSyncExternalStore(subscribeState, readState, () => "1:a:a:a:a:dark:rounded:bright");
+  const [variant, sub2, sub5, sub6, sub7, tone, radius, glow] = raw.split(":") as [
+    OnasVariantId,
+    OnasNadolSubId,
+    OnasFlowSubId,
+    OnasRoadmapBorderSubId,
+    OnasTeamAnimSubId,
+    OnasTone,
+    OnasRadius,
+    OnasGlow,
+  ];
   const [replayKey, setReplayKey] = useState(0);
 
-  const write = useCallback((nextV: OnasVariantId, nextSub2: OnasNadolSubId, nextSub5: OnasFlowSubId) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, nextV);
-      localStorage.setItem(SUB2_STORAGE_KEY, nextSub2);
-      localStorage.setItem(SUB5_STORAGE_KEY, nextSub5);
-      const url = new URL(window.location.href);
-      url.searchParams.set("v", nextV);
-      if (nextV === "2") url.searchParams.set("sub", nextSub2);
-      else if (nextV === "5") url.searchParams.set("sub", nextSub5);
-      else url.searchParams.delete("sub");
-      window.history.replaceState(null, "", url.toString());
-    } catch {
-      // ignore storage/history errors
-    }
-    window.dispatchEvent(new Event(CHANGE_EVENT));
-  }, []);
+  const write = useCallback(
+    (
+      nextV: OnasVariantId,
+      nextSub2: OnasNadolSubId,
+      nextSub5: OnasFlowSubId,
+      nextSub6: OnasRoadmapBorderSubId,
+      nextSub7: OnasTeamAnimSubId,
+      nextTone: OnasTone,
+      nextRadius: OnasRadius,
+      nextGlow: OnasGlow
+    ) => {
+      try {
+        localStorage.setItem(STORAGE_KEY, nextV);
+        localStorage.setItem(SUB2_STORAGE_KEY, nextSub2);
+        localStorage.setItem(SUB5_STORAGE_KEY, nextSub5);
+        localStorage.setItem(SUB6_STORAGE_KEY, nextSub6);
+        localStorage.setItem(SUB7_STORAGE_KEY, nextSub7);
+        localStorage.setItem(TONE_STORAGE_KEY, nextTone);
+        localStorage.setItem(RADIUS_STORAGE_KEY, nextRadius);
+        localStorage.setItem(GLOW_STORAGE_KEY, nextGlow);
+        const url = new URL(window.location.href);
+        url.searchParams.set("v", nextV);
+        if (nextV === "2") url.searchParams.set("sub", nextSub2);
+        else if (nextV === "5") url.searchParams.set("sub", nextSub5);
+        else if (nextV === "6") url.searchParams.set("sub", nextSub6);
+        else if (nextV === "7") url.searchParams.set("sub", nextSub7);
+        else url.searchParams.delete("sub");
 
-  const pickVariant = useCallback((id: OnasVariantId) => write(id, sub2, sub5), [write, sub2, sub5]);
-  const pickSub2 = useCallback((id: OnasNadolSubId) => write("2", id, sub5), [write, sub5]);
-  const pickSub5 = useCallback((id: OnasFlowSubId) => write("5", sub2, id), [write, sub2]);
+        if (nextV === "6" || nextV === "7") url.searchParams.set("tone", nextTone);
+        else url.searchParams.delete("tone");
+
+        if (nextV === "7") {
+          url.searchParams.set("radius", nextRadius);
+          url.searchParams.set("glow", nextGlow);
+        } else {
+          url.searchParams.delete("radius");
+          url.searchParams.delete("glow");
+        }
+
+        window.history.replaceState(null, "", url.toString());
+      } catch {
+        // ignore storage/history errors
+      }
+      window.dispatchEvent(new Event(CHANGE_EVENT));
+    },
+    []
+  );
+
+  const pickVariant = useCallback(
+    (id: OnasVariantId) => write(id, sub2, sub5, sub6, sub7, tone, radius, glow),
+    [write, sub2, sub5, sub6, sub7, tone, radius, glow]
+  );
+  const pickSub2 = useCallback(
+    (id: OnasNadolSubId) => write("2", id, sub5, sub6, sub7, tone, radius, glow),
+    [write, sub5, sub6, sub7, tone, radius, glow]
+  );
+  const pickSub5 = useCallback(
+    (id: OnasFlowSubId) => write("5", sub2, id, sub6, sub7, tone, radius, glow),
+    [write, sub2, sub6, sub7, tone, radius, glow]
+  );
+  const pickSub6 = useCallback(
+    (id: OnasRoadmapBorderSubId) => write("6", sub2, sub5, id, sub7, tone, radius, glow),
+    [write, sub2, sub5, sub7, tone, radius, glow]
+  );
+  const pickSub7 = useCallback(
+    (id: OnasTeamAnimSubId) => write("7", sub2, sub5, sub6, id, tone, radius, glow),
+    [write, sub2, sub5, sub6, tone, radius, glow]
+  );
+  const pickTone = useCallback(
+    (nextTone: OnasTone) => write(variant, sub2, sub5, sub6, sub7, nextTone, radius, glow),
+    [write, variant, sub2, sub5, sub6, sub7, radius, glow]
+  );
+  const pickRadius = useCallback(
+    (nextRadius: OnasRadius) => write("7", sub2, sub5, sub6, sub7, tone, nextRadius, glow),
+    [write, sub2, sub5, sub6, sub7, tone, glow]
+  );
+  const pickGlow = useCallback(
+    (nextGlow: OnasGlow) => write("7", sub2, sub5, sub6, sub7, tone, radius, nextGlow),
+    [write, sub2, sub5, sub6, sub7, tone, radius]
+  );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -108,9 +235,23 @@ export function OnasPageClient() {
         pickVariant(key);
         return;
       }
+      if (key === "t" && (variant === "6" || variant === "7")) {
+        pickTone(tone === "dark" ? "light" : "dark");
+        return;
+      }
+      if (key === "r" && variant === "7") {
+        pickRadius(radius === "rounded" ? "sharp" : "rounded");
+        return;
+      }
+      if (key === "g" && variant === "7") {
+        pickGlow(glow === "bright" ? "base" : "bright");
+        return;
+      }
       if (isSubId(key)) {
         if (variant === "2") pickSub2(key);
-        else pickSub5(key);
+        else if (variant === "5") pickSub5(key);
+        else if (variant === "6" && isSub6Id(key)) pickSub6(key);
+        else if (variant === "7" && isSub7Id(key)) pickSub7(key);
         return;
       }
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
@@ -121,22 +262,43 @@ export function OnasPageClient() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [pickVariant, pickSub2, pickSub5, variant]);
+  }, [pickVariant, pickSub2, pickSub5, pickSub6, pickSub7, pickTone, pickRadius, pickGlow, variant, tone, radius, glow]);
 
   const current = ONAS_VARIANTS.find((v) => v.id === variant) ?? ONAS_VARIANTS[0];
   const currentSub2 = ONAS_NADOL_SUBS.find((s) => s.id === sub2) ?? ONAS_NADOL_SUBS[0];
   const currentSub5 = ONAS_FLOW_SUBS.find((s) => s.id === sub5) ?? ONAS_FLOW_SUBS[0];
-  const hasSub = variant === "2" || variant === "5";
-  const activeNote = variant === "2" ? currentSub2.note : variant === "5" ? currentSub5.note : current.note;
+  const currentSub6 = ONAS_V6_SUBS.find((s) => s.id === sub6) ?? ONAS_V6_SUBS[0];
+  const currentSub7 = ONAS_V7_SUBS.find((s) => s.id === sub7) ?? ONAS_V7_SUBS[0];
+  const hasTone = variant === "6" || variant === "7";
+  const hasSub = variant === "2" || variant === "5" || hasTone;
+  const activeSub =
+    variant === "2" ? sub2 : variant === "5" ? sub5 : variant === "6" ? sub6 : variant === "7" ? sub7 : undefined;
+  const activeNote =
+    variant === "2"
+      ? currentSub2.note
+      : variant === "5"
+        ? currentSub5.note
+        : variant === "6"
+          ? currentSub6.note
+          : variant === "7"
+            ? currentSub7.note
+            : current.note;
 
   return (
-    <div className="on-stage" data-variant={variant} data-sub={variant === "2" ? sub2 : variant === "5" ? sub5 : undefined}>
+    <div
+      className="on-stage"
+      data-variant={variant}
+      data-sub={activeSub}
+      data-tone={hasTone ? tone : "light"}
+    >
       <main className="on-main">
         {variant === "1" && <VariantGoodFella />}
         {variant === "2" && <VariantNadol sub={sub2} />}
         {variant === "3" && <VariantObysIndex />}
         {variant === "4" && <VariantBakkenGrid />}
         {variant === "5" && <VariantFlipTiles sub={sub5} replayKey={replayKey} />}
+        {variant === "6" && <VariantAugustRoadmap borderSub={sub6} />}
+        {variant === "7" && <VariantSonoraTeam animSub={sub7} radius={radius} glow={glow} />}
       </main>
 
       <aside className="on-switcherWrap" aria-label="Przełącznik wariantów sekcji O nas">
@@ -190,7 +352,7 @@ export function OnasPageClient() {
                 ))}
               </div>
 
-              <p className="on-switchNote">{currentSub2.note}</p>
+              <p className="on-switchNote">{activeNote}</p>
             </div>
           )}
 
@@ -220,6 +382,115 @@ export function OnasPageClient() {
               >
                 ↻ Powtórz
               </button>
+
+              <p className="on-switchNote">{activeNote}</p>
+            </div>
+          )}
+
+          {hasTone && (
+            <div className="on-switchSubRow">
+              <span className="on-switchSubLabel">{variant === "6" ? "Obrys:" : "Animacja:"}</span>
+              <div
+                className="on-switchGroup"
+                role="group"
+                aria-label={variant === "6" ? "Wybierz obrys zdjęć dla wariantu 6" : "Wybierz animację tekstu dla wariantu 7"}
+              >
+                {(variant === "6" ? ONAS_V6_SUBS : ONAS_V7_SUBS).map((s) => {
+                  const isActive = variant === "6" ? s.id === sub6 : s.id === sub7;
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() =>
+                        variant === "6"
+                          ? pickSub6(s.id as OnasRoadmapBorderSubId)
+                          : pickSub7(s.id as OnasTeamAnimSubId)
+                      }
+                      title={`${s.name} (klawisz ${s.id.toUpperCase()})`}
+                      className={`on-switchSubBtn ${isActive ? "is-active" : ""}`}
+                    >
+                      {s.short}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <span className="on-switchDivider" aria-hidden="true" />
+
+              {variant === "7" && (
+                <>
+                  <span className="on-switchSubLabel">Rogi:</span>
+                  <div className="on-switchGroup" role="group" aria-label="Wybierz zaokrąglenie zdjęć">
+                    <button
+                      type="button"
+                      aria-pressed={radius === "rounded"}
+                      onClick={() => pickRadius("rounded")}
+                      title="Zaokrąglone zdjęcia (klawisz R)"
+                      className={`on-switchSubBtn ${radius === "rounded" ? "is-active" : ""}`}
+                    >
+                      Zaokrąglone
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={radius === "sharp"}
+                      onClick={() => pickRadius("sharp")}
+                      title="Ostre narożniki (klawisz R)"
+                      className={`on-switchSubBtn ${radius === "sharp" ? "is-active" : ""}`}
+                    >
+                      Ostre
+                    </button>
+                  </div>
+
+                  <span className="on-switchDivider" aria-hidden="true" />
+
+                  <span className="on-switchSubLabel">Gradient:</span>
+                  <div className="on-switchGroup" role="group" aria-label="Wybierz jasność środka gradientu">
+                    <button
+                      type="button"
+                      aria-pressed={glow === "base"}
+                      onClick={() => pickGlow("base")}
+                      title="Bazowy gradient radialny (klawisz G)"
+                      className={`on-switchSubBtn ${glow === "base" ? "is-active" : ""}`}
+                    >
+                      Bazowy
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={glow === "bright"}
+                      onClick={() => pickGlow("bright")}
+                      title="Jaśniejszy środek gradientu (klawisz G)"
+                      className={`on-switchSubBtn ${glow === "bright" ? "is-active" : ""}`}
+                    >
+                      Jaśniejszy
+                    </button>
+                  </div>
+
+                  <span className="on-switchDivider" aria-hidden="true" />
+                </>
+              )}
+
+              <span className="on-switchSubLabel">Tło:</span>
+              <div className="on-switchGroup" role="group" aria-label="Wybierz motyw tła">
+                <button
+                  type="button"
+                  aria-pressed={tone === "dark"}
+                  onClick={() => pickTone("dark")}
+                  title="Ciemne tło (klawisz T)"
+                  className={`on-switchSubBtn ${tone === "dark" ? "is-active" : ""}`}
+                >
+                  Ciemne
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={tone === "light"}
+                  onClick={() => pickTone("light")}
+                  title="Jasne tło (klawisz T)"
+                  className={`on-switchSubBtn ${tone === "light" ? "is-active" : ""}`}
+                >
+                  Jasne
+                </button>
+              </div>
 
               <p className="on-switchNote">{activeNote}</p>
             </div>
