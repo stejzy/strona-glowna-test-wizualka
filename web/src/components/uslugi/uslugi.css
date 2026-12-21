@@ -1,6 +1,6 @@
 /*
- * Sekcja „Usługi” (iteracja 4, 2026-12-16) – karuzela (Uslugi.tsx; wybrany wariant 8 z 8). Klasy z przedrostkiem
- * sv-. Kolory, czcionki i jednostka --i4-u z iteracja4.css (.i4-root), linie i przygaszony tekst jak w „Jak działamy”.
+ * Sekcja „Usługi” (iteracja 4) – trzy karty stałego rozmiaru (Uslugi.tsx). Klasy z przedrostkiem sv-.
+ * Kolory, czcionki i jednostka --i4-u z iteracja4.css (.i4-root), linie i przygaszony tekst jak w „Jak działamy”.
  * Kolor usługi w --sv-c, tekst na nim w --sv-on (data.ts).
  */
 .sv {
@@ -8,9 +8,8 @@
   --sv-soft: var(--i4-surface);
   --sv-mid: var(--i4-muted);
   --sv-r: calc(20 * var(--i4-u));
-  --sv-ease: var(--i4-ease-move);
-  --sv-w: clamp(240px, 21vw, 300 * var(--i4-u)); /* karta zwinięta */
-  --sv-open: clamp(460px, 40vw, 600 * var(--i4-u)); /* karta rozwinięta */
+  --sv-pad: max(8px, 10 * var(--i4-u)); /* odstęp zdjęcia od krawędzi karty */
+  --sv-inset: max(8px, 12 * var(--i4-u)); /* dodatkowe wcięcie tekstu */
   padding-top: var(--i4-section-space); /* wspólny odstęp sekcji (iteracja4.css); dolnego brak – ma go sekcja niżej */
   color: var(--i4-ink);
   font-family: var(--i4-font-body), system-ui, sans-serif;
@@ -93,244 +92,300 @@
   opacity: 0.8;
 }
 
-/* ---------- Karuzela ---------- */
-/* Pas kart wychodzi do prawej krawędzi ekranu. */
-.sv-rail {
-  min-width: 0;
-  margin-right: calc(-1 * var(--i4-gutter));
-}
-.sv-track {
-  display: flex;
-  gap: max(12px, 14 * var(--i4-u));
+/* ---------- Karty ---------- */
+/* Stały rozmiar (2026-12-21): trzy równe kolumny na szerokość treści. Wiersze karty (zdjęcie, nazwa, opis, link) są
+   wspólne dla całego rzędu (subgrid), więc opisy i linki zaczynają się na tej samej wysokości. */
+.sv-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: max(12px, 20 * var(--i4-u));
   margin: 0;
-  padding: 2px var(--i4-gutter) 4px 2px;
+  padding: 0;
   list-style: none;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  /* Bez przyciągania kart na komputerze (2026-12-16): przy zmianie szerokości karty przeglądarka dosuwała cały pas
-     do najbliższej karty i wszystko podskakiwało. Przyciąganie zostaje na telefonie (karty równej szerokości). */
-  scroll-snap-type: none;
-  scrollbar-width: none;
-}
-.sv-track::-webkit-scrollbar {
-  display: none;
 }
 .sv-card {
-  position: relative;
-  display: flex;
-  flex: none;
-  width: var(--sv-w);
-  height: clamp(420px, 34vw, 480 * var(--i4-u));
-  padding: 12px;
+  position: relative; /* odniesienie dla pola linku (.sv-more::after) */
+  display: grid;
+  grid-row: span 4;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  box-sizing: border-box;
+  padding: var(--sv-pad);
   border: 1px solid var(--sv-line);
   border-radius: var(--sv-r);
   background: var(--sv-soft);
-  scroll-snap-align: start;
-  transition: width 0.7s var(--sv-ease), background-color 0.4s, border-color 0.4s;
-}
-.sv-card[data-open="true"] {
-  width: var(--sv-open);
-  border-color: var(--i4-line-strong);
-  background: #fff;
-}
-/* Pusty odstęp z lewej: w rozwiniętej karcie robi miejsce na zdjęcie. */
-.sv-media {
-  flex: 1 1 0;
-  min-width: 0;
-  transition: margin 0.7s var(--sv-ease);
-}
-.sv-card[data-open="true"] .sv-media {
-  margin-right: 14px;
-}
-/* Zdjęcie (2026-12-16, animacja „Okno” – wybrana z czterech): zdjęcie stoi w miejscu w stałym, dużym rozmiarze, zmienia
-   się tylko widoczny wycinek (clip-path). Zwinięta karta: od górnej krawędzi do końca slotu, na całą szerokość karty –
-   nazwa usługi stoi na zdjęciu (--sv-slot-top / --sv-slot-h mierzy Uslugi.tsx; 12 px = odstęp karty). Rozwinięta:
-   cała lewa część karty. Nic się nie przelicza, więc ruch jest gładki, a prawdziwe zdjęcie nie skaluje się, tylko
-   odsłania. Podpis i plakietka zastępnika pokazują się dopiero w dużym zdjęciu. */
-.sv-card {
-  --sv-ph-w: calc(var(--sv-w) - 24px);
-  --sv-ph-h: calc(var(--sv-slot-top, 60%) + var(--sv-slot-h, 0px) - 12px);
-}
-/* Ruch w bok i w dół osobno (2026-12-16): wycinek to inset(0 --sv-cr --sv-cb 0) – prawy i dolny brzeg jako
-   zarejestrowane zmienne (@property), więc każdy ma własny czas i opóźnienie. Dzięki temu zdjęcie może wydłużać się
-   w dół dopiero wtedy, gdy opis karty zjedzie już z jego drogi. */
-@property --sv-cr {
-  syntax: "<length-percentage>";
-  inherits: false;
-  initial-value: 0px;
-}
-@property --sv-cb {
-  syntax: "<length-percentage>";
-  inherits: false;
-  initial-value: 0px;
-}
-.sv-photoBox {
-  --sv-cr: calc(100% - var(--sv-ph-w));
-  --sv-cb: calc(100% - var(--sv-ph-h));
-  position: absolute;
-  z-index: 1;
-  top: 12px;
-  left: 12px;
-  width: max(calc(var(--sv-open) - var(--sv-w) - 14px), var(--sv-ph-w));
-  height: calc(100% - 24px);
-  overflow: hidden;
-  clip-path: inset(0 var(--sv-cr) var(--sv-cb) 0 round calc(14 * var(--i4-u)));
-}
-.sv-card[data-open="true"] .sv-photoBox {
-  --sv-cr: calc(100% - var(--sv-open) + var(--sv-w) + 14px);
-  --sv-cb: 0px;
-}
-/* Animacja dopiero po pierwszym pomiarze slotu (.sv-track[data-ready]) – po wczytaniu nic nie „dojeżdża”.
-   Zwijanie (wariant 2): najpierw szybko chowa się dół – zanim opis wróci na swoje miejsce pod
-   zdjęciem – a prawy brzeg zwęża się razem z kartą. */
-.sv-track[data-ready] .sv-photoBox {
   transition:
-    --sv-cb 0.3s var(--i4-ease-out),
-    --sv-cr 0.7s var(--sv-ease);
+    background-color var(--i4-t-fast) var(--i4-ease-out),
+    border-color var(--i4-t-fast) var(--i4-ease-out);
 }
-/* Dwa warianty (wybór w pasku: .sv[data-anim]):
-   1 · Oryginalny: okno rośnie i maleje w bok i w dół razem z kartą (0,7 s) – także przy zwijaniu.
-   2 · Najpierw w bok: rozwijanie w bok razem z kartą, w dół od 0,4 s – gdy opis zjedzie już z drogi (koniec ok.
-       0,95 s); zwijanie jak wyżej (najpierw szybko chowa się dół). */
-.sv[data-anim="1"] .sv-track[data-ready] .sv-photoBox,
-.sv[data-anim="1"] .sv-track[data-ready] .sv-card[data-open="true"] .sv-photoBox {
-  transition:
-    --sv-cb 0.7s var(--sv-ease),
-    --sv-cr 0.7s var(--sv-ease);
+.sv-card > .sv-photo {
+  height: clamp(180px, 19vw, 290 * var(--i4-u));
+  border-radius: calc(var(--sv-r) - var(--sv-pad));
 }
-.sv[data-anim="2"] .sv-track[data-ready] .sv-card[data-open="true"] .sv-photoBox {
-  transition:
-    --sv-cb 0.55s var(--sv-ease) 0.4s,
-    --sv-cr 0.7s var(--sv-ease);
-}
-.sv-photoBox .sv-photo {
-  width: 100%;
-  height: 100%;
-}
-.sv-photoCap,
-.sv-photoBox .sv-photoTag {
-  transition: opacity 0.3s;
-}
-.sv-card:not([data-open="true"]) :is(.sv-photoCap, .sv-photoTag) {
-  opacity: 0;
-}
-.sv-card[data-open="true"] :is(.sv-photoCap, .sv-photoTag) {
-  transition-delay: 0.35s;
-}
-/* Opis nad zdjęciem; wcięcie 16 px, żeby nazwa nie stała przy krawędzi zdjęcia. */
-.sv-body {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex: 0 0 calc(var(--sv-w) - 26px);
-  flex-direction: column;
-  padding: 14px 16px 6px;
+.sv-card > :not(.sv-photo) {
+  margin-inline: var(--sv-inset);
 }
 .sv-name {
-  max-width: 11ch;
-  margin: 4px 0 0;
+  margin-block: max(18px, 24 * var(--i4-u)) 0;
   font-family: var(--i4-font-head), system-ui, sans-serif;
-  font-size: clamp(22px, 1.9vw, 28 * var(--i4-u));
+  font-size: clamp(20px, 1.9vw, 28 * var(--i4-u));
   font-weight: 500;
-  line-height: 1.1;
+  line-height: 1.15;
   letter-spacing: -0.02em;
 }
 .sv-card[data-soon] .sv-name {
   color: var(--sv-mid);
 }
-/* Nazwa na zdjęciu – w kolorze tekstu na kolorze usługi (przy prawdziwych zdjęciach: biała + przyciemnienie góry).
-   Kolor zmienia się w trakcie poszerzania karty, gdy nazwa zjeżdża ze zdjęcia. */
-.sv-name {
-  transition: color 0.5s var(--sv-ease) 0.1s;
-}
-.sv-card:not([data-open="true"]) .sv-name {
-  color: var(--sv-on);
-}
-/* Wolne miejsce między nazwą a kreską – tu stoi zdjęcie zwiniętej karty. */
-.sv-slot {
-  flex: 1 1 auto;
-  min-height: 0;
-  margin: 20px 0 22px;
-}
-.sv-bottom {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-/* Kreska nad opisem, przy usłudze zapowiadanej obok niej plakietka „Wkrótce”; stała wysokość wiersza. */
-.sv-ruleRow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 21px;
-}
-.sv-rule {
-  width: 24px;
-  height: 1.5px;
-  background: var(--i4-ink);
-}
 .sv-cardLead {
-  margin: 0;
+  max-width: 46ch;
+  margin-block: max(8px, 12 * var(--i4-u)) 0;
   color: var(--i4-muted);
-  font-size: max(13px, 14 * var(--i4-u));
+  font-size: max(14px, 16 * var(--i4-u));
   line-height: 1.5;
+  text-wrap: pretty;
 }
-/* Link do podstrony w prawym dolnym rogu karty (2026-12-16). Klik w całą kartę też prowadzi na podstronę
-   (Uslugi.tsx), więc karta z podstroną ma kursor „rączki”; strzałka przesuwa się przy najechaniu na kartę. */
-.sv-card[data-link] {
-  cursor: pointer;
-}
+/* Link do podstrony; niewidoczne pole (::after) przykrywa całą kartę, więc klik i najechanie w dowolnym miejscu karty
+   działają jak na linku – razem z niebieskim kolorem i strzałką ↗ z .i4-arrowLink (iteracja4.css). */
 .sv-more {
   display: inline-flex;
-  align-self: flex-end;
   align-items: center;
+  justify-self: start;
   gap: 6px;
   min-height: 44px;
-  margin: -6px -4px -10px 0;
-  padding: 0 4px;
+  margin-block: max(8px, 12 * var(--i4-u)) max(2px, 4 * var(--i4-u));
   border-radius: 8px;
   color: var(--i4-ink);
-  font-size: max(13px, 14 * var(--i4-u));
+  font-size: max(14px, 15 * var(--i4-u));
   font-weight: 600;
   letter-spacing: -0.01em;
   text-decoration: none;
   white-space: nowrap;
 }
-/* Link ze strzałką (.i4-arrowLink, iteracja4.css); strzałka reaguje też na najechanie na całą kartę. */
-.sv-card:hover .sv-more .i4-ctaArrow {
-  transform: rotate(-45deg);
+.sv-more::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--sv-r);
+}
+.sv-card > .sv-soon {
+  align-self: center;
+  justify-self: start;
+  margin-block: max(8px, 12 * var(--i4-u)) max(2px, 4 * var(--i4-u));
+}
+/* Najechanie i fokus: tylko kolory, rozmiar i układ bez zmian. */
+.sv-card:not([data-soon]):is(:hover, :focus-within) {
+  border-color: var(--i4-line-strong);
+  background: #fff;
 }
 
-/* Paski na środku pod kartami; każdy to przycisk z polem 44 px wysokości, widoczna jest tylko kreska. */
-.sv-dots {
+@media (max-width: 900px) {
+  .sv-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  /* Tablet i telefon: ciaśniejsze odstępy i trochę mniejszy opis, żeby tekst wygodnie mieścił się w karcie. */
+  .sv-cards {
+    gap: 12px;
+  }
+  .sv-card > .sv-photo {
+    padding: 14px;
+  }
+  .sv-cardLead {
+    font-size: 15px;
+  }
+}
+
+/* ---------- Telefon: karty jedna pod drugą, niższe zdjęcie ---------- */
+@media (max-width: 700px) {
+  .sv-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sv-card {
+    grid-row: auto;
+    grid-template-rows: none;
+  }
+  .sv-card > .sv-photo {
+    height: 120px;
+  }
+  .sv-name {
+    margin-top: 14px;
+    font-size: 22px;
+  }
+  .sv-cardLead {
+    margin-top: 6px;
+  }
+  .sv-more,
+  .sv-card > .sv-soon {
+    margin-block: 2px 0;
+  }
+}
+
+/* ---------- Wariant 2: zdjęcie na całą kartę (PhotoCard.tsx) ---------- */
+/* Te same kolumny i wspólne wiersze co w wariancie 1 – pierwszy wiersz to wolne miejsce na motyw zdjęcia. */
+.sv-pc {
+  --sv-r: max(24px, 32 * var(--i4-u));
+  --sv-pad: max(6px, 8 * var(--i4-u));
+  --sv-pcFade: calc(100 * var(--i4-u)); /* o tyle rozmycie zaczyna się nad nazwą */
+  --sv-pcIn: max(14px, 20 * var(--i4-u)); /* tekst od krawędzi zdjęcia */
+  isolation: isolate;
+  color: #fff;
+  box-shadow: 0 max(12px, 18 * var(--i4-u)) max(28px, 40 * var(--i4-u)) calc(-22 * var(--i4-u)) rgb(11 15 25 / 28%);
+}
+.sv-pcPhoto {
+  position: absolute;
+  z-index: -2;
+  inset: var(--sv-pad);
+  overflow: hidden;
+  border-radius: calc(var(--sv-r) - var(--sv-pad));
+  background: var(--sv-shade);
+}
+.sv-scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sv-pcPhoto .sv-photoTag {
+  position: absolute;
+  top: max(10px, 14 * var(--i4-u));
+  left: max(10px, 14 * var(--i4-u));
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgb(11 15 25 / 55%);
+  color: #fff;
+  font-size: max(10px, 11 * var(--i4-u));
+  opacity: 1;
+}
+/* Pole od początku tekstu (wiersze 2–4) do dołu zdjęcia, z zapasem w górę na łagodne przejście. */
+.sv-pcBlur {
+  position: absolute;
+  z-index: -1;
+  grid-row: 2 / 5;
+  inset: calc(-1 * var(--sv-pcFade)) var(--sv-pad) 0;
+  overflow: hidden;
+  border-radius: 0 0 calc(var(--sv-r) - var(--sv-pad)) calc(var(--sv-r) - var(--sv-pad));
+}
+.sv-pcBlur::after,
+.sv-pcBlur i {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.sv-pcBlur i:nth-child(1) {
+  backdrop-filter: blur(3px);
+  mask-image: linear-gradient(transparent, #000 22%);
+}
+.sv-pcBlur i:nth-child(2) {
+  backdrop-filter: blur(9px);
+  mask-image: linear-gradient(transparent 12%, #000 36%);
+}
+.sv-pcBlur i:nth-child(3) {
+  backdrop-filter: blur(22px);
+  mask-image: linear-gradient(transparent 24%, #000 52%);
+}
+.sv-pcBlur::after {
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--sv-shade) 72%, transparent) 30%,
+    color-mix(in srgb, var(--sv-shade) 90%, transparent) 60%,
+    var(--sv-shade)
+  );
+}
+.sv-pcSpace {
+  height: clamp(190px, 21vw, 320 * var(--i4-u));
+}
+.sv-card.sv-pc > :is(.sv-pcPhoto, .sv-pcBlur) {
+  margin: 0;
+}
+.sv-card.sv-pc > :is(.sv-name, .sv-cardLead, .sv-pcFoot) {
+  margin-inline: var(--sv-pcIn);
+}
+.sv-card.sv-pc .sv-name {
+  align-self: end; /* krótsza nazwa trzyma się opisu, gdy obok stoi dwuwierszowa */
+  margin-top: 0;
+  color: #fff;
+}
+.sv-pc .sv-cardLead {
+  color: rgb(255 255 255 / 86%);
+}
+.sv-pcFoot {
   display: flex;
-  justify-content: center;
-  margin-top: 12px;
+  align-items: center;
+  justify-content: flex-end; /* przycisk z prawej (2026-12-21) */
+  margin-block: max(16px, 22 * var(--i4-u)) var(--sv-pcIn);
 }
-.sv-dot {
-  display: grid;
-  place-items: center;
-  height: 44px;
-  padding: 0 3px;
-  border: 0;
-  background: none;
-  cursor: pointer;
+/* Wspólny przycisk „Skos” (iteracja4.css) na ciemnym tle – kolory jak w stopce (.ft-ctaOnDark). Bez własnej pozycji,
+   żeby pole linku (::after) przykrywało całą kartę, a hover działał w każdym jej miejscu. */
+.sv-pcBtn.i4-cta {
+  position: static;
+  margin: 0;
 }
-.sv-dot span {
-  width: 22px;
-  height: 2px;
-  background: var(--i4-line-strong);
-  transition: width var(--i4-t-base) var(--sv-ease), background-color var(--i4-t-fast) var(--i4-ease-out);
+.sv-pcBtn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--sv-r);
 }
-.sv-dot:hover span {
-  background: var(--i4-dim);
+.sv-pcBtn .i4-skewMain {
+  --i4-fill: #fff;
+  color: var(--i4-ink);
+  transition: color 0.45s var(--i4-ease-out);
 }
-.sv-dot[aria-current="true"] span {
-  width: 44px;
-  background: var(--i4-ink);
+.sv-pcBtn .i4-skewTile {
+  transition: color 0.45s var(--i4-ease-out);
+}
+.sv-pcBtn.i4-ctaSkew:is(:hover, :focus-visible) .i4-skewMain {
+  --i4-fill: var(--i4-acc);
+  color: #fff;
+}
+.sv-pcBtn.i4-ctaSkew:is(:hover, :focus-visible) .i4-skewTile {
+  --i4-fill: #fff;
+  color: var(--i4-ink);
+}
+/* Biały obrys fokusu, bo niebieski ginie na niebieskiej karcie. */
+.sv-pcBtn:focus-visible {
+  outline-color: #fff;
+}
+.sv-pcShort {
+  display: none;
+}
+@media (max-width: 900px) {
+  .sv-pc {
+    --sv-pcFade: 60px;
+  }
+  .sv-pcBtn {
+    flex: 1;
+  }
+}
+/* Tablet: trzy wąskie karty – krótszy napis, żeby przycisk zachował wspólny rozmiar (na telefonie znów pełny). */
+@media (max-width: 900px) {
+  .sv-pcLong {
+    display: none;
+  }
+  .sv-pcShort {
+    display: inline;
+  }
+}
+@media (max-width: 700px) {
+  .sv-pcLong {
+    display: inline;
+  }
+  .sv-pcShort {
+    display: none;
+  }
+  .sv-pc {
+    grid-template-rows: repeat(4, auto);
+  }
+  .sv-pcSpace {
+    height: 230px; /* 2026-12-21: ze 170 – więcej zdjęcia nad nazwą */
+  }
+  .sv-pcFoot {
+    margin-top: 14px;
+  }
 }
 
-/* ---------- Pasek przełączników (styl paska ekranu ładowania z hero; chowa go skrót H) ---------- */
+/* ---------- Pasek przełączników w podglądzie (chowa go skrót H) ---------- */
 .sv-bar {
   position: fixed;
   left: 50%;
@@ -344,9 +399,9 @@
   border-radius: 20px;
   background: rgb(255 255 255 / 94%);
   backdrop-filter: blur(12px);
-  box-shadow: 0 8px 28px -10px rgb(11 15 25 / 28%);
-  color: var(--i4-ink);
-  font: 500 13px/1.3 var(--i4-font-body), system-ui, sans-serif;
+  box-shadow: 0 10px 30px -12px rgb(11 15 25 / 25%);
+  font-family: var(--i4-font-body), system-ui, sans-serif;
+  font-size: 13px;
   translate: -50% 0;
 }
 .sv-barRow {
@@ -383,10 +438,6 @@
   background: var(--i4-ink);
   color: #fff;
 }
-.sv-barBtn:focus-visible {
-  outline: 2px solid var(--i4-acc);
-  outline-offset: 1px;
-}
 .sv-barNote {
   max-width: 620px;
   margin: 4px 10px;
@@ -402,60 +453,6 @@
   }
   .sv-barBtn {
     padding: 0 9px;
-  }
-}
-
-/* ---------- Telefon: karty równej szerokości, zdjęcie nad opisem w każdej ---------- */
-@media (max-width: 900px) {
-  .sv {
-    --sv-w: min(78vw, 340px);
-    --sv-open: var(--sv-w);
-  }
-  .sv-head {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-  }
-  .sv-card {
-    flex-direction: column;
-    height: auto;
-  }
-  /* Na telefonie karty są równe: zdjęcie zawsze na górze, nad nazwą. */
-  .sv-media,
-  .sv-card[data-open="true"] .sv-media {
-    flex: none;
-    height: 190px;
-    margin: 0 0 6px;
-  }
-  .sv-track {
-    scroll-snap-type: x mandatory;
-  }
-  /* Zdjęcie nieruchome, całe widoczne. */
-  .sv-card .sv-photoBox {
-    top: 12px !important;
-    left: 12px !important;
-    width: calc(100% - 24px) !important;
-    height: 190px !important;
-    clip-path: inset(0 round 14px) !important;
-  }
-  .sv-card :is(.sv-photoCap, .sv-photoTag) {
-    opacity: 1 !important;
-  }
-  /* Na telefonie nazwa stoi pod zdjęciem, nie na nim. */
-  .sv .sv-card:not([data-open="true"]) .sv-name {
-    color: var(--i4-ink);
-  }
-  .sv .sv-card[data-soon] .sv-name {
-    color: var(--sv-mid);
-  }
-  .sv-slot {
-    display: none;
-  }
-  .sv-body {
-    flex: auto;
-  }
-  .sv-bottom {
-    margin-top: 28px;
   }
 }
 
@@ -483,10 +480,7 @@
   text-decoration: none;
   transition: color var(--i4-t-fast) var(--i4-ease-out);
 }
-/* Link ze strzałką (.i4-arrowLink, ← przechyla się w ↖); do tego napis ciemnieje. */
-.sd-back:is(:hover, :focus-visible) {
-  color: var(--i4-ink);
-}
+/* Link ze strzałką (.i4-arrowLink): na najechanie niebieski, ← przechyla się w ↖. */
 /* Miejsce na treść, zanim dojdzie (zwykle od razu) – żeby stopka nie podskakiwała. */
 .sd-fallback {
   min-height: 70svh;
@@ -584,7 +578,10 @@
   color: var(--i4-ink);
   font-weight: 600;
   text-decoration: none;
-  transition: border-color var(--i4-t-fast) var(--i4-ease-out), background-color var(--i4-t-fast) var(--i4-ease-out);
+  transition:
+    color var(--i4-t-fast) var(--i4-ease-out),
+    border-color var(--i4-t-fast) var(--i4-ease-out),
+    background-color var(--i4-t-fast) var(--i4-ease-out);
 }
 .sd-others a:hover {
   border-color: var(--i4-line-strong);

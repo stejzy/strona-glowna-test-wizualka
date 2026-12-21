@@ -1,6 +1,6 @@
 /**
- * Sekcja „Usługi” (iteracja 4, 2026-12-16). Lista usług w karuzeli (Uslugi.tsx): nowa usługa to nowy wpis tutaj,
- * a karuzela sama dołoży jej kartę. `soon` – usługa zapowiadana (plakietka „Wkrótce”); po starcie wystarczy
+ * Sekcja „Usługi” (iteracja 4, 2026-12-16). Lista kart (Uslugi.tsx): nowa usługa to nowy wpis tutaj,
+ * a jej karta pojawi się sama (po trzy w rzędzie). `soon` – usługa zapowiadana (plakietka „Wkrótce”); po starcie wystarczy
  * usunąć to pole.
  * `color`/`ink` – kolor zastępnika zdjęcia (paleta strony, jak w „Jak działamy”), `photo` – podpis
  * zastępnika: co ma przedstawiać zdjęcie i w jakim kadrze (lista ujęć na sesję zdjęciową).
@@ -17,6 +17,8 @@ export type Service = {
   photo: string;
   color: string;
   ink: string;
+  /** Ciemny odcień pod białym tekstem na dole karty „Pełne zdjęcie”. */
+  shade: string;
   soon?: boolean;
 };
 
@@ -30,6 +32,7 @@ export const SERVICES: Service[] = [
     photo: "ZDJĘCIE: gotowa strona klienta na laptopie i telefonie, na biurku w jego firmie, kadr 4:3",
     color: "#0a6aff",
     ink: "#ffffff",
+    shade: "#063f9e",
   },
   {
     id: "sklepy",
@@ -40,6 +43,7 @@ export const SERVICES: Service[] = [
     photo: "ZDJĘCIE: klient kupuje w sklepie na telefonie, zbliżenie na dłoń i ekran, kadr 4:3",
     color: "#0b0f19",
     ink: "#ffffff",
+    shade: "#0b0f19",
   },
   {
     id: "aplikacje",
@@ -50,6 +54,7 @@ export const SERVICES: Service[] = [
     photo: "ZDJĘCIE: recepcja salonu, pracownik przyjmuje rezerwację w aplikacji na tablecie, kadr 4:3",
     color: "#dde2ea",
     ink: "#0b0f19",
+    shade: "#333e52",
   },
   {
     id: "widocznosc",
@@ -60,6 +65,7 @@ export const SERVICES: Service[] = [
     photo: "ZDJĘCIE: klient wyszukuje usługę w Google na telefonie, wynik z firmą klienta, kadr 4:3",
     color: "#001dd5",
     ink: "#ffffff",
+    shade: "#00116f",
     soon: true,
   },
   {
@@ -71,6 +77,7 @@ export const SERVICES: Service[] = [
     photo: "ZDJĘCIE: sesja zdjęciowa u klienta – telefon na statywie nagrywa pracę w salonie, kadr 4:3",
     color: "#4b5363",
     ink: "#ffffff",
+    shade: "#2a303c",
     soon: true,
   },
   {
@@ -82,6 +89,7 @@ export const SERVICES: Service[] = [
     photo: "ZDJĘCIE: omawianie wyników kampanii z klientem przy laptopie, kadr 4:3",
     color: "#cfe0ff",
     ink: "#0b0f19",
+    shade: "#2b4678",
     soon: true,
   },
 ];

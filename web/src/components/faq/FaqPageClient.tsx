@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { ArrowNavBar } from "@/components/iteracja4/ArrowNav";
+import { MONO_VAR } from "@/components/iteracja4/fonts";
 import {
   FAQ_BACKGROUNDS,
   FAQ_INDEX_SUBS,
@@ -29,7 +31,7 @@ function isLayoutId(v: string | null): v is FaqLayoutId {
 }
 
 function isSub3Id(v: string | null): v is FaqIndexSubId {
-  return v === "a" || v === "b" || v === "c" || v === "d";
+  return v === "a" || v === "b" || v === "c" || v === "d" || v === "e";
 }
 
 function isBgId(v: string | null): v is FaqBgId {
@@ -74,17 +76,51 @@ function subscribeFaqState(onStoreChange: () => void) {
   };
 }
 
+const useFaqState = () => {
+  const raw = useSyncExternalStore(subscribeFaqState, readFaqState, () => "3:a:a");
+  return raw.split(":") as [FaqLayoutId, FaqIndexSubId, FaqBgId];
+};
+
+/**
+ * Sekcja FAQ (2026-12-20) w układzie, wersji i tle wybranych w podglądzie /faq (domyślnie 3 · Indeks, 3A · Otwarty
+ * split, A · Czyste) – ten sam komponent idzie na „/”. `children` – narzędzia tylko z podglądu (strojenie logo w tle B).
+ */
+export function FaqSection({ children }: { children?: ReactNode }) {
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const logo = useFaqLogoConfig();
+  const [layout, sub3, bg] = useFaqState();
+  const isDark = layout === "5";
+
+  return (
+    <div
+      ref={stageRef}
+      id="faq"
+      className={`fq-stage ${MONO_VAR} ${isDark ? "is-dark" : ""}`}
+      data-layout={layout}
+      data-sub={layout === "3" ? sub3 : undefined}
+      data-bg={bg}
+    >
+      <FaqBackgroundLayer bg={bg} hostRef={stageRef} logoCfg={logo.cfg} dark={isDark} />
+      <div className="fq-main">
+        {layout === "1" && <LayoutKreskod />}
+        {layout === "2" && <LayoutGridFilter />}
+        {layout === "3" && <LayoutIndexVariants sub={sub3} />}
+        {layout === "4" && <LayoutEditorialTwoCol />}
+        {layout === "5" && <LayoutDarkSplit />}
+        {children}
+      </div>
+    </div>
+  );
+}
+
 /**
  * Kontener /faq z niezależnymi przełącznikami:
  * - Układ treści (1–5, klawisze 1–5) + podwersje 3A–3D dla wariantu 3 · Indeks
  * - Tło i animacja (A–E, klawisze A–E)
  */
 export function FaqPageClient() {
-  const stageRef = useRef<HTMLDivElement | null>(null);
   const logo = useFaqLogoConfig();
-
-  const raw = useSyncExternalStore(subscribeFaqState, readFaqState, () => "3:a:a");
-  const [layout, sub3, bg] = raw.split(":") as [FaqLayoutId, FaqIndexSubId, FaqBgId];
+  const [layout, sub3, bg] = useFaqState();
   const isDark = layout === "5";
 
   const write = useCallback((nextLayout: FaqLayoutId, nextSub3: FaqIndexSubId, nextBg: FaqBgId) => {
@@ -134,23 +170,12 @@ export function FaqPageClient() {
   const activeTitle = layout === "3" ? currentSub3.short : currentLayout.short;
 
   return (
-    <div
-      ref={stageRef}
-      className={`fq-stage ${isDark ? "is-dark" : ""}`}
-      data-layout={layout}
-      data-sub={layout === "3" ? sub3 : undefined}
-      data-bg={bg}
-    >
-      <FaqBackgroundLayer bg={bg} hostRef={stageRef} logoCfg={logo.cfg} dark={isDark} />
-
-      <main className="fq-main">
-        {layout === "1" && <LayoutKreskod />}
-        {layout === "2" && <LayoutGridFilter />}
-        {layout === "3" && <LayoutIndexVariants sub={sub3} />}
-        {layout === "4" && <LayoutEditorialTwoCol />}
-        {layout === "5" && <LayoutDarkSplit />}
+    <main className="fq-previewMain">
+      <FaqSection>
         {bg === "b" && <FaqLogoTuner cfg={logo.cfg} save={logo.save} patch={logo.patch} dark={isDark} />}
-      </main>
+      </FaqSection>
+      {/* Wygląd strzałek „poprzednie / następne” (wspólny z Opiniami) – pasek w prawym górnym rogu. */}
+      <ArrowNavBar />
 
       <aside className="fq-switcherWrap" aria-label="Przełącznik układów i animacji tła FAQ">
         <div className="fq-switcher">
@@ -226,6 +251,6 @@ export function FaqPageClient() {
           </div>
         </div>
       </aside>
-    </div>
+    </main>
   );
 }

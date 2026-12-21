@@ -47,6 +47,12 @@
      treści: obrysu karty w „Usługach”, górnej linii listy w „Jak działamy”. */
   --i4-head-gap: clamp(32px, min(4vw, 6svh), 56 * var(--i4-u));
 
+  /* Wysokość nagłówka na górze strony = odstęp z góry i z dołu + pasek (44). Na niższych ekranach odstęp maleje
+     (niżej i mobile.css). --i4-header-pad-stuck – mniejszy odstęp, gdy nagłówek wraca nad treść. */
+  --i4-header-pad: calc(24 * var(--i4-u));
+  --i4-header-pad-stuck: min(var(--i4-header-pad), 12 * var(--i4-u));
+  --i4-header-h: calc(2 * var(--i4-header-pad) + 44 * var(--i4-u));
+
   --i4-page: 2560px;
   --i4-u: max(1px, min(100vw, var(--i4-page)) / 1440);
   --i4-content: calc(1440 * var(--i4-u));
@@ -115,11 +121,73 @@
 /* ---------- Nagłówek (wariant 1 „Klasyczny”, wybrany 2026-12-12) ----------
    Znak i logo z lewej, menu na środku, przycisk z prawej (siatka 1fr auto 1fr – menu
    zawsze dokładnie na środku strony, niezależnie od szerokości logo i przycisku). Wymiary w „pikselach projektu”
-   (--i4-u), więc na 2K rośnie razem z resztą. Do 760 px: tylko logo i przycisk menu. */
-.i4-header {
+   (--i4-u), więc na 2K rośnie razem z resztą. Do 900 px: tylko logo i przycisk menu.
+   Przewijanie (2026-12-21, useHeaderScroll.ts → data-state): na górze strony (top) nagłówek leży na stronie i odjeżdża
+   razem z nią; przy ruchu w górę wraca przyklejony nad treść (shown, z tłem), przy ruchu w dół chowa się (hidden;
+   away – odjechał ze stroną, więc bez animacji). Miejsce w układzie trzyma .i4-headerSlot. */
+.i4-headerSlot {
   position: relative;
-  z-index: 4;
-  padding-block: calc(24 * var(--i4-u));
+  height: var(--i4-header-h);
+}
+.i4-site > .i4-headerSlot {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.i4-site > .i4-hero {
+  padding-top: var(--i4-header-h);
+}
+.i4-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 45; /* nad sekcjami i ich paskami wariantów (40), pod ekranem ładowania (50) */
+  padding-block: var(--i4-header-pad);
+  /* Nad treścią nagłówek ma mniejszy odstęp, ale ten sam rozmiar: jest tylko podniesiony o --i4-header-lift, a tło
+     kończy się o tyle samo wyżej. Dzięki temu przy samej górze zjeżdża na swoje miejsce razem ze stroną, bez skoku
+     wysokości. Przezroczysty pasek pod tłem nie łapie kliknięć. */
+  --i4-header-lift: calc(var(--i4-header-pad) - var(--i4-header-pad-stuck));
+  pointer-events: none;
+}
+/* Telefon i tablet: wrócony nagłówek stoi dokładnie tam, gdzie na górze strony (bez podniesienia). Palec przewija stronę
+   niezależnie od skryptu, więc nawet kilka pikseli różnicy było widać jako drgnięcie – tu zmienia się samo tło. */
+@media (max-width: 900px), (pointer: coarse) {
+  .i4-header {
+    --i4-header-lift: 0px;
+  }
+}
+.i4-header > .i4-bar {
+  pointer-events: auto;
+}
+.i4-header:not([data-state="top"]) {
+  position: fixed;
+  translate: 0 calc(-1 * var(--i4-header-lift));
+}
+.i4-header:is([data-state="away"], [data-state="hidden"]) {
+  translate: 0 -100%;
+}
+.i4-header:is([data-state="shown"], [data-state="hidden"], [data-state="docked"]) {
+  transition: translate var(--i4-t-base) var(--i4-ease-out);
+}
+/* Tło nad treścią – osobna warstwa, nie na samym nagłówku (backdrop-filter na nim zmieniłby układ odniesienia). */
+.i4-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 var(--i4-header-lift);
+  z-index: -1;
+  border-bottom: 1px solid var(--i4-line);
+  background: rgb(255 255 255 / 92%);
+  backdrop-filter: blur(14px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--i4-t-base) var(--i4-ease-out);
+}
+.i4-header:not([data-state="top"], [data-state="docked"])::before {
+  opacity: 1;
+  pointer-events: auto;
+}
+/* Kotwice: „Kontakt” ma tytuł najbliżej swojej góry, więc nagłówek by go zasłonił. Pozostałe sekcje mają nad tytułem
+   wspólny odstęp (--i4-section-space), większy niż nagłówek. */
+.i4-root #kontakt {
+  scroll-margin-top: var(--i4-header-h);
 }
 
 .i4-bar {
@@ -157,6 +225,27 @@
 }
 .i4-logoSvg .i3-logoInter {
   display: none;
+}
+/* Logo – wariant „Digital Agency” (2026-12-20, z obrazka od klienta; LogoVariant.tsx): znak i napis tej samej
+   wysokości (--i4-logo-h), napis z dwóch linii – K3Flow (wersaliki ≈ 55 % wysokości) i mniejsze DIGITAL AGENCY.
+   Odstęp znak–napis jak na obrazku: 37,9 j. przy wysokości 131 j. */
+.i4-logo[data-logo="agency"] {
+  --i4-logo-h: calc(32 * var(--i4-u)); /* 2026-12-20: z 40 – całe logo mniejsze */
+  gap: calc(var(--i4-logo-h) * 0.289);
+}
+.i4-logo[data-logo="agency"] .i4-logoMark,
+.i4-logoAgency {
+  display: block;
+  width: auto;
+  height: var(--i4-logo-h);
+}
+/* Blok napisu ma 110,28 j. z 131,06 j. wysokości znaku (podpis mniejszy niż na obrazku) – litery K3Flow zostają
+   w tej samej skali co znak. Wyrównanie w pionie optyczne (2026-12-20): linia bazowa DIGITAL AGENCY na dolnej
+   krawędzi znaku. Wyśrodkowany geometrycznie napis wyglądał na za wysoki – ciężar niesie grube K3Flow u góry
+   bloku (środek ciężkości ≈ 2,5 px nad środkiem przy 32 px), a środek ciężkości znaku leży 52 % od góry. */
+.i4-logoAgency {
+  height: calc(var(--i4-logo-h) * 0.8414);
+  translate: 0 calc(var(--i4-logo-h) * 0.0793);
 }
 
 .i4-nav {
@@ -206,12 +295,23 @@
 .i4-nav a[aria-current]::after {
   background: var(--i4-acc);
 }
+/* Wariant „Niebieski napis” (2026-12-20, NavHover.tsx – do porównania na /hero): bez kreski; na hover napis robi
+   się niebieski (akcent, --i4-t-fast), aktywny link zostaje niebieski. */
+.i4-nav[data-hover="color"] a {
+  transition: color var(--i4-t-fast) var(--i4-ease-out);
+}
+.i4-nav[data-hover="color"] a::after {
+  display: none;
+}
+.i4-nav[data-hover="color"] a:is(:hover, :focus-visible, [aria-current]) {
+  color: var(--i4-acc);
+}
 
 /* Przycisk główny w nagłówku (CtaButton, rozmiar „header” – niżej przy wariancie „Skos”); tu tylko miejsce w siatce. */
 .i4-hcta {
   justify-self: end;
 }
-/* Przycisk menu (do 760 px, wzór z 2026-12-12): napis „MENU” wersalikami i dwie kreski, bez obramowania. Pole
+/* Przycisk menu (do 900 px, wzór z 2026-12-12): napis „MENU” wersalikami i dwie kreski, bez obramowania. Pole
    kliknięcia 44 px wysokości; z prawej wyrównany do krawędzi treści (ikona kończy się tam, gdzie kolumna). */
 .i4-menu {
   display: none;
@@ -228,9 +328,48 @@
   text-transform: uppercase;
   cursor: pointer;
 }
+/* Menu ↔ Zamknij (2026-12-21): napisy przewijają się w jednym polu, wyrównane do ikony, a dwie kreski schodzą się
+   do środka i obracają w krzyżyk. Ten sam czas i krzywa, więc napis i ikona ruszają się razem. */
+.i4-menuLabel {
+  display: grid;
+  justify-items: end;
+  overflow: hidden;
+  line-height: 1.5;
+}
+.i4-menuLabel > span {
+  grid-area: 1 / 1;
+  transition: translate 0.6s var(--i4-ease-out), opacity 0.6s var(--i4-ease-out);
+}
+.i4-menuLabel > span:last-child,
+.i4-menu[aria-expanded="true"] .i4-menuLabel > span:first-child {
+  opacity: 0;
+}
+.i4-menuLabel > span:last-child {
+  translate: 0 100%;
+}
+.i4-menu[aria-expanded="true"] .i4-menuLabel > span:first-child {
+  translate: 0 -100%;
+}
+.i4-menu[aria-expanded="true"] .i4-menuLabel > span:last-child {
+  translate: 0 0;
+  opacity: 1;
+}
+.i4-menuIcon path {
+  transform: rotate(0deg) translateY(0);
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transition: transform 0.6s var(--i4-ease-out);
+}
+.i4-menu[aria-expanded="true"] .i4-menuIcon path:first-child {
+  transform: rotate(45deg) translateY(2.5px);
+}
+.i4-menu[aria-expanded="true"] .i4-menuIcon path:last-child {
+  transform: rotate(-45deg) translateY(-2.5px);
+}
 
-/* Do 760 px: menu i przycisk znikają, zostaje logo i przycisk menu. */
-@media (max-width: 760px) {
+/* Do 900 px (od 2026-12-21; przy 760 „Umów rozmowę” wychodziło za margines na ok. 761–799 px): menu i przycisk znikają,
+   zostaje logo i przycisk menu. Samo menu: MobileMenu.tsx i mobile-menu.css. */
+@media (max-width: 900px) {
   .i4-bar {
     display: flex;
     justify-content: space-between;
@@ -574,6 +713,12 @@
   left: calc(var(--i4-cut) / 2);
   border-radius: 0 var(--i4-r) var(--i4-r) 0;
 }
+/* Znikome pochylenie (niewidoczne) także na prostym kawałku: przeglądarka zaokrągla do pikseli inaczej elementy
+   z transformacją i bez niej – bez tego przy skalowaniu ekranu dół obu kawałków rozjeżdżał się o 1 px. */
+.i4-skewMain::before,
+.i4-skewTile::before {
+  transform: skewX(-0.01deg);
+}
 .i4-skewMain::after,
 .i4-skewTile::after {
   width: var(--i4-cut);
@@ -653,11 +798,18 @@
   --i4-p: 0.5px; /* 58 px wysokości, napis 16 px */
   --i4-q: 0px;
 }
+/* Przycisk formularza (CtaSubmit) – bez domyślnej ramki i czcionki przeglądarki; wygląda jak link CtaButton. */
+button.i4-cta {
+  border: 0;
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
 
 /* Tryb telefonu (do 460 px): treść pośrodku między nagłówkiem a wstęgą, przycisk na całą szerokość; hasło nadal w trzech stałych liniach, a jego rozmiar
    wyznacza szerokość ekranu (--i4-fit: ~30 px przy 320 px, 42 px od ~436 px – płynnie przechodzi w układ powyżej).
    Między 460 a 760 px układ jak na desktopie – przycisk przy lewej krawędzi. Menu zamienia się w przycisk już
-   od 760 px (wyżej). */
+   od 900 px (wyżej). */
 @media (max-width: 460px) {
   .i4-copy {
     --i4-h: min(42px, var(--i4-fit));
@@ -702,9 +854,17 @@
 
 /* ---------- Reakcje na hover – trzy wzory dla całej strony (2026-12-17) ----------
    1. Przycisk główny (CtaButton): skos przechyla się w drugą stronę, części zamieniają się kolorami – wyżej.
-   2. Link ze strzałką (.i4-arrowLink): napis stoi, strzałka przechyla się o 45° w górę (→ w ↗, ← w ↖).
+   2. Link ze strzałką (.i4-arrowLink): napis i strzałka robią się niebieskie (--i4-acc), strzałka przechyla się
+      o 45° w górę (→ w ↗, ← w ↖). Kolor od 2026-12-20 – dotyczy każdego linku ze strzałką; gdy link należy do
+      karty, która reaguje na najechanie całością, ten sam efekt dostaje przy najechaniu na kartę.
    3. Link tekstowy (menu w nagłówku): kreska pod napisem rozchodzi się od środka – .i4-nav a::after.
    Do tego zmiana koloru (paski, etapy, pigułki) – zawsze --i4-t-fast. Wszystko z krzywą --i4-ease-out. */
+.i4-arrowLink {
+  transition: color var(--i4-t-fast) var(--i4-ease-out);
+}
+.i4-arrowLink:is(:hover, :focus-visible) {
+  color: var(--i4-acc);
+}
 .i4-arrowLink .i4-ctaArrow {
   transition: transform var(--i4-t-base) var(--i4-ease-out);
 }
@@ -734,28 +894,8 @@
 .i4-logo:hover .i4-logoMark { transform: rotate(120deg); }
 .i4-root:not([data-i4-preview]) .i4-introHost { display: none; }
 
-@media (max-width: 860px) {
-  .i4-nav a { padding-inline: 9px; }
-}
 @media (max-width: 760px) {
-  .i4-header { padding-block: 16px; }
-  .i4-header[data-open="true"] .i4-nav {
-    display: grid;
-    position: absolute;
-    inset: 100% 0 auto;
-    background: white;
-    padding: 0 var(--i4-gutter) 24px;
-    box-shadow: 0 25px 35px -22px #0b315d40;
-    font: 500 24px/1.2 var(--i4-font-head), sans-serif;
-    animation: i4-in-fade .2s ease-out;
-  }
-  .i4-nav a {
-    padding: 12px 0;
-    border-radius: 0;
-    border-top: 1px solid var(--i4-line);
-  }
-  .i4-nav a::after { display: none; }
-  .i4-nav a[aria-current] { color: var(--i4-acc); }
+  .i4-root { --i4-header-pad: 16px; --i4-header-pad-stuck: 10px; }
 }
 @media (orientation: portrait) {
   .i4-hero {
@@ -786,7 +926,7 @@
   .i4-spin { top: 64.5%; width: 23svh; }
   .i4-cta { margin-top: 20px; height: 54px; --i4-dot: 40px; }
   .i4-ctaDot { width: var(--i4-dot); height: var(--i4-dot); }
-  .i4-header { padding-block: 10px; }
+  .i4-root { --i4-header-pad: 10px; }
 }
 @media (orientation: portrait) and (max-height: 610px) {
   .i4-copy { padding-top: 4px; --i4-h: min(var(--i4-fit), 5.5svh); }
@@ -801,12 +941,11 @@
 }
 @media (orientation: landscape) and (max-height: 500px) and (540px <= width <= 1024px) {
   .i4-hero { min-height: max(320px, 100svh); }
-  .i4-header { padding-block: 6px; }
+  .i4-root { --i4-header-pad: 6px; --i4-header-pad-stuck: 6px; }
   .i4-copy { --i4-h: min(5.8vw, 9.3svh); padding-top: clamp(4px, 10svh - 28px, 20px); }
   .i4-cta { margin-top: 12px; height: 48px; --i4-dot: 36px; }
   .i4-spin { top: 41%; width: min(24vw, 35svh); }
   .i4-hero .i4-compare { bottom: 10px; }
-  .i4-header[data-open="true"] .i4-nav { max-height: calc(100svh - 56px); overflow-y: auto; }
 }
 /* Wejście hero (tekst i wstęga) – warianty w entrance.css. */
 @media (prefers-reduced-motion: reduce) {
@@ -865,4 +1004,194 @@
     font-size: clamp(12px, 3.65vw, 14px);
     padding-inline: 5px;
   }
+}
+
+/* ---------- Przyciski strzałek (ArrowNav.tsx, 2026-12-21) ----------
+   Przechodzenie między elementami (FAQ, Opinie): same strzałki, bez napisu. Sześć wyglądów do porównania
+   (data-look, pasek „Strzałki” w podglądach). Kolory z tonu (data-tone) przez zmienne --an-*, więc każdy wygląd
+   działa i na jasnym, i na ciemnym tle. Kolor – --i4-t-fast, przesunięcie strzałki – --i4-t-base, krzywa
+   --i4-ease-out (jak pozostałe reakcje na hover). Cel dotyku zawsze co najmniej 44 px. */
+.i4-arrowNav {
+  --an-fg: var(--i4-ink);
+  --an-line: var(--i4-line-strong);
+  --an-fill: var(--i4-surface);
+  --an-fill-hover: var(--i4-line);
+  --an-hover: var(--i4-acc);
+  --an-muted: var(--i4-dim);
+  --an-h: max(44px, 44 * var(--i4-u));
+  display: inline-flex;
+  align-items: center;
+  gap: calc(10 * var(--i4-u));
+  color: var(--an-fg);
+}
+.i4-arrowNav[data-tone="inverse"] {
+  --an-fg: #fff;
+  --an-line: rgba(255, 255, 255, 0.24);
+  --an-fill: rgba(255, 255, 255, 0.08);
+  --an-fill-hover: rgba(255, 255, 255, 0.16);
+  --an-hover: #6ea8ff;
+  --an-muted: rgba(255, 255, 255, 0.5);
+}
+.i4-arrowBtn {
+  display: grid;
+  place-items: center;
+  height: var(--an-h);
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--i4-t-fast) var(--i4-ease-out),
+    color var(--i4-t-fast) var(--i4-ease-out),
+    box-shadow var(--i4-t-fast) var(--i4-ease-out),
+    opacity var(--i4-t-fast) var(--i4-ease-out);
+}
+.i4-arrowBtn .i4-ctaArrow {
+  transition: transform var(--i4-t-base) var(--i4-ease-out);
+}
+.i4-arrowBtn[data-dir="next"]:hover:not(:disabled) .i4-ctaArrow {
+  transform: translateX(2px);
+}
+.i4-arrowBtn[data-dir="prev"]:hover:not(:disabled) .i4-ctaArrow {
+  transform: translateX(-2px);
+}
+.i4-arrowBtn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* 0 · Koła – pełne koła 52 px; ink: czarne → niebieskie, soft: jasnoszare → czarne, inverse: białe → niebieskie. */
+.i4-arrowNav[data-look="circle"] .i4-arrowBtn {
+  width: max(44px, 52 * var(--i4-u));
+  height: max(44px, 52 * var(--i4-u));
+  border-radius: 50%;
+  background: var(--i4-ink);
+  color: #fff;
+}
+.i4-arrowNav[data-look="circle"] .i4-arrowBtn:hover:not(:disabled) {
+  background: var(--i4-acc);
+}
+.i4-arrowNav[data-look="circle"][data-tone="soft"] .i4-arrowBtn {
+  background: var(--i4-surface);
+  color: var(--i4-ink);
+  box-shadow: inset 0 0 0 1px var(--i4-line);
+}
+.i4-arrowNav[data-look="circle"][data-tone="soft"] .i4-arrowBtn:hover:not(:disabled) {
+  background: var(--i4-ink);
+  color: #fff;
+  box-shadow: none;
+}
+.i4-arrowNav[data-look="circle"][data-tone="inverse"] .i4-arrowBtn {
+  background: #fff;
+  color: var(--i4-ink);
+}
+.i4-arrowNav[data-look="circle"][data-tone="inverse"] .i4-arrowBtn:hover:not(:disabled) {
+  background: var(--i4-acc);
+  color: #fff;
+}
+
+/* 1 · Pigułka i 2 · Pigułka z licznikiem – jedna pigułka z obrysem 1 px, połówki rozdzielone cienką kreską;
+   na hover połówka dostaje jasne tło, a strzałka kolor akcentu. */
+.i4-arrowNav:is([data-look="pill"], [data-look="count"]) {
+  gap: 0;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--an-line);
+}
+.i4-arrowNav:is([data-look="pill"], [data-look="count"]) .i4-arrowBtn {
+  width: max(52px, 56 * var(--i4-u));
+}
+.i4-arrowNav:is([data-look="pill"], [data-look="count"]) .i4-arrowBtn[data-dir="prev"] {
+  border-radius: 999px 0 0 999px;
+}
+.i4-arrowNav:is([data-look="pill"], [data-look="count"]) .i4-arrowBtn[data-dir="next"] {
+  border-radius: 0 999px 999px 0;
+}
+.i4-arrowNav[data-look="pill"] .i4-arrowBtn[data-dir="prev"] {
+  box-shadow: 1px 0 0 0 var(--an-line);
+}
+.i4-arrowNav:is([data-look="pill"], [data-look="count"]) .i4-arrowBtn:hover:not(:disabled),
+.i4-arrowNav[data-look="pills"] .i4-arrowBtn:hover:not(:disabled) {
+  color: var(--an-hover);
+}
+.i4-arrowNav:is([data-look="pill"], [data-look="count"]) .i4-arrowBtn:hover:not(:disabled) {
+  background: var(--an-fill);
+}
+.i4-arrowCount {
+  padding-inline: calc(6 * var(--i4-u));
+  font-family: var(--i4-font-body);
+  font-size: calc(14 * var(--i4-u));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.i4-arrowCount span {
+  color: var(--an-muted);
+  font-weight: 400;
+}
+
+/* 3 · Dwie pigułki – osobne pigułki z obrysem; na hover wypełniają się kolorem tekstu (na ciemnym – bielą). */
+.i4-arrowNav[data-look="pills"] {
+  gap: calc(8 * var(--i4-u));
+}
+.i4-arrowNav[data-look="pills"] .i4-arrowBtn {
+  width: max(56px, 60 * var(--i4-u));
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--an-line);
+}
+.i4-arrowNav[data-look="pills"] .i4-arrowBtn:hover:not(:disabled) {
+  background: var(--an-fg);
+  color: var(--i4-bg, #fff);
+  box-shadow: inset 0 0 0 1px var(--an-fg);
+}
+.i4-arrowNav[data-look="pills"][data-tone="inverse"] .i4-arrowBtn:hover:not(:disabled) {
+  color: var(--i4-ink);
+}
+
+/* 4 · Szara pigułka – wypełniona jasnym tłem, bez obrysu (jak przełącznik); połówka na hover jaśnieje
+   do bieli z delikatnym cieniem, strzałka w kolorze akcentu. */
+.i4-arrowNav[data-look="soft"] {
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--an-fill);
+}
+.i4-arrowNav[data-look="soft"] .i4-arrowBtn {
+  width: max(50px, 54 * var(--i4-u));
+  height: calc(var(--an-h) - 6px);
+  min-height: 38px;
+  border-radius: 999px;
+}
+.i4-arrowNav[data-look="soft"] .i4-arrowBtn:hover:not(:disabled) {
+  background: var(--i4-bg, #fff);
+  color: var(--i4-acc);
+  box-shadow: 0 1px 3px rgba(11, 15, 25, 0.12);
+}
+.i4-arrowNav[data-look="soft"][data-tone="inverse"] .i4-arrowBtn:hover:not(:disabled) {
+  background: var(--an-fill-hover);
+  color: #fff;
+  box-shadow: none;
+}
+
+/* 5 · Same strzałki – bez kształtu; większe przesunięcie na hover, kolor akcentu. */
+.i4-arrowNav[data-look="bare"] {
+  gap: calc(4 * var(--i4-u));
+}
+.i4-arrowNav[data-look="bare"] .i4-arrowBtn {
+  width: 44px;
+}
+.i4-arrowNav[data-look="bare"] .i4-arrowBtn svg {
+  width: calc(24 * var(--i4-u));
+  height: calc(24 * var(--i4-u));
+}
+.i4-arrowNav[data-look="bare"] .i4-arrowBtn:hover:not(:disabled) {
+  color: var(--an-hover);
+}
+.i4-arrowNav[data-look="bare"] .i4-arrowBtn[data-dir="next"]:hover:not(:disabled) .i4-ctaArrow {
+  transform: translateX(4px);
+}
+.i4-arrowNav[data-look="bare"] .i4-arrowBtn[data-dir="prev"]:hover:not(:disabled) .i4-ctaArrow {
+  transform: translateX(-4px);
 }

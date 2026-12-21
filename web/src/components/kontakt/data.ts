@@ -21,7 +21,7 @@ export const CALLBACK_SLOTS = [
   "Po 16:00",
 ] as const;
 
-/** Wybrane przez użytkownika docelowe parametry logo w tle dla wersji 4 · Najlepsze. */
+/** Parametry logo w tle zapisane dla wersji 4 · Najlepsze – od 2026-12-21 nieużywane (wersja 4 jest bez logo). */
 export const BEST_LIGHT_LOGO = {
   x: 82,
   y: 30,
@@ -60,8 +60,8 @@ export const KONTAKT_VARIANTS: {
   {
     id: "4",
     short: "4 · Najlepsze",
-    name: "4 · Najlepsze (zapisane 2A)",
-    note: "Wybrana wersja docelowa: układ 2A z zapisanym logo w tle (X 82%, Y 30%, 620 px, 80°, 8.5%), bez paska roboczego.",
+    name: "4 · Najlepsze (układ 2A bez logo)",
+    note: "Wybrana wersja docelowa: układ 2A na czystym tle (bez logo od 2026-12-21), przycisk główny z systemu (Skos).",
   },
 ];
 

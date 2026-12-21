@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { RollLabel } from "@/components/iteracja4/RollLabel";
-import { ArrowIcon, CopyButton, SentPanel } from "./ContactBits";
+import { ArrowIcon, SentPanel } from "./ContactBits";
 import { CALLBACK_SLOTS, CONTACT, SERVICES } from "./data";
 
 type DarkMode = "message" | "callback";
@@ -63,15 +63,17 @@ export function VariantDarkFast() {
       <div className="i4-container k4-v1cInner">
         <div className="k4-v1cLeft">
           <p className="k4-monoTag k4-monoTagDark">BEZPŁATNA KONSULTACJA · 15 MIN</p>
-          <h1 id="k4-v1c-title" className="k4-v1cTitle">
-            Porozmawiajmy
-            <br />
-            o&nbsp;Twoim projekcie<span className="k4-acc">.</span>
-          </h1>
-          <p className="k4-v1Lead">
-            Nie musisz pisać długiego briefu. Wystarczy jedno pole kontaktowe — resztę ustalimy w&nbsp;krótkiej
-            rozmowie.
-          </p>
+          <div className="k4-head" data-head>
+            <h2 id="k4-v1c-title" className="k4-v1cTitle">
+              Porozmawiajmy
+              <br />
+              o&nbsp;Twoim projekcie<span className="k4-acc">.</span>
+            </h2>
+            <p className="k4-v1Lead">
+              Nie musisz pisać długiego briefu. Wystarczy jedno pole kontaktowe — resztę ustalimy w&nbsp;krótkiej
+              rozmowie.
+            </p>
+          </div>
 
           <ul className="k4-v1cPerks">
             <li>Bez zobowiązań</li>
@@ -89,7 +91,6 @@ export function VariantDarkFast() {
               <a href={CONTACT.emailHref} className="k4-v1Link">
                 {CONTACT.email}
               </a>
-              <CopyButton value={CONTACT.email} dark />
             </div>
           </div>
         </div>

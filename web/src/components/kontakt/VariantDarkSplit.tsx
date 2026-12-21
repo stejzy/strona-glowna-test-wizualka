@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react";
 import { RollLabel } from "@/components/iteracja4/RollLabel";
-import { ArrowIcon, CopyButton, SentPanel } from "./ContactBits";
+import { ArrowIcon, SentPanel } from "./ContactBits";
 import { CONTACT, SERVICES } from "./data";
 
 type LogoConfig = {
@@ -162,21 +162,22 @@ export function VariantDarkSplit() {
       <div className="i4-container k4-v1Inner">
         <div className="k4-v1Left">
           <p className="k4-monoTag k4-monoTagDark">KONTAKT</p>
-          <h1 id="k4-v1-title" className="k4-v1Title">
-            Masz
-            <br />
-            projekt<span className="k4-acc">?</span>
-          </h1>
-          <p className="k4-v1Lead">
-            Opowiedz krótko, czego potrzebujesz. Odezwiemy się i&nbsp;zaproponujemy konkretny plan — bez zobowiązań.
-          </p>
+          <div className="k4-head" data-head>
+            <h2 id="k4-v1-title" className="k4-v1Title">
+              Masz
+              <br />
+              projekt<span className="k4-acc">?</span>
+            </h2>
+            <p className="k4-v1Lead">
+              Opowiedz krótko, czego potrzebujesz. Odezwiemy się i&nbsp;zaproponujemy konkretny plan — bez zobowiązań.
+            </p>
+          </div>
 
           <div className="k4-v1Direct">
             <div className="k4-directRow">
               <a href={CONTACT.emailHref} className="k4-v1Link">
                 {CONTACT.email}
               </a>
-              <CopyButton value={CONTACT.email} dark />
             </div>
             <div className="k4-directRow">
               <a href={CONTACT.phoneHref} className="k4-v1Link">

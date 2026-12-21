@@ -150,14 +150,22 @@
     h1.i4-h1 > span:last-child { max-width: 6.65em; text-wrap: balance; }
     .i4-spin { left: 73%; top: 43.5%; width: min(46vw, 22svh); }
   }
+  /* Małe telefony (2026-12-21): hasło co najmniej 14 px pod nagłówkiem – wcześniej przy 320–375 px wchodziło pod niego
+     i kleiło się do logo. Na wyższych (np. 390×844) wygrywa dotychczasowy odstęp, więc nic się tam nie zmienia.
+     Znak 3D sam ustawia się na środku między hasłem a „Porozmawiajmy” (RibbonWide.tsx). */
+  @media (max-width: 460px) {
+    .i4-hero:has([data-mobile="c1"]) .i4-copy {
+      padding-top: max(var(--i4-header-h) + 14px, clamp(49px, 23.8svh - var(--measure) * .27, 15svh));
+    }
+  }
   @media (max-width: 339px) {
     .i4-hero:has([data-mobile]) .i4-eyebrow { letter-spacing: -.015em; }
   }
   @media (max-height: 567px) {
+    .i4-site:has([data-mobile]) { --i4-header-pad: 5px; --i4-header-pad-stuck: 5px; }
     .i4-hero:has([data-mobile]) {
       min-height: max(508px, 100svh);
       --bottom: max(16px, env(safe-area-inset-bottom));
-      .i4-header { padding-block: 5px; }
       &:not(:has([data-mobile="c1"])) .i4-copy { padding-top: 60px; }
       &:has([data-mobile="c2"]) .i4-copy { padding-top: 54px; }
     }

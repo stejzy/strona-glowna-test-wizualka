@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import {
-  BEST_LIGHT_LOGO,
   DARK_SUB_VARIANTS,
   KONTAKT_VARIANTS,
   LIGHT_SUB_VARIANTS,
@@ -72,13 +71,41 @@ function subscribeState(onStoreChange: () => void) {
   };
 }
 
+const useKontaktState = () => {
+  const raw = useSyncExternalStore(subscribeState, readState, () => "4:a:a");
+  return raw.split(":") as [KontaktVariantId, SubVariantId, SubVariantId];
+};
+
 /**
- * Kontener strony /kontakt z przełącznikiem 4 wariantów (1–4, w tym 4 · Najlepsze)
+ * Sekcja Kontakt (2026-12-21) w wariancie wybranym w podglądzie /kontakt (domyślnie 4 · Najlepsze) – ten sam
+ * komponent idzie na „/” (pod FAQ). Przełącznik wariantów jest tylko w podglądzie.
+ */
+export function KontaktSection() {
+  const [variant, sub1, sub2] = useKontaktState();
+  const hasSub = variant === "1" || variant === "2";
+
+  return (
+    <div className="k4-stage" data-variant={variant} data-sub={hasSub ? (variant === "1" ? sub1 : sub2) : undefined}>
+      <div className="k4-main">
+        {variant === "1" && sub1 === "a" && <VariantDarkSplit />}
+        {variant === "1" && sub1 === "b" && <VariantDarkGrid />}
+        {variant === "1" && sub1 === "c" && <VariantDarkFast />}
+        {variant === "2" && <VariantLightGrid effect={LIGHT_EFFECT_BY_SUB[sub2]} />}
+        {variant === "3" && <VariantFastTrack />}
+        {variant === "4" && (
+          <VariantLightGrid effect="none" showTuner={false} refined />
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Kontener strony /kontakt: sekcja (KontaktSection) + przełącznik 4 wariantów (1–4, w tym 4 · Najlepsze)
  * oraz podwersji dla Wersji 1 (1A–1C) i Wersji 2 (2A–2C).
  */
 export function KontaktPageClient() {
-  const raw = useSyncExternalStore(subscribeState, readState, () => "4:a:a");
-  const [variant, sub1, sub2] = raw.split(":") as [KontaktVariantId, SubVariantId, SubVariantId];
+  const [variant, sub1, sub2] = useKontaktState();
 
   const write = useCallback((nextW: KontaktVariantId, nextSub1: SubVariantId, nextSub2: SubVariantId) => {
     try {
@@ -155,16 +182,9 @@ export function KontaktPageClient() {
   const activeNote = hasSub ? currentSub.note : currentMain.note;
 
   return (
-    <div className="k4-stage" data-variant={variant} data-sub={hasSub ? activeSub : undefined}>
-      <main className="k4-main">
-        {variant === "1" && sub1 === "a" && <VariantDarkSplit />}
-        {variant === "1" && sub1 === "b" && <VariantDarkGrid />}
-        {variant === "1" && sub1 === "c" && <VariantDarkFast />}
-        {variant === "2" && <VariantLightGrid effect={LIGHT_EFFECT_BY_SUB[sub2]} />}
-        {variant === "3" && <VariantFastTrack />}
-        {variant === "4" && (
-          <VariantLightGrid effect="logo" fixedLogo={{ ...BEST_LIGHT_LOGO }} showTuner={false} refined />
-        )}
+    <>
+      <main className="k4-previewMain">
+        <KontaktSection />
       </main>
 
       <aside className="k4-switcherWrap" aria-label="Przełącznik wariantów sekcji kontakt">
@@ -224,6 +244,6 @@ export function KontaktPageClient() {
           )}
         </div>
       </aside>
-    </div>
+    </>
   );
 }

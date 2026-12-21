@@ -3010,3 +3010,555 @@
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   Wariant 8 · Paski zespołu (VariantStrips.tsx, 2026-12-21)
+   Szare pionowe paski; po najechaniu kolor na niebieskim tle i – gdy pasek jest
+   za wąski na podpis – rozwinięcie (flex-grow liczony w JS: --st-open-grow).
+   ========================================================================== */
+.on-st {
+  padding-top: clamp(40px, 7svh, 88px);
+  color: var(--i4-ink);
+}
+
+.on-stHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: clamp(28px, 4svh, 48px);
+}
+.on-stTitle {
+  margin: 0;
+  font-family: var(--i4-font-head), system-ui, sans-serif;
+  font-size: clamp(36px, 4.4vw, 64 * var(--i4-u));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.on-stLead {
+  max-width: 36ch;
+  margin: 0;
+  color: var(--i4-muted);
+  font-size: max(15px, 17 * var(--i4-u));
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.on-stTrack {
+  --st-open-grow: 1;
+  display: flex;
+  gap: 8px;
+  height: clamp(420px, 62svh, 620px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.on-stCard {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #e8ecf1;
+  isolation: isolate;
+  transition:
+    flex-grow 0.6s var(--i4-ease-out),
+    background-color 0.45s ease;
+}
+/* Niebieskie tło pod wyciętą postacią – wchodzi razem z kolorem zdjęcia */
+.on-stCard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(120% 70% at 50% 28%, #3a8bff 0%, #0a6aff 55%, #0752cc 100%);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+/* Ciemniejszy dół pod podpisem */
+.on-stCard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(2, 18, 60, 0.62) 0%, rgba(2, 18, 60, 0) 38%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+.on-stPhoto {
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  height: 128%;
+  width: auto;
+  max-width: none;
+  translate: -50% 0;
+  filter: grayscale(1) contrast(0.92) brightness(1.04);
+  opacity: 0.9;
+  user-select: none;
+  transition:
+    filter 0.5s ease,
+    opacity 0.5s ease,
+    scale 0.7s var(--i4-ease-out);
+  transform-origin: 50% 20%;
+}
+/* Kadry: zdjęcia 1–3 są przycięte do popiersia, 4 to cała sylwetka */
+.on-stCard:is([data-member="kacper-ui"], [data-member="kacper-ai"]) .on-stPhoto {
+  top: 2%;
+  height: 100%;
+}
+.on-stCard[data-member="kacper-sklepy"] .on-stPhoto {
+  top: 4%;
+  height: 104%;
+}
+.on-stCard[data-member="kuba-auto"] .on-stPhoto {
+  top: -6%;
+  height: 128%;
+}
+
+.on-stInfo {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(16px, 1.6vw, 24px);
+  color: #fff;
+  opacity: 0;
+  translate: 0 10px;
+  pointer-events: none;
+  transition:
+    opacity 0.3s ease,
+    translate 0.45s var(--i4-ease-out);
+}
+.on-stWho {
+  min-width: 0;
+}
+.on-stName {
+  margin: 0;
+  font-family: var(--i4-font-head), system-ui, sans-serif;
+  font-size: max(18px, 22 * var(--i4-u));
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.on-stRole {
+  margin: 4px 0 0;
+  font-size: max(13px, 15 * var(--i4-u));
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.78);
+  white-space: nowrap;
+}
+
+.on-stLink {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: #fff;
+  font-size: max(13px, 14 * var(--i4-u));
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.on-stLinkText {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.3s var(--i4-ease-out);
+}
+.on-stLinkIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  color: #0a66c2;
+  transition: scale 0.3s var(--i4-ease-out);
+}
+.on-stLink:is(:hover, :focus-visible) .on-stLinkText {
+  background-size: 100% 1px;
+}
+.on-stLink:is(:hover, :focus-visible) .on-stLinkIcon {
+  scale: 1.08;
+}
+.on-stLink:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
+/* Stan otwarty: najechanie myszą albo fokus klawiatury na linku */
+.on-stCard:is(:hover, :focus-within) {
+  flex-grow: var(--st-open-grow);
+}
+.on-stCard:is(:hover, :focus-within)::before,
+.on-stCard:is(:hover, :focus-within)::after {
+  opacity: 1;
+}
+.on-stCard:is(:hover, :focus-within) .on-stPhoto {
+  filter: none;
+  opacity: 1;
+  scale: 1.03;
+}
+.on-stCard:is(:hover, :focus-within) .on-stInfo {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+  transition-delay: 0.12s;
+}
+
+/* Telefon: siatka 2×2, podpis zawsze widoczny (bez myszy nie ma najechania) */
+@media (max-width: 760px) {
+  .on-stHead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .on-stTrack {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: auto;
+  }
+  .on-stCard {
+    aspect-ratio: 3 / 4;
+  }
+  .on-stCard::after {
+    background: linear-gradient(to top, rgba(11, 15, 25, 0.78) 0%, rgba(11, 15, 25, 0) 62%);
+    opacity: 1;
+  }
+  .on-stCard:is(:hover, :focus-within)::after {
+    background: linear-gradient(to top, rgba(2, 18, 60, 0.7) 0%, rgba(2, 18, 60, 0) 55%);
+  }
+  .on-stInfo {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px;
+    opacity: 1;
+    translate: 0 0;
+    pointer-events: auto;
+  }
+  .on-stName {
+    font-size: 15px;
+    white-space: normal;
+  }
+  .on-stRole {
+    font-size: 12px;
+    white-space: normal;
+  }
+  .on-stLinkText {
+    display: none;
+  }
+  .on-stLink {
+    min-height: 36px;
+  }
+}
+
+/* ==========================================================================
+   Wariant 9 · Siatka zespołu (VariantTeamGrid.tsx, 2026-12-21)
+   3×2: wstęp · 4 osoby · „Zobacz więcej o zespole”.
+   ========================================================================== */
+.on-tg {
+  color: var(--i4-ink);
+}
+/* Odstęp nad sekcją jak w pozostałych sekcjach strony (na / i w podglądzie /o-nas) */
+.on-section[data-variant="9"] {
+  padding-top: var(--i4-section-space);
+}
+
+.on-tgGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Karta 1 – tytuł i wstęp */
+.on-tgIntro {
+  padding: 4px clamp(8px, 2vw, 32px) 24px 0;
+}
+.on-tgTitle {
+  margin: 0;
+  font-family: var(--i4-font-head), system-ui, sans-serif;
+  font-size: clamp(36px, 4.4vw, 64 * var(--i4-u));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.on-tgLead {
+  max-width: 34ch;
+  margin: clamp(14px, 1.6vw, 22px) 0 0;
+  color: var(--i4-muted);
+  font-size: max(15px, 17 * var(--i4-u));
+  line-height: 1.5;
+}
+
+/* Karty osób */
+.on-tgCard {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--i4-line);
+}
+.on-tgPhotoBox {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1 / 1.02;
+  background: radial-gradient(90% 85% at 50% 30%, #d3d7dd 0%, #b3b8c0 100%);
+}
+.on-tgPhoto {
+  --ph-w: 100%;
+  --ph-top: 6%;
+  position: absolute;
+  top: var(--ph-top);
+  left: 50%;
+  width: var(--ph-w);
+  max-width: none;
+  height: auto;
+  translate: -50% 0;
+  user-select: none;
+  transform-origin: 50% 25%;
+  transition: scale 0.7s var(--i4-ease-out);
+}
+/* Kadry: 1–3 to popiersia, 4 cała sylwetka – przybliżamy do podobnej wielkości głowy */
+.on-tgCard:is([data-member="kacper-ui"], [data-member="kacper-ai"]) .on-tgPhoto {
+  --ph-w: 96%;
+  --ph-top: 5%;
+}
+.on-tgCard[data-member="kacper-sklepy"] .on-tgPhoto {
+  --ph-w: 92%;
+  --ph-top: 3%;
+}
+.on-tgCard[data-member="kuba-auto"] .on-tgPhoto {
+  --ph-w: 110%;
+  --ph-top: -10%;
+}
+
+.on-tgCaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 16px;
+}
+.on-tgWho {
+  min-width: 0;
+}
+.on-tgName {
+  margin: 0;
+  font-family: var(--i4-font-head), system-ui, sans-serif;
+  font-size: max(16px, 18 * var(--i4-u));
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.on-tgRole {
+  margin: 3px 0 0;
+  color: var(--i4-muted);
+  font-size: max(13px, 14 * var(--i4-u));
+  line-height: 1.35;
+}
+.on-tgLinkedIn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--i4-ink);
+  box-shadow: inset 0 0 0 1px var(--i4-line-strong);
+  transition:
+    background-color var(--i4-t-fast) ease,
+    color var(--i4-t-fast) ease,
+    box-shadow var(--i4-t-fast) ease;
+}
+.on-tgLinkedIn:is(:hover, :focus-visible) {
+  background: #0a66c2;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px #0a66c2;
+}
+
+/* Ostatnia karta – zobacz więcej */
+.on-tgMore {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px 16px;
+  border-radius: 6px;
+  background: var(--i4-surface);
+  text-align: center;
+}
+.on-tgMoreTitle {
+  margin: 0;
+  font-family: var(--i4-font-head), system-ui, sans-serif;
+  font-size: max(20px, 24 * var(--i4-u));
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.on-tgMoreText {
+  max-width: 30ch;
+  margin: 0 0 12px;
+  color: var(--i4-muted);
+  font-size: max(14px, 15 * var(--i4-u));
+  line-height: 1.5;
+  text-wrap: balance;
+}
+/* Wspólny przycisk ma margines od góry pod hasło w hero – tu odstęp daje już tekst nad nim */
+.on-tgMore .i4-cta {
+  margin-top: 0;
+}
+
+@media (max-width: 900px) {
+  .on-tgGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .on-tgIntro,
+  .on-tgMore {
+    grid-column: 1 / -1;
+  }
+  .on-tgIntro {
+    padding: 0 0 12px;
+  }
+  /* Wstęp · 2 równe rzędy osób · „Więcej o zespole” */
+  .on-tgGrid {
+    grid-template-rows: auto 1fr 1fr auto;
+  }
+  .on-tgLinkedIn {
+    width: 44px;
+    height: 44px;
+  }
+}
+/* Telefon: dalej 2×2, ale kafelek jest wąski – podpis bierze całą szerokość, a LinkedIn siada w rogu zdjęcia
+   (na ramieniu, pod twarzą), dzięki czemu nic nie nachodzi na tekst ani na twarz. */
+@media (max-width: 560px) {
+  .on-tgCaption {
+    position: relative;
+    display: block;
+    padding: 10px 8px 12px;
+  }
+  /* Najdłuższe nazwisko mieści się w jednej linii także przy 320 px – role w rzędzie zaczynają się równo */
+  .on-tgName {
+    font-size: clamp(14px, 4.2vw, 17px);
+  }
+  .on-tgLinkedIn {
+    position: absolute;
+    right: 2px;
+    bottom: calc(100% + 2px);
+    padding: 6px; /* pole dotyku 44 px, widoczne kółko 32 px */
+    background: #fff content-box;
+    box-shadow: none;
+  }
+  .on-tgLinkedIn:is(:hover, :focus-visible) {
+    background: #0a66c2 content-box;
+    box-shadow: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Wariant 9 · po najechaniu szare tło za osobą przechodzi w niebieski gradient.
+   Pięć wersji gradientu (9A–9E, .on-tg[data-hover]); stan „aktywny” = najechanie
+   myszą albo fokus na linku LinkedIn (klawiatura).
+   -------------------------------------------------------------------------- */
+.on-tgName {
+  transition: color var(--i4-t-base) ease;
+}
+.on-tgPhotoBox {
+  isolation: isolate;
+}
+.on-tgGlow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+.on-tgCard:is(:hover, :focus-within) .on-tgGlow {
+  opacity: 1;
+}
+.on-tgCard:is(:hover, :focus-within) .on-tgPhoto {
+  scale: 1.03;
+}
+.on-tgCard:is(:hover, :focus-within) .on-tgName {
+  color: var(--i4-acc);
+}
+
+/* 9A · Radialny – jaśniejszy środek za głową, ciemniejsze brzegi */
+.on-tg[data-hover="a"] .on-tgGlow {
+  background: radial-gradient(110% 85% at 50% 28%, #3a8bff 0%, #0a6aff 55%, #0752cc 100%);
+}
+
+/* 9B · Niebo – pionowo od jasnego błękitu u góry do głębokiego niebieskiego na dole */
+.on-tg[data-hover="b"] .on-tgGlow {
+  background: linear-gradient(180deg, #7db4ff 0%, #2f80ff 38%, #0a6aff 62%, #0846b8 100%);
+}
+
+/* 9C · Granat z poświatą – ciemne tło, niebieskie światło tylko za osobą */
+.on-tg[data-hover="c"] .on-tgGlow {
+  background:
+    radial-gradient(60% 55% at 50% 34%, rgba(58, 139, 255, 0.95) 0%, rgba(10, 106, 255, 0.55) 40%, rgba(10, 106, 255, 0) 75%),
+    linear-gradient(180deg, #0b1a44 0%, #0b0f19 100%);
+}
+
+/* 9D · Zorza – niebieska baza z plamami turkusu i fioletu */
+.on-tg[data-hover="d"] .on-tgGlow {
+  background:
+    radial-gradient(55% 50% at 12% 10%, rgba(54, 200, 255, 0.95) 0%, rgba(54, 200, 255, 0) 70%),
+    radial-gradient(60% 55% at 92% 88%, rgba(122, 92, 255, 0.9) 0%, rgba(122, 92, 255, 0) 70%),
+    radial-gradient(70% 60% at 50% 40%, #2f80ff 0%, rgba(47, 128, 255, 0) 80%),
+    #0a6aff;
+}
+
+/* 9E · Skos z ziarnem – ukośne przejście niebieski → błękit z delikatnym szumem */
+.on-tg[data-hover="e"] .on-tgGlow {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(135deg, #0646c4 0%, #0a6aff 45%, #4fa3ff 100%);
+}
+
+/* 9F–9H · Skos z ziarnem + biała poświata wychodząca zza klatki piersiowej (środek ok. 50% / 80%, w 9F niżej – --tg-y).
+   Różnią się tylko zasięgiem bieli: --tg-white (biały rdzeń) i --tg-reach (gdzie zostaje sam niebieski). */
+.on-tg:is([data-hover="f"], [data-hover="g"], [data-hover="h"]) .on-tgGlow {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(
+      var(--tg-reach) calc(var(--tg-reach) * 0.8) at 50% var(--tg-y, 80%),
+      #ffffff 0%,
+      #ffffff var(--tg-white),
+      rgba(214, 232, 255, 0.85) calc(var(--tg-white) + 18%),
+      rgba(120, 178, 255, 0.45) calc(var(--tg-white) + 42%),
+      rgba(10, 106, 255, 0) 100%
+    ),
+    linear-gradient(var(--tg-base-angle, 135deg), #0646c4 0%, #0a6aff 45%, #4fa3ff 100%);
+}
+.on-tg[data-hover="f"] {
+  --tg-white: 9%;
+  --tg-reach: 72%;
+  --tg-y: 90%; /* 2026-12-21: obniżona (było 80%) */
+  /* 2026-12-21: baza pionowo (było 135deg) – po skosie prawa strona wychodziła ~16% jaśniejsza od lewej */
+  --tg-base-angle: 180deg;
+}
+.on-tg[data-hover="g"] {
+  --tg-white: 14%;
+  --tg-reach: 85%;
+}
+.on-tg[data-hover="h"] {
+  --tg-white: 24%;
+  --tg-reach: 120%;
+}

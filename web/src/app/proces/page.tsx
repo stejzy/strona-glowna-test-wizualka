@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function ProcesPage() {
-  return <ProcesPreview bare />;
+  return <ProcesPreview />;
 }

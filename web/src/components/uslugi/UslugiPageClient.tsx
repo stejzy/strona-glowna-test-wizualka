@@ -1,36 +1,45 @@
 "use client";
 
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { LIVE_SERVICES } from "./data";
 import { Uslugi } from "./Uslugi";
 
-/* Wariant animacji zdjęcia (?a=1|2), zapamiętany też w localStorage – link z konkretnym wariantem można komuś
-   wysłać. */
-const A_KEY = "k3flow-uslugi-animacja";
+/* Wygląd karty w adresie (?k=1|2) i w localStorage – sekcja na „/” pokaże to samo, a link można komuś wysłać. */
+const KEY = "k3flow-uslugi-karta";
+const PARAM = "k";
 const CHANGE_EVENT = "k3flow-uslugi-change";
 
-/** Warianty rozwijania zdjęcia (2026-12-17) – czasy w uslugi.css. */
-const ANIMS = [
-  { id: "1", name: "Oryginalny", note: "Okno zdjęcia rośnie w bok i w dół razem z kartą." },
+const CARDS = [
+  { id: "1", name: "Zdjęcie nad tekstem", note: "Jasna karta: zdjęcie u góry, pod nim nazwa, opis i link." },
   {
     id: "2",
-    name: "Najpierw w bok",
-    note: "W bok razem z kartą, w dół dopiero od 0,4 s. Przy zwijaniu najpierw szybko chowa się dół zdjęcia.",
+    name: "Pełne zdjęcie",
+    note: "Zdjęcie na całą kartę, dół stopniowo się rozmywa, na nim nazwa, opis i wspólny przycisk strony.",
   },
 ] as const;
-type AnimId = (typeof ANIMS)[number]["id"];
-const isAnim = (v: string | null): v is AnimId => ANIMS.some((a) => a.id === v);
-const DEFAULT: AnimId = "1"; // 2026-12-19, wybór klienta: „Oryginalny”
+export type CardId = (typeof CARDS)[number]["id"];
+const isCard = (v: string | null): v is CardId => CARDS.some((c) => c.id === v);
+const DEFAULT: CardId = "1";
 
-function readAnim(): AnimId {
+function read(): CardId {
   try {
-    const a = new URLSearchParams(window.location.search).get("a");
-    if (isAnim(a)) return a;
-    const stored = localStorage.getItem(A_KEY);
-    return isAnim(stored) ? stored : DEFAULT;
+    const k = new URLSearchParams(window.location.search).get(PARAM);
+    if (isCard(k)) return k;
+    const stored = localStorage.getItem(KEY);
+    return isCard(stored) ? stored : DEFAULT;
   } catch {
     return DEFAULT;
   }
+}
+
+function write(next: CardId) {
+  try {
+    localStorage.setItem(KEY, next);
+    const url = new URL(window.location.href);
+    url.searchParams.set(PARAM, next);
+    window.history.replaceState(window.history.state, "", url);
+  } catch {}
+  window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
 function subscribe(onChange: () => void) {
@@ -42,79 +51,58 @@ function subscribe(onChange: () => void) {
   };
 }
 
-const useAnim = () => useSyncExternalStore(subscribe, readAnim, () => DEFAULT);
+const useCard = () => useSyncExternalStore(subscribe, read, () => DEFAULT);
 
 /**
- * Sama sekcja „Usługi” z obecnymi usługami (zapowiadane czekają w data.ts z `soon`) – na całej stronie („/”).
- * Animacja zdjęcia: wariant wybrany w podglądzie /uslugi (?a= albo localStorage).
+ * Sekcja „Usługi” z obecnymi usługami (zapowiadane czekają w data.ts z `soon`) – ta sama na całej stronie („/”)
+ * i w podglądzie /uslugi, z wyglądem karty wybranym w podglądzie.
  */
 export function UslugiSection() {
-  const anim = useAnim();
+  const card = useCard();
   return (
-    <section id="uslugi" className="sv" data-anim={anim} aria-labelledby="sv-title">
-      <Uslugi services={LIVE_SERVICES} all={false} />
+    <section id="uslugi" className="sv" aria-labelledby="sv-title">
+      <Uslugi services={LIVE_SERVICES} all={false} card={card} />
     </section>
   );
 }
 
-/**
- * Podgląd sekcji „Usługi” (/uslugi, iteracja 4, 2026-12-17): sekcja i pasek z wyborem animacji zdjęcia (też klawisze
- * 1–2). Pasek chowa skrót H.
- */
+/** Podgląd /uslugi: sekcja i pasek z wyborem wyglądu karty (klawisze 1–2; pasek chowa skrót H). */
 export function UslugiPageClient() {
-  const anim = useAnim();
-  const current = ANIMS.find((a) => a.id === anim) ?? ANIMS[0];
-
-  const write = useCallback((next: AnimId) => {
-    try {
-      localStorage.setItem(A_KEY, next);
-      const url = new URL(window.location.href);
-      url.searchParams.set("a", next);
-      // dawne przełączniki: wariant sekcji (w), liczba usług (n), tempo (t) – już nieużywane
-      for (const key of ["w", "n", "t"]) url.searchParams.delete(key);
-      window.history.replaceState(window.history.state, "", url);
-    } catch {}
-    window.dispatchEvent(new Event(CHANGE_EVENT));
-  }, []);
+  const card = useCard();
+  const current = CARDS.find((c) => c.id === card) ?? CARDS[0];
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.target instanceof Element && e.target.closest("input, textarea, select, [contenteditable]")) return;
-      if (isAnim(e.key)) write(e.key);
+      if (isCard(e.key)) write(e.key);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [write]);
+  }, []);
 
   return (
     <>
       <UslugiSection />
-
-      <aside className="sv-bar" aria-label="Przełącznik animacji w sekcji Usługi">
+      <aside className="sv-bar" aria-label="Przełącznik wyglądu kart w sekcji Usługi">
         <div className="sv-barRow">
-          <span className="sv-barLabel">Animacja</span>
-          <div className="sv-barGroup" role="group" aria-label="Wariant animacji zdjęcia">
-            {ANIMS.map((a) => (
+          <span className="sv-barLabel">Karta</span>
+          <div className="sv-barGroup" role="group" aria-label="Wygląd karty">
+            {CARDS.map((c) => (
               <button
-                key={a.id}
+                key={c.id}
                 type="button"
                 className="sv-barBtn"
-                aria-pressed={a.id === anim}
-                title={`${a.note} (klawisz ${a.id})`}
-                onClick={() => write(a.id)}
+                aria-pressed={c.id === card}
+                title={`${c.note} (klawisz ${c.id})`}
+                onClick={() => write(c.id)}
               >
-                {a.id} · {a.name}
+                {c.id} · {c.name}
               </button>
             ))}
           </div>
         </div>
-        <p className="sv-barNote">
-          <strong>
-            {current.id} · {current.name}.
-          </strong>{" "}
-          {current.note}
-        </p>
+        <p className="sv-barNote">{current.note}</p>
       </aside>
     </>
   );

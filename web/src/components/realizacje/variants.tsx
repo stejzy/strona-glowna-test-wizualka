@@ -1,10 +1,11 @@
 "use client";
 
 import { useContext, useEffect, useRef, useState, type CSSProperties } from "react";
-import { Devices, SwitchDevices, tone } from "./Devices";
+import { Devices, ShotTag, SwitchDevices, tone } from "./Devices";
+import { ArrowNav } from "@/components/iteracja4/ArrowNav";
 import { CtaArrow, CtaButton } from "@/components/iteracja4/CtaButton";
 import { EXTRA_PROJECTS, PROJECTS, SECTION, projectHref, type Project } from "./data";
-import { Chip, Head, More, MoreLabel, Result, useFollow } from "./parts";
+import { Chip, Head, More, MoreLabel, PreviewContext, Result, SwitchLookContext, useFollow } from "./parts";
 
 /* ---------------------------------------------------------------------------------------------------------------
  * 1 · Stos kart (inspiracja: Brand Appart). Każda realizacja to duża karta w swoim kolorze; karty przyklejają się
@@ -39,13 +40,15 @@ export function Stack() {
 
 /* ---------------------------------------------------------------------------------------------------------------
  * 2 · Scena (inspiracja: makiety laptop + telefon). Jedna duża scena z makietą wybranej realizacji, z lewej lista
- * realizacji (najechanie albo kliknięcie zmienia scenę – urządzenia stoją, ekrany przełączają się jak aplikacje:
+ * realizacji (kliknięcie zmienia scenę – od 2026-12-20 już nie najechanie; urządzenia stoją, ekrany przełączają się jak aplikacje:
  * Cmd+Tab na laptopie, przełącznik kart na telefonie), pod sceną nazwa, opis i przycisk. Nad sceną kursor zamienia
  * się w przycisk skośny „Zobacz realizację”. Krótka lista jest przyklejona: przy przewijaniu zjeżdża w dół razem
  * z ekranem, aż jej dół zrówna się z dołem sceny.
  *
- * `fill` (wariant 6, wizualizacja) – lista wypełnia całą wysokość sceny: mieści tyle pozycji, ile wejdzie obok
- * obrazka przy tej szerokości okna; gdy realizacji jest więcej, ostatnie miejsce zajmuje link „Wszystkie”.
+ * `fill` (wariant 6) – lista wypełnia całą wysokość sceny: mieści tyle pozycji, ile wejdzie obok obrazka przy tej
+ * szerokości okna; gdy realizacji jest więcej, ostatnie miejsce zajmuje link „Wszystkie”. Scena z opisem
+ * wypełnia wysokość aż do końca listy (2026-12-22), więc pod opisem nie zostaje pusty pasek. Notatka z pomiarem tylko w podglądzie
+ * /realizacje.
  * ------------------------------------------------------------------------------------------------------------- */
 export function Stage({
   projects = PROJECTS,
@@ -65,14 +68,19 @@ export function Stage({
   const [switching, setSwitching] = useState(false);
   const switchTimer = useRef<number | undefined>(undefined);
   const [fit, setFit] = useState(projects.length);
-  const [narrow, setNarrow] = useState(false);
+  const [stageH, setStageH] = useState<number>();
   const stage = useRef<HTMLAnchorElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const label = useContext(MoreLabel);
+  const look = useContext(SwitchLookContext);
+  const preview = useContext(PreviewContext);
   useFollow(stage, 0.28);
 
-  /* Ile pozycji mieści się obok sceny: wysokość sceny / wysokość jednej pozycji (z odstępem 2 px). Na telefonie
-     lista jest pozioma – wtedy wszystkie. */
+  /* Ile pozycji mieści się obok sceny: naturalna wysokość sceny (szerokość × 7,8/16, jak aspect-ratio .rz-stage) /
+     wysokość jednej pozycji (z odstępem 2 px). Liczymy z szerokości, więc skrócenie sceny na niższych ekranach
+     nie zabiera pozycji. Samą wysokość sceny układa CSS (.rz-stageWrap[data-fill]): wypełnia miejsce nad opisem do
+     końca listy, a naturalna wysokość (--rz-stage-h) to górna granica. Obserwujemy też listę (zmiana liczby pozycji, skalowanie tekstu). Do 900 px sceny nie ma
+     (StageSwipe). */
   useEffect(() => {
     if (!fill) return;
     const el = stage.current;
@@ -80,18 +88,16 @@ export function Stage({
     const narrow = window.matchMedia("(max-width: 900px)");
     const measure = () => {
       const btn = list.current?.querySelector(".rz-stageBtn");
-      setNarrow(narrow.matches);
-      if (narrow.matches || !btn) return setFit(projects.length);
-      setFit(Math.max(2, Math.floor((el.offsetHeight + 2) / (btn.getBoundingClientRect().height + 2))));
+      if (narrow.matches || !btn) return;
+      const natural = (el.offsetWidth * 7.8) / 16;
+      setFit(Math.max(2, Math.floor((natural + 2) / (btn.getBoundingClientRect().height + 2))));
+      setStageH(Math.round(natural));
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    narrow.addEventListener("change", measure);
-    return () => {
-      ro.disconnect();
-      narrow.removeEventListener("change", measure);
-    };
+    if (list.current) ro.observe(list.current);
+    return () => ro.disconnect();
   }, [fill, projects.length]);
 
   useEffect(() => () => window.clearTimeout(switchTimer.current), []);
@@ -119,6 +125,7 @@ export function Stage({
   return (
     <div className="rz-in i4-container">
       <Head />
+      <StageSwipe projects={projects} />
       <div className="rz-stageWrap" data-fill={fill || undefined} data-dim={dim || undefined}>
         <div className="rz-stageSide">
           <ul ref={list} className="rz-stageList" aria-label="Realizacje">
@@ -129,37 +136,43 @@ export function Stage({
                   className="rz-stageBtn"
                   aria-pressed={i === current}
                   onClick={() => i !== current && select(i)}
-                  /* pointermove, nie pointerenter: lista jedzie z przewijaniem i sama „wjeżdża” pod nieruchomy
-                     kursor – wtedy scena ma się nie zmieniać. */
-                  onPointerMove={(e) => e.pointerType === "mouse" && (e.movementX || e.movementY) && i !== current && select(i)}
                 >
                   <i aria-hidden="true">{String(i + 1).padStart(2, "0")}</i>
                   {q.client}
+                  {/* Strzałka wybranej pozycji – widoczna tylko w wyglądzie „Strzałka” (data-active="5"). */}
+                  <span className="rz-stageBtnGo" aria-hidden="true">
+                    <CtaArrow size={16} />
+                  </span>
                 </button>
               </li>
             ))}
             {overflow && (
               <li>
                 <a href="#realizacje" className="rz-stageAll i4-arrowLink">
-                  {SECTION.all} ({projects.length})
+                  {SECTION.all}
                   <CtaArrow size={16} />
                 </a>
               </li>
             )}
           </ul>
         </div>
-        <a ref={stage} href={projectHref(p)} className="rz-stage" aria-label={`${label}: ${p.client}`}>
+        <a
+          ref={stage}
+          href={projectHref(p)}
+          className="rz-stage"
+          aria-label={`${label}: ${p.client}`}
+          style={fill && stageH ? ({ "--rz-stage-h": `${stageH}px` } as CSSProperties) : undefined}
+        >
           <div className="rz-stageSlide" data-on>
-            <SwitchDevices projects={shown} active={current} win={Math.min(win, shown.length - 1)} switching={switching} />
+            <SwitchDevices
+              projects={shown}
+              active={current}
+              win={Math.min(win, shown.length - 1)}
+              switching={switching}
+              look={look}
+            />
           </div>
-          <span className="rz-shotTag rz-stageTag">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="3" />
-              <circle cx="9" cy="9" r="2" />
-              <path d="m21 15-5-5L5 21" />
-            </svg>
-            Miejsce na zrzut ekranu
-          </span>
+          <ShotTag className="rz-stageTag" />
           {dim ? (
             /* Przyciemnienie całej sceny i przycisk na środku – tylko wygląd (aria-hidden), klika się cała scena. */
             <span className="rz-dim" aria-hidden="true">
@@ -185,19 +198,10 @@ export function Stage({
             </span>
           )}
         </a>
-        {fill && (
+        {fill && preview && (
           <p className="rz-fitNote">
-            {narrow ? (
-              <>
-                Wizualizacja: na telefonie lista nad sceną przewija się w bok – mieszczą się wszystkie (
-                <strong>{projects.length}</strong>).
-              </>
-            ) : (
-              <>
-                Wizualizacja: obok sceny mieści się <strong>{fit}</strong> pozycji przy tej szerokości okna
-                {overflow ? ` – ${fit - 1} realizacji i link do wszystkich (${projects.length}).` : "."}
-              </>
-            )}
+            Wizualizacja: obok sceny mieści się <strong>{fit}</strong> pozycji przy tej wielkości okna
+            {overflow ? ` – ${fit - 1} realizacji i link do wszystkich (${projects.length}).` : "."}
           </p>
         )}
         <div className="rz-stageCopy" key={p.id}>
@@ -207,6 +211,97 @@ export function Stage({
           <CtaButton href={projectHref(p)} label={label} size="page" tone="light" className="rz-stageGo" />
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Ile realizacji pokazują karty na telefonie (reszta – docelowo na podstronie ze wszystkimi). */
+const SWIPE_MAX = 5;
+
+/**
+ * Scena na telefonie i małym tablecie (do 900 px, 2026-12-22): karty z makietami przesuwane palcem – z następnej widać
+ * brzeg, pod nimi licznik „1 / 5” i strzałki. Opis pod kartami nie jedzie z nimi, tylko szybko się przenika (200 ms).
+ * Opisy leżą jeden na drugim, więc miejsce ma zawsze wysokość najdłuższego i przycisk nie skacze.
+ */
+function StageSwipe({ projects }: { projects: Project[] }) {
+  const items = projects.slice(0, SWIPE_MAX);
+  const [index, setIndex] = useState(0);
+  const track = useRef<HTMLUListElement>(null);
+  const frame = useRef(0);
+  /** Karta, do której właśnie jedzie pas po strzałce – do tego czasu przewijanie nie zmienia wyboru. */
+  const goal = useRef<number | null>(null);
+  const label = useContext(MoreLabel);
+  const p = items[index];
+
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  /** Palec, kółko albo koniec przewijania: od teraz wybór znów wynika z położenia pasa. */
+  const release = () => {
+    goal.current = null;
+  };
+
+  /** Aktywna karta: najbliżej początku pasa; na samym końcu – ostatnia. */
+  const onScroll = () => {
+    if (goal.current !== null) return;
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      const el = track.current;
+      if (!el || !el.clientWidth) return;
+      if (el.scrollLeft >= el.scrollWidth - el.clientWidth - 2) return setIndex(items.length - 1);
+      const cards = Array.from(el.children) as HTMLElement[];
+      const dist = (c: HTMLElement) => Math.abs(c.offsetLeft - cards[0].offsetLeft - el.scrollLeft);
+      setIndex(cards.reduce((best, c, i) => (dist(c) < dist(cards[best]) ? i : best), 0));
+    });
+  };
+
+  const go = (i: number) => {
+    const el = track.current;
+    const cards = el ? (Array.from(el.children) as HTMLElement[]) : [];
+    if (!el || !cards[i]) return;
+    // Wybór zmienia się od razu, więc szybkie stukanie w strzałkę liczy się za każdym razem.
+    goal.current = i;
+    setIndex(i);
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ left: cards[i].offsetLeft - cards[0].offsetLeft, behavior: still ? "auto" : "smooth" });
+  };
+
+  return (
+    <div className="rz-swipe">
+      <ul ref={track} className="rz-swipeTrack" aria-label="Realizacje" onScroll={onScroll} onScrollEnd={release} onPointerDown={release} onWheel={release}>
+        {items.map((q) => (
+          <li key={q.id} className="rz-swipeCard" aria-label={q.client}>
+            <div className="rz-stageSlide">
+              <Devices project={q} label={false} />
+            </div>
+            <ShotTag className="rz-stageTag" />
+          </li>
+        ))}
+      </ul>
+      <div className="rz-swipeNav">
+        <p className="rz-swipeCount" aria-live="polite">
+          <span className="sr-only">{`Realizacja ${index + 1} z ${items.length}: ${p.client}`}</span>
+          <span aria-hidden="true">
+            <strong>{index + 1}</strong> / {items.length}
+          </span>
+        </p>
+        <ArrowNav
+          label="realizacje"
+          onPrev={() => go(index - 1)}
+          onNext={() => go(index + 1)}
+          canPrev={index > 0}
+          canNext={index < items.length - 1}
+        />
+      </div>
+      <div className="rz-swipeCopies">
+        {items.map((q, i) => (
+          <div key={q.id} className="rz-swipeCopy" data-on={i === index || undefined}>
+            <Chip project={q} />
+            <h3 className="rz-name">{q.client}</h3>
+            <p className="rz-text">{q.lead}</p>
+          </div>
+        ))}
+      </div>
+      <CtaButton href={projectHref(p)} label={label} size="page" tone="light" className="rz-swipeGo" />
     </div>
   );
 }

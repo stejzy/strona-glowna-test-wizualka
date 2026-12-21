@@ -3,7 +3,7 @@ import { UslugiPageClient } from "@/components/uslugi/UslugiPageClient";
 
 export const metadata: Metadata = {
   title: "Usługi – K3Flow",
-  description: "Podgląd sekcji „Usługi” K3Flow, z przełącznikiem 3 obecnych i 6 usług (z zapowiadanymi).",
+  description: "Podgląd sekcji „Usługi” K3Flow.",
 };
 
 /** Czcionki, nagłówek i style – we wspólnym układzie (layout.tsx). */

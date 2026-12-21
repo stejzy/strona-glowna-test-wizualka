@@ -367,9 +367,46 @@
 .i4-root[data-i4-preview] .i4-motionBar {
   bottom: 112px;
 }
+/* Pasek linków w nagłówku (NavHover.tsx) – nad paskiem ruchu wstęgi. */
+.i4-navHoverBar {
+  bottom: 112px;
+}
+.i4-root[data-i4-preview] .i4-navHoverBar {
+  bottom: 160px;
+}
+/* Pasek logo (LogoVariant.tsx) – nad paskiem linków w nagłówku. */
+.i4-logoBar {
+  bottom: 160px;
+}
+.i4-root[data-i4-preview] .i4-logoBar {
+  bottom: 208px;
+}
+/* Pasek menu mobilnego (MenuPanel.tsx) – nad paskiem logo. */
+.i4-panelBar {
+  bottom: 208px;
+}
+.i4-root[data-i4-preview] .i4-panelBar {
+  bottom: 256px;
+}
+/* Na wąskim ekranie nazwę ma tylko wybrany wariant, pozostałe – sam numer. */
+@media (max-width: 760px) {
+  .i4-panelBar .i4-introBarBtn[aria-pressed="false"] .i4-panelBarName {
+    display: none;
+  }
+}
+/* Pasek wyglądu strzałek (ArrowNav.tsx) – w podglądach FAQ i Opinii, które mają własny pasek na dole: tu w prawym
+   górnym rogu, pod nagłówkiem. */
+.i4-arrowBar {
+  left: auto;
+  right: 16px;
+  top: 96px;
+  bottom: auto;
+  translate: none;
+  max-width: calc(100vw - 32px);
+}
 /* Na telefonie bez etykiet „Przycisk” i „Ruch wstęgi” – inaczej ostatni wariant wypada poza ekran. */
 @media (max-width: 440px) {
-  :is(.i4-ctaBar, .i4-motionBar) .i4-introBarLabel {
+  .i4-introBar:is(.i4-ctaBar, .i4-motionBar, .i4-navHoverBar, .i4-logoBar, .i4-panelBar, .i4-arrowBar) .i4-introBarLabel {
     display: none;
   }
 }

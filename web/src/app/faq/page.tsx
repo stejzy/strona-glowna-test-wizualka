@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { MONO_VAR } from "@/components/iteracja4/fonts";
 import { Header } from "@/components/iteracja4/Header";
 import "@/components/iteracja4/iteracja4.css";
+import "@/components/iteracja4/intro.css"; // pasek wyglądu strzałek (.i4-introBar)
 import "@/components/kontakt/kontakt.css";
 import { FaqPageClient } from "@/components/faq/FaqPageClient";
 import "@/components/faq/faq.css";

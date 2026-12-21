@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { RollLabel } from "@/components/iteracja4/RollLabel";
-import { ArrowIcon, CopyButton, SentPanel } from "./ContactBits";
+import { ArrowIcon, SentPanel } from "./ContactBits";
 import { CALLBACK_SLOTS, CONTACT, SERVICES } from "./data";
 
 type Mode = "message" | "callback";
@@ -69,12 +69,14 @@ export function VariantFastTrack() {
       <div className="i4-container k4-v3Grid">
         <div className="k4-v3Left">
           <p className="k4-monoTag k4-monoTagLight">BEZPŁATNA KONSULTACJA</p>
-          <h1 id="k4-v3-title" className="k4-v3Title">
-            Napisz w&nbsp;30&nbsp;sekund<span className="k4-acc">.</span>
-          </h1>
-          <p className="k4-v3Lead">
-            Nie musisz pisać długiego briefu. Wystarczy jeden kontakt — resztę ustalimy w&nbsp;krótkiej rozmowie.
-          </p>
+          <div className="k4-head" data-head>
+            <h2 id="k4-v3-title" className="k4-v3Title">
+              Napisz w&nbsp;30&nbsp;sekund<span className="k4-acc">.</span>
+            </h2>
+            <p className="k4-v3Lead">
+              Nie musisz pisać długiego briefu. Wystarczy jeden kontakt — resztę ustalimy w&nbsp;krótkiej rozmowie.
+            </p>
+          </div>
 
           <ol className="k4-steps">
             {STEPS.map((s) => (
@@ -101,7 +103,6 @@ export function VariantFastTrack() {
                 <a href={CONTACT.emailHref} className="k4-v3DirectLink">
                   {CONTACT.email}
                 </a>
-                <CopyButton value={CONTACT.email} />
               </div>
             </div>
           </div>

@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { RollLabel } from "@/components/iteracja4/RollLabel";
-import { ArrowIcon, CopyButton, SentPanel } from "./ContactBits";
+import { CtaSubmit } from "@/components/iteracja4/CtaButton";
+import { SentPanel } from "./ContactBits";
 import { CONTACT } from "./data";
 import {
   FlowLinesCanvas,
@@ -12,7 +12,8 @@ import {
   type LightLogoConfig,
 } from "./LightGridEffects";
 
-export type LightGridEffect = "logo" | "grid-pulse" | "flow-canvas";
+/** "none" – samo jasne tło bez warstwy w tle (wersja 4 · Najlepsze od 2026-12-21). */
+export type LightGridEffect = "logo" | "grid-pulse" | "flow-canvas" | "none";
 
 /** Mały architektoniczny znacznik „+” na przecięciu linii siatki (podwersja 2B). */
 function GridCross({ className }: { className: string }) {
@@ -48,15 +49,20 @@ export function VariantLightGrid({
   const activeLogo = fixedLogo ?? logo.cfg;
 
   const [name, setName] = useState("");
-  const [contact, setContact] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !contact.trim()) {
-      setError("Uzupełnij imię oraz e-mail lub numer telefonu.");
+    if (!name.trim() || !email.trim() || !phone.trim()) {
+      setError("Uzupełnij imię, e-mail i numer telefonu.");
+      return;
+    }
+    if (email.trim() && !/^\S+@\S+\.\S+$/.test(email.trim())) {
+      setError("Sprawdź adres e-mail – wygląda na niepełny.");
       return;
     }
     setError(null);
@@ -65,7 +71,8 @@ export function VariantLightGrid({
 
   const reset = () => {
     setName("");
-    setContact("");
+    setEmail("");
+    setPhone("");
     setMessage("");
     setError(null);
     setSent(false);
@@ -74,7 +81,7 @@ export function VariantLightGrid({
   // Postęp gotowości formularza dla linii w 2B (0..1)
   const progress = sent
     ? 1
-    : (name.trim() ? 0.45 : 0) + (contact.trim() ? 0.45 : 0) + (message.trim() ? 0.1 : 0);
+    : (name.trim() ? 0.45 : 0) + (email.trim() ? 0.225 : 0) + (phone.trim() ? 0.225 : 0) + (message.trim() ? 0.1 : 0);
 
   return (
     <section
@@ -88,9 +95,11 @@ export function VariantLightGrid({
         {effect === "flow-canvas" && <FlowLinesCanvas hostRef={frameRef} />}
 
         <div className="k4-v2Top">
-          <h1 id="k4-v2-title" className="k4-v2Title">
-            Porozmawiajmy <span className="k4-acc">/ teraz.</span>
-          </h1>
+          <div className="k4-head" data-head>
+            <h2 id="k4-v2-title" className="k4-v2Title">
+              Porozmawiajmy <span className="k4-acc">/ teraz.</span>
+            </h2>
+          </div>
 
           {effect === "grid-pulse" && (
             <>
@@ -129,7 +138,6 @@ export function VariantLightGrid({
             <div className="k4-v2InfoBlocks">
               <div className="k4-v2Block">
                 <p className="k4-v2BlockHead">
-                  <span className="k4-v2Squares" aria-hidden="true" />
                   Bezpośredni kontakt
                 </p>
                 <div className="k4-v2Links">
@@ -137,7 +145,6 @@ export function VariantLightGrid({
                     <a href={CONTACT.emailHref} className="k4-v2Link">
                       {CONTACT.email}
                     </a>
-                    <CopyButton value={CONTACT.email} />
                   </div>
                   <div className="k4-directRow">
                     <a href={CONTACT.phoneHref} className="k4-v2Link">
@@ -149,7 +156,6 @@ export function VariantLightGrid({
 
               <div className="k4-v2Block">
                 <p className="k4-v2BlockHead">
-                  <span className="k4-v2Squares" aria-hidden="true" />
                   Godziny rozmów
                 </p>
                 {refined ? (
@@ -172,7 +178,7 @@ export function VariantLightGrid({
             {sent ? (
               <SentPanel
                 title="Dziękujemy za wiadomość"
-                summary={`Odezwiemy się na ${contact.trim()} najszybciej jak to możliwe — zwykle tego samego dnia roboczego.`}
+                summary={`Odezwiemy się na ${email.trim()} lub pod numer ${phone.trim()} najszybciej jak to możliwe — zwykle tego samego dnia roboczego.`}
                 onReset={reset}
               />
             ) : (
@@ -197,24 +203,49 @@ export function VariantLightGrid({
                   />
                 </div>
 
-                <div className="k4-field">
-                  <label htmlFor="v2-contact" className="k4-label k4-labelLight">
-                    E-mail lub telefon <span className="k4-acc" aria-hidden="true">*</span>
-                  </label>
-                  <input
-                    id="v2-contact"
-                    name="contact"
-                    type="text"
-                    autoComplete="email"
-                    required
-                    value={contact}
-                    onChange={(e) => {
-                      setContact(e.target.value);
-                      if (error) setError(null);
-                    }}
-                    placeholder="jan@twojafirma.pl lub 518 094 521"
-                    className="k4-lineInput k4-lineInputLight"
-                  />
+                {/* E-mail i telefon osobno (2026-12-21) – oba wymagane; obok siebie, na wąskim ekranie jedno pod drugim. */}
+                <div className="k4-fieldPair">
+                  <div className="k4-field">
+                    <label htmlFor="v2-email" className="k4-label k4-labelLight">
+                      E-mail <span className="k4-acc" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      id="v2-email"
+                      name="email"
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (error) setError(null);
+                      }}
+                      placeholder="jan@twojafirma.pl"
+                      required
+                      className="k4-lineInput k4-lineInputLight"
+                    />
+                  </div>
+
+                  <div className="k4-field">
+                    <label htmlFor="v2-phone" className="k4-label k4-labelLight">
+                      Telefon <span className="k4-acc" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      id="v2-phone"
+                      name="phone"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      value={phone}
+                      onChange={(e) => {
+                        setPhone(e.target.value);
+                        if (error) setError(null);
+                      }}
+                      placeholder="518 094 521"
+                      required
+                      className="k4-lineInput k4-lineInputLight"
+                    />
+                  </div>
                 </div>
 
                 <div className="k4-field">
@@ -239,12 +270,7 @@ export function VariantLightGrid({
                 )}
 
                 <div className="k4-submitRow">
-                  <button type="submit" className="k4-btnPrimary i4-roll">
-                    <RollLabel text="Wyślij wiadomość" />
-                    <span className="k4-btnDot">
-                      <ArrowIcon />
-                    </span>
-                  </button>
+                  <CtaSubmit label="Wyślij wiadomość" />
                 </div>
 
                 <p className="k4-rodo k4-rodoLight">

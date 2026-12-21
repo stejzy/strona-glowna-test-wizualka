@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { ArrowNav } from "@/components/iteracja4/ArrowNav";
+import { CtaArrow } from "@/components/iteracja4/CtaButton";
 import { FAQ_ITEMS, type FaqIndexSubId } from "./data";
 
 type Dir = 1 | -1;
@@ -76,6 +78,104 @@ function useSlidingRail(listRef: React.RefObject<HTMLDivElement | null>, activeI
 }
 
 /* =========================================================
+   3E · OTWARTY SPLIT + AKORDEON (2026-12-20)
+   Szeroki ekran – dokładnie jak 3A (lista z szyną, obok scena z odpowiedzią). Do 960 px, gdzie 3A stawia scenę pod
+   całą listą, scena znika, a odpowiedź rozwija się pod klikniętym pytaniem (drugie kliknięcie zwija). Przełączenie
+   robi CSS – w kodzie są i scena, i odpowiedzi pod pytaniami (fq-3eDrop). `open` – które pytanie jest rozwinięte
+   na wąskim ekranie (na starcie żadne), `idx` – które pokazuje scena na szerokim.
+   ========================================================= */
+
+function IndexOpenSplitAccordion() {
+  const { idx, dir, seq, current, select, step } = useQuestionNav();
+  const [open, setOpen] = useState<number | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const rail = useSlidingRail(listRef, idx);
+
+  const pick = (i: number) => {
+    select(i);
+    setOpen((prev) => (prev === i ? null : i));
+  };
+
+  return (
+    <section aria-labelledby="fq-3e-title" className="fq-sec fq-3a fq-3e">
+      <div className="i4-container">
+        <div className="fq-3Top">
+          <div className="fq-3Head" data-head>
+            <h2 id="fq-3e-title" className="fq-h1 fq-l3Title">
+              Zanim porozmawiamy<span className="fq-acc">.</span>
+            </h2>
+            <p className="fq-eyebrow">FAQ</p>
+          </div>
+          <p className="fq-l3Counter" aria-live="polite">
+            {current.num} / {String(FAQ_ITEMS.length).padStart(2, "0")}
+          </p>
+        </div>
+
+        <div className="fq-3aGrid">
+          <div ref={listRef} className="fq-3aList" aria-label="Lista pytań">
+            {rail.ready && (
+              <span
+                className="fq-3aRail"
+                style={{ transform: `translateY(${rail.top}px)`, height: `${rail.height}px` }}
+                aria-hidden="true"
+              />
+            )}
+            {FAQ_ITEMS.map((item, i) => {
+              const active = i === idx;
+              const expanded = i === open;
+              return (
+                <div key={item.id} className={`fq-3eRow ${expanded ? "is-open" : ""}`}>
+                  <button
+                    data-fq-item
+                    type="button"
+                    aria-expanded={expanded}
+                    aria-controls={`fq-3e-a-${item.id}`}
+                    onClick={() => pick(i)}
+                    className={`fq-3aItem ${active ? "is-active" : ""}`}
+                  >
+                    <span className="fq-3aNum">{item.num}</span>
+                    <span className="fq-3aQ">{item.question}</span>
+                    <span className="fq-3eIcon" aria-hidden="true" />
+                  </button>
+                  {/* zwinięta odpowiedź jest „inert” – czytnik ekranu i Tab jej nie widzą (na szerokim ekranie i tak schowana) */}
+                  <div id={`fq-3e-a-${item.id}`} className="fq-3eDrop" inert={!expanded}>
+                    <div className="fq-3eDropIn">
+                      <p className="fq-3eA">{item.answer}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+            {/* „Zadaj własne pytanie” – link ze strzałką jak w innych sekcjach (.i4-arrowLink: bez podkreślenia,
+                na hover niebieski, strzałka przechyla się w ↗), z prawej; w liście tylko na wąskim ekranie,
+                na szerokim stoi w scenie obok strzałek „poprzednie / następne” (ArrowNav, od 2026-12-21 zamiast pigułek z napisem). */}
+            <Link href="/#kontakt" className="fq-3eLink fq-3eAsk i4-arrowLink">
+              Zadaj własne pytanie
+              <CtaArrow size={16} />
+            </Link>
+          </div>
+
+          <div className="fq-3aStage fq-3eStage" aria-live="polite">
+            <div key={seq} className={`fq-3aContent ${dir > 0 ? "is-down" : "is-up"}`}>
+              <h3 className="fq-3StageQ">{current.question}</h3>
+              <p className="fq-3StageA">{current.answer}</p>
+            </div>
+
+            <div className="fq-3Foot">
+              <ArrowNav onPrev={() => step(-1)} onNext={() => step(1)} label="pytanie" position={{ index: idx, total: FAQ_ITEMS.length }} />
+              <Link href="/#kontakt" className="fq-3eLink fq-3eStageAsk i4-arrowLink">
+                Zadaj własne pytanie
+                <CtaArrow size={16} />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* =========================================================
    3A · OTWARTY SPLIT (bez kwadratu, płynna szyna, kierunkowy wjazd)
    ========================================================= */
 
@@ -88,11 +188,13 @@ function IndexOpenSplit() {
     <section aria-labelledby="fq-3a-title" className="fq-sec fq-3a">
       <div className="i4-container">
         <div className="fq-3Top">
-          <div>
-            <p className="fq-eyebrow">FAQ</p>
-            <h1 id="fq-3a-title" className="fq-h1 fq-l3Title">
+          {/* data-head – wspólne wejście nagłówków („Odsłonięcie”): tytuł jest pierwszy w kodzie (wysuwa się spod
+              krawędzi), „FAQ” nad nim stoi wyżej dzięki order w CSS i pojawia się miękko. */}
+          <div className="fq-3Head" data-head>
+            <h2 id="fq-3a-title" className="fq-h1 fq-l3Title">
               Zanim porozmawiamy<span className="fq-acc">.</span>
-            </h1>
+            </h2>
+            <p className="fq-eyebrow">FAQ</p>
           </div>
           <p className="fq-l3Counter" aria-live="polite">
             {current.num} / {String(FAQ_ITEMS.length).padStart(2, "0")}
@@ -136,20 +238,13 @@ function IndexOpenSplit() {
 
           <div id="fq-3a-panel" role="tabpanel" className="fq-3aStage">
             <div key={seq} className={`fq-3aContent ${dir > 0 ? "is-down" : "is-up"}`}>
-              <h2 className="fq-3StageQ">{current.question}</h2>
+              <h3 className="fq-3StageQ">{current.question}</h3>
               <p className="fq-3StageA">{current.answer}</p>
             </div>
 
             <div className="fq-3Foot">
-              <div className="fq-3NavGroup">
-                <button type="button" onClick={() => step(-1)} className="fq-3GhostBtn">
-                  ← Poprzednie
-                </button>
-                <button type="button" onClick={() => step(1)} className="fq-3SolidBtn">
-                  Następne →
-                </button>
-              </div>
-              <Link href="/kontakt" className="fq-inlineLink">
+              <ArrowNav onPrev={() => step(-1)} onNext={() => step(1)} label="pytanie" position={{ index: idx, total: FAQ_ITEMS.length }} />
+              <Link href="/#kontakt" className="fq-inlineLink">
                 Zadaj własne pytanie →
               </Link>
             </div>
@@ -172,9 +267,9 @@ function IndexTypographic() {
       <div className="i4-container">
         <div className="fq-3bHeader">
           <p className="fq-eyebrow">FAQ</p>
-          <h1 id="fq-3b-title" className="fq-h1 fq-l3Title">
+          <h2 id="fq-3b-title" className="fq-h1 fq-l3Title">
             Masz pytania<span className="fq-acc">?</span>
-          </h1>
+          </h2>
         </div>
 
         <div className="fq-3bGrid">
@@ -200,7 +295,7 @@ function IndexTypographic() {
 
           <div id="fq-3b-panel" role="tabpanel" className="fq-3bStage">
             <div key={seq} className="fq-3bCurtain">
-              <h2 className="fq-3bStageQ">{current.question}</h2>
+              <h3 className="fq-3bStageQ">{current.question}</h3>
               <p className="fq-3bStageA">{current.answer}</p>
             </div>
 
@@ -216,7 +311,7 @@ function IndexTypographic() {
                   Następne →
                 </button>
               </div>
-              <Link href="/kontakt" className="fq-inlineLink">
+              <Link href="/#kontakt" className="fq-inlineLink">
                 Nie ma Twojego pytania? Napisz →
               </Link>
             </div>
@@ -240,11 +335,11 @@ function IndexHorizontalStage() {
         <div className="fq-3Top">
           <div>
             <p className="fq-eyebrow">FAQ</p>
-            <h1 id="fq-3c-title" className="fq-h1 fq-l3Title">
+            <h2 id="fq-3c-title" className="fq-h1 fq-l3Title">
               Zanim porozmawiamy<span className="fq-acc">.</span>
-            </h1>
+            </h2>
           </div>
-          <Link href="/kontakt" className="fq-inlineLink">
+          <Link href="/#kontakt" className="fq-inlineLink">
             Zadaj własne pytanie →
           </Link>
         </div>
@@ -271,7 +366,7 @@ function IndexHorizontalStage() {
 
         <div id="fq-3c-panel" role="tabpanel" className="fq-3cStage">
           <div key={seq} className={`fq-3cGlide ${dir > 0 ? "is-next" : "is-prev"}`}>
-            <h2 className="fq-3cStageQ">{current.question}</h2>
+            <h3 className="fq-3cStageQ">{current.question}</h3>
             <p className="fq-3cStageA">{current.answer}</p>
           </div>
 
@@ -289,14 +384,7 @@ function IndexHorizontalStage() {
               ))}
             </div>
 
-            <div className="fq-3NavGroup">
-              <button type="button" onClick={() => step(-1)} className="fq-3GhostBtn">
-                ← Poprzednie
-              </button>
-              <button type="button" onClick={() => step(1)} className="fq-3SolidBtn">
-                Następne →
-              </button>
-            </div>
+            <ArrowNav onPrev={() => step(-1)} onNext={() => step(1)} label="pytanie" position={{ index: idx, total: FAQ_ITEMS.length }} />
           </div>
         </div>
       </div>
@@ -320,9 +408,9 @@ function IndexDarkStage() {
         <div className="fq-3Top">
           <div>
             <p className="fq-eyebrow">FAQ</p>
-            <h1 id="fq-3d-title" className="fq-h1 fq-l3Title">
+            <h2 id="fq-3d-title" className="fq-h1 fq-l3Title">
               Zanim porozmawiamy<span className="fq-acc">.</span>
-            </h1>
+            </h2>
           </div>
           <p className="fq-l3Counter" aria-live="polite">
             {current.num} / {String(FAQ_ITEMS.length).padStart(2, "0")}
@@ -370,20 +458,13 @@ function IndexDarkStage() {
             </div>
 
             <div key={seq} className={`fq-3dSnap ${dir > 0 ? "is-down" : "is-up"}`}>
-              <h2 className="fq-3dQ">{current.question}</h2>
+              <h3 className="fq-3dQ">{current.question}</h3>
               <p className="fq-3dA">{current.answer}</p>
             </div>
 
             <div className="fq-3dFoot">
-              <div className="fq-3NavGroup">
-                <button type="button" onClick={() => step(-1)} className="fq-3DarkGhostBtn">
-                  ← Poprzednie
-                </button>
-                <button type="button" onClick={() => step(1)} className="fq-3DarkLightBtn">
-                  Następne →
-                </button>
-              </div>
-              <Link href="/kontakt" className="fq-inlineLink fq-inlineLinkDark">
+              <ArrowNav onPrev={() => step(-1)} onNext={() => step(1)} label="pytanie" position={{ index: idx, total: FAQ_ITEMS.length }} tone="inverse" />
+              <Link href="/#kontakt" className="fq-inlineLink fq-inlineLinkDark">
                 Zadaj własne pytanie →
               </Link>
             </div>
@@ -396,6 +477,7 @@ function IndexDarkStage() {
 
 /** Zbiorczy komponent Wersji 3 (Indeks) przełączający między 3A, 3B, 3C i 3D. */
 export function LayoutIndexVariants({ sub = "a" }: { sub?: FaqIndexSubId }) {
+  if (sub === "e") return <IndexOpenSplitAccordion />;
   if (sub === "b") return <IndexTypographic />;
   if (sub === "c") return <IndexHorizontalStage />;
   if (sub === "d") return <IndexDarkStage />;

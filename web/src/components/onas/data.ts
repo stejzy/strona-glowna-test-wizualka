@@ -20,14 +20,14 @@ export type TeamMember = {
   alt: string;
 };
 
-// TODO: przed publikacją podmień placeholdery [Nazwisko] oraz docelowe adresy profili LinkedIn i GitHub.
+// TODO: przed publikacją podmień docelowe adresy profili LinkedIn i GitHub.
 export const TEAM_MEMBERS: TeamMember[] = [
   {
     id: "kacper-ui",
     num: "01",
     name: "Kacper",
-    fullName: "Kacper [Nazwisko]",
-    role: "Strony i UI",
+    fullName: "Kacper Stasiak",
+    role: "Web Developer / Digital Marketing Specialist",
     scope: "Projektowanie i wdrażanie stron internetowych",
     shortScope: "Projektowanie i wdrażanie stron WWW",
     focus: "Architektura informacji, typografia, Next.js",
@@ -42,16 +42,16 @@ export const TEAM_MEMBERS: TeamMember[] = [
     formalBio: "Odpowiada za strukturę treści, projekt graficzny interfejsu oraz implementację warstwy wizualnej w\u00a0React i\u00a0Next.js. Zajmuje się konfiguracją SEO technicznego, dostosowaniem widoków do urządzeń mobilnych oraz optymalizacją czasu ładowania.",
     linkedin: "https://www.linkedin.com",
     github: "https://github.com",
-    photo: "/o-nas/ceo-1.jpg",
-    cutoutPhoto: "/o-nas/ceo-1.png",
-    alt: "Kacper — specjalista od stron internetowych i interfejsów w K3Flow",
+    photo: "/o-nas/kacper-1.jpg",
+    cutoutPhoto: "/o-nas/kacper-1.png",
+    alt: "Kacper Stasiak — Web Developer / Digital Marketing Specialist w K3Flow",
   },
   {
     id: "kacper-sklepy",
     num: "02",
     name: "Kacper",
-    fullName: "Kacper [Nazwisko]",
-    role: "Sklepy i Backend",
+    fullName: "Kacper Przybylski",
+    role: "Pomocnik Świętego Mikołaja",
     scope: "Budowa sklepów internetowych i logiki serwerowej",
     shortScope: "Sklepy WWW i logika serwerowa",
     focus: "E-commerce, płatności, integracje magazynowe",
@@ -67,16 +67,15 @@ export const TEAM_MEMBERS: TeamMember[] = [
     linkedin: "https://www.linkedin.com",
     github: "https://github.com",
     photo: "/o-nas/ceo-2.jpg",
-    // TODO: dodaj cutoutPhoto również dla ceo-3.png / ceo-4.png po wycięciu tła.
     cutoutPhoto: "/o-nas/ceo-2.png",
-    alt: "Kacper — inżynier odpowiedzialny za sklepy internetowe i backend w K3Flow",
+    alt: "Kacper Przybylski — Pomocnik Świętego Mikołaja w K3Flow",
   },
   {
     id: "kacper-ai",
     num: "03",
-    name: "Kacper",
-    fullName: "Kacper [Nazwisko]",
-    role: "Systemy rezerwacji i AI",
+    name: "Jakub",
+    fullName: "Jakub Cendalski",
+    role: "FullStack AI Engineer",
     scope: "Programowanie systemów rezerwacji i asystentów AI",
     shortScope: "Rezerwacje i asystenci AI",
     focus: "Kalendarze online, asystenci AI, logika domenowa",
@@ -91,15 +90,16 @@ export const TEAM_MEMBERS: TeamMember[] = [
     formalBio: "Projektuje i\u00a0programuje autorskie kalendarze rezerwacji online, reguły dostępności oraz powiadomienia. Wdraża asystentów AI obsługujących bazę wiedzy firmy i\u00a0powtarzalne zapytania.",
     linkedin: "https://www.linkedin.com",
     github: "https://github.com",
-    photo: "/o-nas/ceo-3.jpg",
-    alt: "Kacper — twórca systemów rezerwacji i asystentów AI w K3Flow",
+    photo: "/o-nas/kacper-3.jpg",
+    cutoutPhoto: "/o-nas/kacper-3.png",
+    alt: "Jakub Cendalski — FullStack AI Engineer w K3Flow",
   },
   {
     id: "kuba-auto",
     num: "04",
-    name: "Kuba",
-    fullName: "Kuba [Nazwisko]",
-    role: "Automatyzacje i Wdrożenia",
+    name: "Kacper",
+    fullName: "Kacper Witek",
+    role: "Luźny Ziomek",
     scope: "Integracje procesów, wdrożenia i utrzymanie serwerów",
     shortScope: "Integracje CRM, testy i wdrożenia",
     focus: "Procesy w tle, CRM, monitoring i wydajność",
@@ -115,7 +115,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     linkedin: "https://www.linkedin.com",
     github: "https://github.com",
     photo: "/o-nas/ceo-4.jpg",
-    alt: "Kuba — specjalista od automatyzacji i wdrożeń w K3Flow",
+    cutoutPhoto: "/o-nas/ceo-4.png",
+    alt: "Kacper Witek — Luźny Ziomek w K3Flow",
   },
 ];
 
@@ -137,11 +138,12 @@ export const STUDIO_PRINCIPLES = [
   },
 ] as const;
 
-export type OnasVariantId = "1" | "2" | "3" | "4" | "5" | "6" | "7";
+export type OnasVariantId = "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
 export type OnasNadolSubId = "a" | "b" | "c" | "d";
 export type OnasFlowSubId = "a" | "b" | "c" | "d";
 export type OnasRoadmapBorderSubId = "a" | "b";
 export type OnasTeamAnimSubId = "a" | "b" | "c";
+export type OnasGridHoverSubId = "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h";
 export type OnasRadius = "rounded" | "sharp";
 export type OnasGlow = "base" | "bright";
 export type OnasTone = "dark" | "light";
@@ -193,6 +195,18 @@ export const ONAS_VARIANTS: {
     short: "7 · Zespół + Rola",
     name: "7 · Małe szare portrety + rozszerzenie i opis obok",
     note: "Szare portrety na wspólnej linii dolnej: po najechaniu zdjęcie rośnie w górę w kolorze, a obok pojawia się opis i linki do profili.",
+  },
+  {
+    id: "8",
+    short: "8 · Paski",
+    name: "8 · Szare paski zespołu rozwijane po najechaniu",
+    note: "Cztery szare pionowe paski: po najechaniu zdjęcie nabiera koloru na niebieskim tle i rozwija się, gdy podpis się nie mieści. Imię, rola i „Zobacz szczegóły” z LinkedInem na dole.",
+  },
+  {
+    id: "9",
+    short: "9 · Siatka",
+    name: "9 · Siatka zespołu: wstęp, 4 osoby i „Zobacz więcej”",
+    note: "Siatka 3×2: pierwsza karta to tytuł i krótki wstęp, potem cztery osoby z imieniem, rolą i LinkedInem, a na końcu karta „Zobacz więcej o zespole”.",
   },
 ];
 
@@ -313,5 +327,61 @@ export const ONAS_V7_SUBS: {
     short: "7C · Rolka",
     name: "7C · Pionowa rolka nazwiska + miękkie wejście opisu",
     note: "Pionowa rolka nazwiska i miękkie wejście opisu.",
+  },
+];
+
+export const ONAS_V9_SUBS: {
+  id: OnasGridHoverSubId;
+  short: string;
+  name: string;
+  note: string;
+}[] = [
+  {
+    id: "a",
+    short: "9A · Radialny",
+    name: "9A · Radialny niebieski",
+    note: "Po najechaniu szare tło przechodzi w radialny niebieski: jaśniejszy środek za głową, ciemniejsze brzegi.",
+  },
+  {
+    id: "b",
+    short: "9B · Niebo",
+    name: "9B · Pionowy gradient od błękitu do głębokiego niebieskiego",
+    note: "Pionowe przejście od jasnego błękitu u góry do głębokiego niebieskiego na dole – jak niebo.",
+  },
+  {
+    id: "c",
+    short: "9C · Granat z poświatą",
+    name: "9C · Ciemny granat z niebieską poświatą za osobą",
+    note: "Ciemne, prawie czarne tło z niebieskim światłem tylko za osobą – mocny kontrast, osoba wychodzi do przodu.",
+  },
+  {
+    id: "d",
+    short: "9D · Zorza",
+    name: "9D · Niebieska zorza z turkusem i fioletem",
+    note: "Niebieska baza z miękkimi plamami turkusu (lewy górny róg) i fioletu (prawy dolny) – żywsza, bardziej kolorowa wersja.",
+  },
+  {
+    id: "e",
+    short: "9E · Skos z ziarnem",
+    name: "9E · Ukośny gradient z delikatnym ziarnem",
+    note: "Ukośne przejście od ciemniejszego niebieskiego do błękitu z delikatnym szumem, jak druk.",
+  },
+  {
+    id: "f",
+    short: "9F · Ziarno + mała poświata",
+    name: "9F · Skos z ziarnem i małą białą poświatą zza osoby",
+    note: "Jak 9E, a zza klatki piersiowej wychodzi biała poświata – mała: przewaga niebieskiego, biel tylko przy ramionach.",
+  },
+  {
+    id: "g",
+    short: "9G · Ziarno + średnia poświata",
+    name: "9G · Skos z ziarnem i średnią białą poświatą zza osoby",
+    note: "Jak 9E, a zza klatki piersiowej wychodzi biała poświata – średnia: biel i niebieski mniej więcej po równo.",
+  },
+  {
+    id: "h",
+    short: "9H · Ziarno + duża poświata",
+    name: "9H · Skos z ziarnem i dużą białą poświatą zza osoby",
+    note: "Jak 9E, a zza klatki piersiowej wychodzi biała poświata – duża: przewaga bieli, niebieski zostaje w górnych rogach.",
   },
 ];

@@ -9,7 +9,7 @@
   --jd-step: 70svh; /* ile przewijania przypada na jeden etap */
   --jd-ease: var(--i4-ease-move); /* łagodny start i koniec – jak przesuwanie zdjęć w inspiracji */
   --jd-line: var(--i4-line);
-  --jd-dim: var(--i4-dim);
+  --jd-dim: #697182; /* nieaktywne etapy: kontrast 4,9:1 na bieli (--i4-dim ma 2,6:1 – za blady dla tytułów) */
   position: relative;
   height: calc(100svh + (var(--jd-n) - 1) * var(--jd-step));
 }
@@ -77,15 +77,37 @@
 /* Lista etapów: aktywny ciemny, z pionową kreską z lewej i rozwiniętym opisem; pozostałe przygaszone. */
 .jd-list {
   --jd-pad: calc(22 * var(--i4-u)); /* wcięcie od kreski aktywnego etapu */
-  --jd-numw: max(30px, 34 * var(--i4-u)); /* kolumna numerów – opis wyrównany do nazwy etapu */
+  --jd-numw: max(24px, 26 * var(--i4-u)); /* kolumna numerów – opis wyrównany do nazwy etapu */
   margin: 0;
   padding: 0;
   list-style: none;
-  border-bottom: 1px solid var(--jd-line);
 }
-.jd-item {
+/* Wariant 2 · Bez cyfr: tytuł i opis zaczynają się tam, gdzie stał numer. */
+.jd[data-j="2"] .jd-list {
+  --jd-numw: 0px;
+}
+.jd[data-j="2"] .jd-num {
+  display: none;
+}
+/* Wiersze mają tło strony: przy zmianie etapu (JakDzialamy.tsx, FLIP) wiersz poniżej przykrywa opis, który się
+   odsłania albo gaśnie – tak jak wcześniej przycinała go rosnąca wysokość. */
+.jd-item,
+.jd-end {
   position: relative;
   border-top: 1px solid var(--jd-line);
+  background: var(--i4-bg, #fff);
+}
+/* Dolna linia listy – osobny wiersz, żeby jechała razem z resztą. Pod nią pas tła (poza układem), który
+   przykrywa opis ostatniego etapu, zanim wiersz dojedzie. */
+.jd-end::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 100svh;
+  background: inherit;
+  pointer-events: none;
 }
 .jd-item::before {
   content: "";
@@ -103,9 +125,15 @@
   transform: none;
 }
 
-.jd-btn {
+.jd-h {
+  margin: 0;
+  font: inherit;
+}
+.jd-row {
   display: flex;
   align-items: baseline;
+}
+.jd-btn {
   width: 100%;
   padding: clamp(10px, 2.1svh, 22 * var(--i4-u)) 0 clamp(10px, 2.1svh, 22 * var(--i4-u)) var(--jd-pad);
   border: 0;
@@ -127,11 +155,13 @@
   outline: var(--i4-focus-ring);
   outline-offset: -2px;
 }
+/* Numer: mały, blisko tytułu i w jego kolorze – czarny, a przy nieaktywnym etapie na desktopie szary (2026-12-22). */
 .jd-num {
   flex: none;
   width: var(--jd-numw);
-  font-size: max(11px, 12 * var(--i4-u));
+  font-size: max(13px, 14 * var(--i4-u));
   font-weight: 600;
+  line-height: 1;
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
 }
@@ -141,16 +171,27 @@
   font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
-/* Opis rozwija się płynnie (wysokość 0fr → 1fr), tekst wchodzi chwilę później. */
+/* Opis: zwinięty (0fr) albo rozwinięty (1fr) od razu – ruch robią wiersze (FLIP w JakDzialamy.tsx); tekst wchodzi
+   chwilę później. Zwijany opis (data-closing, na czas przejazdu) zostaje pod wierszem, nie zajmując miejsca,
+   i gaśnie przykrywany przez wiersz, który podjeżdża. */
 .jd-more {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.6s var(--jd-ease);
 }
 .jd-item[data-active="true"] .jd-more {
   grid-template-rows: 1fr;
+}
+@media (min-width: 901px) and (min-height: 561px) {
+  .jd-item[data-closing] .jd-more {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    grid-template-rows: 1fr;
+  }
 }
 .jd-moreIn {
   min-height: 0;
@@ -186,17 +227,14 @@
   border-radius: calc(20 * var(--i4-u));
   background: var(--i4-surface);
 }
-.jd-slide,
-.jd-media {
-  background:
-    radial-gradient(120% 90% at 85% 0%, rgb(255 255 255 / 16%), transparent 60%),
-    var(--jd-bg);
-  color: var(--jd-fg);
-}
 .jd-slide {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgb(255 255 255 / 16%), transparent 60%),
+    var(--jd-bg);
+  color: var(--jd-fg);
   transform: translateY(100%);
   transition: transform 1s var(--jd-ease);
 }
@@ -242,43 +280,7 @@
   transform: translateY(8%);
 }
 
-/* Delikatny gradient od dołu pod numerem i nazwą etapu (stoi w miejscu, nie jedzie z paralaksą), w odcieniu koloru
-   slajdu: na ciemnych i niebieskich (białe napisy) – ciemniejsza wersja tła, na jasnych (ciemne napisy) – jaśniejsza,
-   więc napisy zawsze mocniej odcinają się od tła. Na zdjęciu – półprzezroczysta ciemna wersja koloru etapu. */
-.jd-slide,
-.jd-media {
-  --jd-shade-c: color-mix(in srgb, var(--jd-bg) 62%, #000);
-}
-:is(.jd-slide, .jd-media)[data-tone="light"] {
-  --jd-shade-c: color-mix(in srgb, var(--jd-bg) 30%, #fff);
-}
-.jd-shade {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    to top,
-    var(--jd-shade-c) 0%,
-    color-mix(in srgb, var(--jd-shade-c) 45%, transparent) 30%,
-    transparent 58%
-  );
-}
-/* Na zdjęciu wyraźniej (2026-12-15: poprzedni, 70 % → 0 do połowy, ginął na ciemnym dole zdjęcia): granat
-   z czerni strony i odrobiny ciemnego niebieskiego #001dd5, mocny przy samym dole i łagodnie wygasający do ~75 %. */
-.jd-photo ~ .jd-shade {
-  --jd-navy: color-mix(in srgb, #0b0f19 78%, #001dd5);
-  background: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--jd-navy) 88%, transparent) 0%,
-    color-mix(in srgb, var(--jd-navy) 60%, transparent) 25%,
-    color-mix(in srgb, var(--jd-navy) 22%, transparent) 52%,
-    transparent 75%
-  );
-}
-.jd-onPhoto {
-  color: #fff;
-}
-
+/* Zastępnik bez zdjęcia: tylko podpis w rogu. */
 .jd-slideIn {
   position: absolute;
   inset: 0;
@@ -294,34 +296,14 @@
   text-transform: uppercase;
   opacity: 0.7;
 }
-.jd-big {
-  position: absolute;
-  left: calc(22 * var(--i4-u));
-  bottom: calc(6 * var(--i4-u));
-  font-family: var(--i4-font-head), system-ui, sans-serif;
-  font-size: calc(200 * var(--i4-u));
-  font-weight: 600;
-  line-height: 0.9;
-  letter-spacing: -0.06em;
-  opacity: 0.92;
-}
-.jd-cap {
-  position: absolute;
-  right: calc(28 * var(--i4-u));
-  bottom: calc(28 * var(--i4-u));
-  font-family: var(--i4-font-head), system-ui, sans-serif;
-  font-size: max(15px, 18 * var(--i4-u));
-  font-weight: 500;
-  opacity: 0.85;
-}
 
-/* Zastępnik w liście – tylko w układzie bez przyklejenia (niżej). */
-.jd-media {
+/* Telefon, wąskie okno albo bardzo niski ekran: bez przyklejenia – zamiast listy i zdjęć etapy z kropkowanym śladem
+   (Road.tsx). Zdjęcia nie pobierają się też – <picture> w JakDzialamy.tsx, z tym samym warunkiem. */
+.jd-road {
   display: none;
+  position: relative;
+  isolation: isolate;
 }
-
-/* Telefon, wąskie okno albo bardzo niski ekran: bez przyklejenia – etapy jeden pod drugim, każdy rozwinięty,
-   z własnym zastępnikiem zdjęcia nad opisem. */
 @media (max-width: 900px), (max-height: 560px) {
   .jd {
     height: auto;
@@ -339,56 +321,206 @@
     gap: 14px;
   }
   .jd-body {
+    display: none;
+  }
+  .jd-road {
     display: block;
   }
-  .jd-frame {
+}
+.jd-mTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 0;
+  font-family: var(--i4-font-head), system-ui, sans-serif;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.jd-mTitle .jd-num {
+  width: auto;
+}
+.jd-mText p {
+  max-width: 40ch;
+  margin: 8px 0 0;
+  color: var(--i4-muted);
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.jd-mScene {
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--i4-acc) 9%, #fff);
+}
+
+/* Scenki. */
+.jd-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.jd-scene text {
+  fill: #0b0f19;
+  font-size: 12px;
+  font-weight: 600;
+}
+.sc-paper {
+  fill: #fff;
+  filter: drop-shadow(0 3px 6px rgb(11 15 25 / 12%));
+}
+.sc-line {
+  fill: none;
+  stroke: #e6edf5;
+}
+.sc-ink {
+  fill: #0b0f19;
+}
+.sc-soft {
+  fill: #dfe6f0;
+}
+.sc-acc {
+  fill: #0a6aff;
+}
+.sc-mid {
+  opacity: 0.6;
+}
+.sc-low {
+  opacity: 0.3;
+}
+.sc-check {
+  fill: none;
+  stroke: #0a6aff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sc-onAcc {
+  stroke: #fff;
+}
+.sc-drop {
+  fill: rgb(10 106 255 / 10%);
+  stroke: #0a6aff;
+  stroke-width: 1.4;
+  stroke-dasharray: 4 3;
+}
+.sc-cursor {
+  fill: #0b0f19;
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+/* Etapy i kropkowany ślad w odstępach między nimi – w tle, pod tekstem i scenkami. */
+.jd-road ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jd-road li {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 96px;
+}
+.jd-road li:last-child {
+  margin-bottom: 0;
+}
+@media (min-width: 600px) {
+  .jd-road li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 280px);
+    gap: 32px;
+  }
+  /* Co drugi etap ma obrazek z lewej, a tekst z prawej. */
+  .jd-road li:nth-child(even) {
+    grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  }
+  .jd-road li:nth-child(even) .jd-mScene {
+    order: -1;
+  }
+}
+.jd-roadSvg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  overflow: visible;
+  pointer-events: none;
+}
+.jd-roadSvg path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.jd-roadBase,
+.jd-roadFill {
+  stroke: #d3dce8;
+  stroke-width: 3;
+  stroke-dasharray: 0.1 9;
+}
+.jd-roadFill {
+  stroke: #6ea6ff;
+}
+
+/* Pasek wariantów – tylko w podglądzie /proces. */
+.jd-bar {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 10px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  padding: 5px;
+  border: 1px solid rgb(11 15 25 / 8%);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 10px 30px -12px rgb(11 15 25 / 35%);
+  transform: translateX(-50%);
+}
+.jd-barGroup {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+}
+.jd-barLabel {
+  align-self: center;
+  padding: 0 4px 0 10px;
+  color: var(--i4-muted);
+  font-size: 12px;
+}
+@media (max-width: 480px) {
+  .jd-barLabel {
     display: none;
   }
-  .jd-item::before {
-    display: none;
+  .jd-bar .jd-barBtn {
+    padding: 0 8px;
+    font-size: 12px;
   }
-  .jd-list {
-    --jd-pad: 0px;
-  }
-  .jd-btn {
-    padding-block: 22px 14px;
-    color: var(--i4-ink);
-    cursor: default;
-  }
-  .jd-btn:hover {
-    color: var(--i4-ink);
-  }
-  .jd-more {
-    grid-template-rows: 1fr;
-  }
-  .jd-moreIn {
-    padding-left: 0;
-    padding-right: 0;
-  }
-  .jd-text {
-    margin-bottom: 26px;
-    opacity: 1;
-    transform: none;
-  }
-  .jd-media {
-    position: relative;
-    display: block;
-    overflow: hidden;
-    aspect-ratio: 16 / 10;
-    margin-bottom: 18px;
-    border-radius: 16px;
-  }
-  .jd-media .jd-slideIn {
-    padding: 16px;
-  }
-  .jd-media .jd-big {
-    left: 14px;
-    bottom: 4px;
-    font-size: clamp(72px, 24vw, 140px);
-  }
-  .jd-media .jd-cap {
-    display: none;
-  }
+}
+.jd-barBtn {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--i4-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.jd-barBtn:hover {
+  background: rgb(11 15 25 / 6%);
+}
+.jd-barBtn[aria-pressed="true"] {
+  background: var(--i4-ink);
+  color: #fff;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -397,18 +529,4 @@
     transition-duration: 0s !important;
     transition-delay: 0s !important;
   }
-}
-
-/* Wariant „samo zdjęcie” (data-bare, /proces): lista bez numerów etapów (opis wyrównany do nazwy),
-   na slajdzie tylko duża biała cyfra z prawej i jedyny gradient – czarny, od dołu. */
-.jd[data-bare] .jd-list {
-  --jd-numw: 0px;
-}
-.jd[data-bare] :is(.jd-slide, .jd-media) .jd-shade {
-  background: linear-gradient(to top, rgb(0 0 0 / 62%) 0%, rgb(0 0 0 / 28%) 30%, transparent 58%);
-}
-.jd[data-bare] :is(.jd-slide, .jd-media) .jd-big {
-  left: auto;
-  right: calc(22 * var(--i4-u));
-  color: #fff;
 }

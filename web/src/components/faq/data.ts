@@ -93,7 +93,7 @@ export const FAQ_ITEMS: FaqItem[] = [
 
 export type FaqLayoutId = "1" | "2" | "3" | "4" | "5";
 export type FaqBgId = "a" | "b" | "c" | "d" | "e";
-export type FaqIndexSubId = "a" | "b" | "c" | "d";
+export type FaqIndexSubId = "a" | "b" | "c" | "d" | "e";
 
 export const FAQ_INDEX_SUBS: {
   id: FaqIndexSubId;
@@ -124,6 +124,12 @@ export const FAQ_INDEX_SUBS: {
     short: "3D · Ciemny panel",
     name: "3D · Kontrastowy panel #0b0f19",
     note: "Jasna lista po lewej + bezramkowy głęboki panel K3Flow po prawej z paskiem postępu i płynnym przejściem.",
+  },
+  {
+    id: "e",
+    short: "3E · Split + akordeon",
+    name: "3E · Otwarty split, na wąskim ekranie akordeon",
+    note: "Na szerokim ekranie jak 3A. Gdy pytania i odpowiedź stoją jedno pod drugim (do 960 px), odpowiedź rozwija się pod klikniętym pytaniem – ponowne kliknięcie ją zwija.",
   },
 ];
 

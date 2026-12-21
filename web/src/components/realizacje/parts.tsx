@@ -34,6 +34,13 @@ export function Result({ project }: { project: Project }) {
 /** Napis linków do realizacji (przycisk, kursor-pigułka, „Zobacz…” w kartach) – wybierany w podglądzie. */
 export const MoreLabel = createContext<string>(SECTION.more);
 
+/** Przejście między realizacjami w Scenie (2026-12-20): „mac” – Cmd+Tab w macOS, „win” – Alt+Tab w Windows 11. */
+export type SwitchLook = "mac" | "win";
+export const SwitchLookContext = createContext<SwitchLook>("mac");
+
+/** Czy sekcja jest w podglądzie /realizacje – tylko tam pomoce do porównywania (np. notatka pomiaru w wariancie 6). */
+export const PreviewContext = createContext(false);
+
 /** Link ze strzałką (wzór .i4-arrowLink): napis stoi, strzałka przechyla się w ↗. */
 export function More({ project, label }: { project: Project; label?: string }) {
   const chosen = useContext(MoreLabel);

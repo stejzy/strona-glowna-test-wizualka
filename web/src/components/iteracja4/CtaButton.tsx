@@ -28,6 +28,37 @@ export function CtaArrow({ size = 20, back = false }: { size?: number; back?: bo
   );
 }
 
+type CtaLook = {
+  size?: "hero" | "header" | "page";
+  tone?: "primary" | "light";
+  /** Tylko do porównania w hero (wariant „Skos” z poświatą) – bazowo bez poświaty. */
+  glow?: boolean;
+  className?: string;
+};
+
+/** Wspólne atrybuty i wnętrze przycisku – ten sam wygląd w linku (CtaButton) i w przycisku formularza (CtaSubmit). */
+function ctaProps({ size = "hero", tone = "primary", glow = false, className }: CtaLook) {
+  return {
+    className: `i4-cta i4-ctaSkew${className ? ` ${className}` : ""}`,
+    "data-hover": glow ? undefined : "dim",
+    "data-size": size,
+    "data-tone": tone === "light" ? "light" : undefined,
+  };
+}
+
+function CtaInner({ label }: { label: string }) {
+  return (
+    <>
+      <span className="i4-skewMain">
+        <span className="i4-ctaLabel">{label}</span>
+      </span>
+      <span className="i4-skewTile" aria-hidden="true">
+        <CtaArrow />
+      </span>
+    </>
+  );
+}
+
 export function CtaButton({
   label = CTA_LABEL,
   href = CONTACT_HREF,
@@ -38,26 +69,22 @@ export function CtaButton({
 }: {
   label?: string;
   href?: string;
-  size?: "hero" | "header" | "page";
-  tone?: "primary" | "light";
-  /** Tylko do porównania w hero (wariant „Skos” z poświatą) – bazowo bez poświaty. */
-  glow?: boolean;
-  className?: string;
-}) {
+} & CtaLook) {
   return (
-    <Link
-      href={href}
-      className={`i4-cta i4-ctaSkew${className ? ` ${className}` : ""}`}
-      data-hover={glow ? undefined : "dim"}
-      data-size={size}
-      data-tone={tone === "light" ? "light" : undefined}
-    >
-      <span className="i4-skewMain">
-        <span className="i4-ctaLabel">{label}</span>
-      </span>
-      <span className="i4-skewTile" aria-hidden="true">
-        <CtaArrow />
-      </span>
+    <Link href={href} {...ctaProps({ size, tone, glow, className })}>
+      <CtaInner label={label} />
     </Link>
+  );
+}
+
+/**
+ * Ten sam przycisk główny jako <button type="submit"> – do formularzy (2026-12-21: „Wyślij wiadomość” w sekcji
+ * Kontakt). Domyślnie rozmiar „page”.
+ */
+export function CtaSubmit({ label, size = "page", ...look }: { label: string } & CtaLook) {
+  return (
+    <button type="submit" {...ctaProps({ size, ...look })}>
+      <CtaInner label={label} />
+    </button>
   );
 }

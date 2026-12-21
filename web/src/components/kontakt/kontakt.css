@@ -1,5 +1,6 @@
 /*
- * Sekcja Kontakt (/kontakt) – 3 warianty spójne z identyfikacją K3Flow iteracji 4.
+ * Sekcja Kontakt (KontaktSection – na „/” pod FAQ i w podglądzie /kontakt) – warianty spójne z identyfikacją K3Flow
+ * iteracji 4.
  * Korzysta ze zmiennych .i4-root (--i4-bg, --i4-ink, --i4-muted, --i4-acc, --i4-font-head, --i4-font-body, --i4-u).
  */
 
@@ -22,10 +23,17 @@
   flex-direction: column;
 }
 
-.k4-main {
+.k4-main,
+.k4-previewMain {
   flex: 1;
   display: flex;
   flex-direction: column;
+}
+
+/* .k4-head – zwykły blok z [data-head] (wspólne wejście nagłówków) wokół tytułu i opisu; musi mieć własne pudełko
+   (nie display: contents), bo wejście startuje, gdy obserwator zobaczy je w ekranie. */
+.k4-head {
+  display: block;
 }
 
 .k4-acc {
@@ -54,74 +62,6 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-}
-
-.k4-copyBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 34px;
-  min-height: 34px;
-  padding: 0 9px;
-  border: 1px solid #cdd8e8;
-  border-radius: 999px;
-  background: #f5f8fc;
-  color: #3a4559;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, padding 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.k4-copyIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-}
-.k4-copyReveal {
-  display: inline-grid;
-  grid-template-columns: 0fr;
-  opacity: 0;
-  transition: grid-template-columns 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, margin-left 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.k4-copyText {
-  overflow: hidden;
-  white-space: nowrap;
-}
-.k4-copyBtn:hover,
-.k4-copyBtn:focus-visible,
-.k4-copyBtn.is-copied {
-  padding: 0 12px 0 10px;
-  border-color: var(--i4-acc);
-  color: #0756d6;
-  background: #eef5ff;
-}
-.k4-copyBtn:hover .k4-copyReveal,
-.k4-copyBtn:focus-visible .k4-copyReveal,
-.k4-copyBtn.is-copied .k4-copyReveal {
-  grid-template-columns: 1fr;
-  opacity: 1;
-  margin-left: 7px;
-}
-.k4-copyBtnDark {
-  border-color: rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.05);
-  color: #b7c4d8;
-}
-.k4-copyBtnDark:hover,
-.k4-copyBtnDark:focus-visible,
-.k4-copyBtnDark.is-copied {
-  border-color: #4d94ff;
-  background: rgba(10, 106, 255, 0.18);
-  color: #ffffff;
-}
-.k4-copyBtn.is-copied {
-  border-color: #22c55e;
-}
-.k4-copyBtnDark.is-copied {
-  border-color: #22c55e;
-  background: rgba(34, 197, 94, 0.16);
-  color: #dcfce7;
 }
 
 .k4-status {
@@ -397,6 +337,10 @@
   align-items: center;
   gap: 18px 24px;
   padding-top: 4px;
+}
+/* Przycisk główny z systemu (CtaSubmit) – odstęp daje formularz, nie domyślny margines przycisku z hero. */
+.k4-submitRow .i4-cta {
+  margin-top: 0;
 }
 
 .k4-responseHint {
@@ -846,9 +790,6 @@
   font-size: 15px;
   color: #cbd5e6;
 }
-.k4-v1b .k4-copyBtnDark {
-  border-radius: 4px;
-}
 
 .k4-v1bRight {
   padding: clamp(28px, 4.2svh, 52px) clamp(20px, 3vw, 44px);
@@ -1172,6 +1113,10 @@
   flex: 1;
   background: #ffffff;
   color: var(--i4-ink);
+  padding-bottom: clamp(64px, 8svh, 104px);
+}
+/* W podglądzie /kontakt – miejsce na przypięty przełącznik wariantów. */
+.k4-page .k4-v2 {
   padding-bottom: clamp(132px, 13svh, 168px);
 }
 
@@ -1243,11 +1188,6 @@
   color: #4b5568;
 }
 
-.k4-v2Squares {
-  width: 11px;
-  height: 11px;
-  background: linear-gradient(90deg, var(--i4-acc) 45%, transparent 45%, transparent 55%, #0b0f19 55%);
-}
 
 .k4-v2Links {
   display: flex;
@@ -1285,7 +1225,10 @@
 
 /* Wersja 4 · Najlepsze – powiększone bloki kontaktu */
 .k4-v2Refined .k4-v2InfoBlocks {
-  gap: 28px 36px;
+  /* Kolumny dopasowane do treści – „Poniedziałek – Piątek” zawsze w jednej linii (2026-12-21). */
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 28px clamp(24px, 3vw, 56px);
   padding-top: 32px;
 }
 
@@ -1295,10 +1238,6 @@
   gap: 9px;
 }
 
-.k4-v2Refined .k4-v2Squares {
-  width: 13px;
-  height: 13px;
-}
 
 .k4-v2Refined .k4-v2Links {
   gap: 12px;
@@ -1318,6 +1257,7 @@
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.4;
+  white-space: nowrap;
 }
 
 .k4-v2Right {
@@ -1327,6 +1267,18 @@
 .k4-v2Form {
   max-width: 560px;
   gap: 22px;
+}
+
+/* E-mail i telefon obok siebie (2026-12-21, oba wymagane); na wąskim ekranie jedno pod drugim. */
+.k4-fieldPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 24px;
+}
+@media (max-width: 600px) {
+  .k4-fieldPair {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ---------- 2A · Znak K3Flow w tle + zwijany pasek strojenia ---------- */
@@ -1948,15 +1900,53 @@
     padding-inline: 0;
   }
 
+  /* 4 · Najlepsze, jedna kolumna (tablet): bloki kontaktu w dwóch równych kolumnach, wyrównanych
+     z polami „E-mail / Telefon” formularza, który zajmuje całą szerokość (2026-12-21). */
+  .k4-v2Refined .k4-v2InfoBlocks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 24px;
+  }
+  .k4-v2Refined .k4-v2Form {
+    max-width: none;
+  }
+
   .k4-switchNote {
     display: none;
   }
 }
 
 @media (max-width: 600px) {
-  .k4-v1FieldRow,
-  .k4-v2InfoBlocks {
+  .k4-v1FieldRow {
     grid-template-columns: 1fr;
+  }
+
+  /* Bloki kontaktu i godzin obok siebie także na telefonie – mniejsze napisy (2026-12-21). */
+  .k4-v2InfoBlocks,
+  .k4-v2Refined .k4-v2InfoBlocks {
+    gap: 20px 16px;
+  }
+  /* Telefon: kolumny wg treści, rozsunięte na całą szerokość (e-mail przy lewej, godziny przy prawej krawędzi). */
+  .k4-v2Refined .k4-v2InfoBlocks {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+  }
+  .k4-v2BlockHead,
+  .k4-v2Refined .k4-v2BlockHead {
+    margin-bottom: 10px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .k4-v2Links,
+  .k4-v2Refined .k4-v2Links {
+    gap: 8px;
+  }
+  .k4-v2Link,
+  .k4-v2Refined .k4-v2Link {
+    font-size: 15px;
+  }
+  .k4-v2Meta,
+  .k4-v2Refined .k4-v2Meta {
+    font-size: 15px;
   }
 
   .k4-btnPrimary,
@@ -2002,7 +1992,10 @@
 @media (prefers-reduced-motion: reduce) {
   .k4-page *,
   .k4-page *::before,
-  .k4-page *::after {
+  .k4-page *::after,
+  .k4-stage *,
+  .k4-stage *::before,
+  .k4-stage *::after {
     transition: none !important;
     animation: none !important;
   }

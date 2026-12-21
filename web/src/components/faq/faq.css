@@ -40,6 +40,22 @@
   color: var(--i4-acc);
 }
 
+/* Podgląd /faq: <main> z sekcją i przełącznikiem rozciąga się na resztę ekranu pod nagłówkiem (jak wcześniej stage). */
+.fq-previewMain {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Na „/” (2026-12-20): FAQ to kolejna sekcja strony – wspólny odstęp sekcji nad nią, a że jest ostatnia, także pod nią
+   (w podglądzie dół trzyma miejsce na pasek przełączników). */
+.i4-site .fq-stage .fq-sec {
+  padding-top: var(--i4-section-space);
+}
+.i4-site .fq-main {
+  padding-bottom: var(--i4-section-space);
+}
+
 /* =========================================================
    Niezależne warstwy tła / animacji (A–E)
    ========================================================= */
@@ -616,6 +632,15 @@
   border-bottom: 1px solid #dfe7f2;
 }
 
+/* Nagłówek 3A: w kodzie tytuł pierwszy (wejście nagłówków data-head), „FAQ” wyświetlane nad nim. */
+.fq-3Head {
+  display: flex;
+  flex-direction: column;
+}
+.fq-3Head .fq-eyebrow {
+  order: -1;
+}
+
 .fq-l3Title {
   font-size: clamp(38px, 4.4vw, 64px);
 }
@@ -628,47 +653,12 @@
   color: #5b677c;
 }
 
-/* Wspólne przyciski nawigacji między pytaniami (wyraźny kontrast) */
+/* Grupa nawigacji między pytaniami. Od 2026-12-21 w 3A, 3C, 3D i 3E stoją tu okrągłe strzałki (ArrowNav,
+   style w iteracja4.css); w 3B zostały linki tekstowe (.fq-3LinkNav). */
 .fq-3NavGroup {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-}
-
-.fq-3GhostBtn {
-  min-height: 42px;
-  padding: 0 16px;
-  border: 1px solid #cdd8e8;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #0b0f19;
-  font-family: var(--i4-font-body), system-ui, sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
-}
-.fq-3GhostBtn:hover {
-  border-color: #0b0f19;
-}
-
-.fq-3SolidBtn {
-  min-height: 42px;
-  padding: 0 18px;
-  border: 1px solid #0b0f19;
-  border-radius: 999px;
-  background: #0b0f19;
-  color: #ffffff;
-  font-family: var(--i4-font-body), system-ui, sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
-}
-.fq-3SolidBtn:hover {
-  border-color: #0862ec;
-  background: #0862ec;
-  color: #ffffff;
 }
 
 .fq-3Foot {
@@ -814,6 +804,157 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* ---------- 3E · Otwarty split, na wąskim ekranie akordeon (2026-12-20) ----------
+   Reszta wyglądu z 3A (te same klasy fq-3a…). Na szerokim ekranie odpowiedzi pod pytaniami, ikona i dolny link listy
+   są schowane; każde pytanie siedzi w wierszu fq-3eRow, więc ostatnią kreskę listy zdejmuje wiersz, nie przycisk. */
+.fq-3eRow:not(:last-of-type) .fq-3aItem {
+  border-bottom: 1px solid #ebf0f7;
+}
+.fq-3eRow:last-of-type .fq-3aItem {
+  border-bottom: 0;
+}
+.fq-3eDrop,
+.fq-3eIcon,
+.fq-3e .fq-3aList .fq-3eAsk {
+  display: none;
+}
+/* Link „Zadaj własne pytanie” – wygląd jak linki ze strzałką w innych sekcjach (np. „Zobacz realizację”), ruch
+   i kolor na hover z .i4-arrowLink. W scenie z prawej (stopka sceny: nawigacja z lewej, link z prawej). */
+.fq-3eLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--i4-ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.fq-3eStageAsk {
+  margin-left: auto;
+}
+.fq-3e .fq-3aItem {
+  width: 100%;
+}
+
+@media (max-width: 960px) {
+  /* Scena, licznik i szyna znikają – zostaje lista, w której odpowiedź rozwija się pod pytaniem. */
+  .fq-3eStage,
+  .fq-3e .fq-l3Counter,
+  .fq-3e .fq-3aRail {
+    display: none;
+  }
+  .fq-3e .fq-3aList {
+    padding: 8px 0 0;
+  }
+  .fq-3eRow {
+    border-bottom: 1px solid #ebf0f7;
+  }
+  .fq-3eRow .fq-3aItem,
+  .fq-3eRow:not(:last-of-type) .fq-3aItem {
+    border-bottom: 0;
+  }
+  /* Bez przesunięcia aktywnego pytania z 3A – tu wyróżnia się rozwinięte: ciemny tekst, niebieski numer. */
+  .fq-3e .fq-3aItem {
+    grid-template-columns: 32px minmax(0, 1fr) 20px;
+    min-height: 56px;
+    padding: 16px 0;
+    color: #5b677c;
+  }
+  .fq-3e .fq-3aItem.is-active {
+    padding-left: 0;
+  }
+  .fq-3e .fq-3aItem.is-active .fq-3aNum {
+    color: #8b97ad;
+  }
+  .fq-3eRow.is-open .fq-3aItem {
+    color: var(--i4-ink);
+  }
+  .fq-3eRow.is-open .fq-3aItem .fq-3aNum {
+    color: var(--i4-acc);
+  }
+  .fq-3e .fq-3aQ {
+    font-size: 17px;
+  }
+
+  /* Plus, który po rozwinięciu obraca się w minus. */
+  .fq-3eIcon {
+    position: relative;
+    display: block;
+    align-self: center;
+    width: 20px;
+    height: 20px;
+  }
+  .fq-3eIcon::before,
+  .fq-3eIcon::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 3px;
+    right: 3px;
+    height: 1.5px;
+    margin-top: -0.75px;
+    border-radius: 1px;
+    background: currentColor;
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .fq-3eIcon::after {
+    transform: rotate(90deg);
+  }
+  .fq-3eRow.is-open .fq-3eIcon::after {
+    transform: rotate(0deg);
+  }
+  .fq-3eRow.is-open .fq-3eIcon {
+    color: var(--i4-acc);
+  }
+
+  /* Rozwijanie: wysokość 0fr → 1fr (płynnie, bez mierzenia w JS), tekst wjeżdża lekko z góry. */
+  .fq-3eDrop {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .fq-3eRow.is-open .fq-3eDrop {
+    grid-template-rows: 1fr;
+  }
+  .fq-3eDropIn {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .fq-3eA {
+    margin: 0;
+    padding: 0 28px 22px 44px; /* wyrównane do tekstu pytania (numer 32 px + odstęp 12 px) */
+    max-width: 60ch;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--i4-muted);
+    opacity: 0;
+    translate: 0 -8px;
+    transition:
+      opacity 0.3s ease,
+      translate 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .fq-3eRow.is-open .fq-3eA {
+    opacity: 1;
+    translate: none;
+    transition-delay: 0.06s;
+  }
+
+  /* link pod listą, z prawej */
+  .fq-3e .fq-3aList .fq-3eAsk {
+    display: inline-flex;
+    align-self: flex-end;
+    margin-top: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .fq-3eA {
+    padding-left: 0; /* na telefonie odpowiedź na całą szerokość, pod numerem */
+    padding-right: 0;
   }
 }
 
@@ -1204,42 +1345,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px 20px;
-}
-
-.fq-3DarkGhostBtn {
-  min-height: 42px;
-  padding: 0 16px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 999px;
-  background: transparent;
-  color: #f7f9fc;
-  font-family: var(--i4-font-body), system-ui, sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
-}
-.fq-3DarkGhostBtn:hover {
-  border-color: rgba(255, 255, 255, 0.5);
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.fq-3DarkLightBtn {
-  min-height: 42px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #0b0f19;
-  font-family: var(--i4-font-body), system-ui, sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.16s ease, color 0.16s ease;
-}
-.fq-3DarkLightBtn:hover {
-  background: #0862ec;
-  color: #ffffff;
 }
 
 @keyframes fq-snap-down {
@@ -1827,7 +1932,10 @@
 @media (prefers-reduced-motion: reduce) {
   .fq-page *,
   .fq-page *::before,
-  .fq-page *::after {
+  .fq-page *::after,
+  .fq-stage *,
+  .fq-stage *::before,
+  .fq-stage *::after {
     animation: none !important;
     transition: none !important;
   }

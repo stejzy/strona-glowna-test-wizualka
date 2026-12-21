@@ -537,7 +537,7 @@
 .rz-stageWrap {
   display: grid;
   grid-template-columns: minmax(200px, 2.4fr) minmax(0, 9.6fr);
-  gap: calc(24 * var(--i4-u)) calc(32 * var(--i4-u));
+  gap: calc(16 * var(--i4-u)) calc(32 * var(--i4-u));
 }
 /* Lewa kolumna rozciąga się na wysokość sceny; lista w niej jest przyklejona, więc przy przewijaniu zjeżdża w dół,
    aż jej dół dojdzie do dołu sceny (dalej jedzie razem z sekcją). */
@@ -554,11 +554,20 @@
   padding: 0;
   list-style: none;
 }
-/* Wariant 6: lista nie wpływa na wysokość wiersza (liczy ją scena), pozycje, które się nie mieszczą, są ucięte. */
+/* Wariant 6: lista zajmuje lewą kolumnę obok sceny i opisu pod nią. Scena wypełnia całe miejsce nad opisem (1fr), więc
+   opis kończy się równo z listą – także na niskich ekranach, gdzie lista jest dłuższa. Gdy na ekranie jest więcej
+   miejsca, scena rośnie dalej, najwyżej do swojej naturalnej wysokości (--rz-stage-h z variants.tsx). */
 @media (min-width: 901px) {
+  .rz-stageWrap[data-fill] {
+    grid-template-rows: 1fr auto;
+  }
+  .rz-stageWrap[data-fill] .rz-stage {
+    aspect-ratio: auto;
+    min-height: min(var(--rz-stage-h, 35vw), var(--rz-stage-fit));
+    max-height: none;
+  }
   .rz-stageWrap[data-fill] .rz-stageSide {
-    contain: size;
-    overflow: hidden;
+    grid-row: 1 / span 2;
   }
   .rz-stageWrap[data-fill] .rz-stageList {
     position: static;
@@ -575,10 +584,10 @@
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-}
+} /* najechanie: niebieski napis i strzałka ↗ – wspólny .i4-arrowLink (iteracja4.css) */
 .rz-fitNote {
   grid-column: 1;
-  grid-row: 2;
+  grid-row: 3;
   align-self: start;
   margin: 0;
   padding: 10px 12px;
@@ -601,7 +610,7 @@
   border: 0;
   border-radius: 12px;
   background: none;
-  color: var(--i4-dim);
+  color: var(--i4-muted); /* 2026-12-22: było --i4-dim, za blade do czytania (2,6:1) */
   font: inherit;
   font-size: max(15px, 16 * var(--i4-u));
   font-weight: 600;
@@ -609,12 +618,15 @@
   cursor: pointer;
   transition: color var(--i4-t-fast) var(--i4-ease-out), background-color var(--i4-t-fast) var(--i4-ease-out);
 }
+/* Najechanie (2026-12-20): szare tło i ciemny tekst – tak, jak dotąd wyglądała wybrana pozycja. Wybrana (aktywna)
+   to czarna pigułka z białym tekstem, jak wybrane przyciski w systemie. Scenę zmienia tylko kliknięcie. */
 .rz-stageBtn:hover {
-  color: var(--i4-muted);
-}
-.rz-stageBtn[aria-pressed="true"] {
   background: var(--i4-surface);
   color: var(--i4-ink);
+}
+.rz-stageBtn[aria-pressed="true"] {
+  background: var(--i4-ink);
+  color: #fff;
 }
 /* Numer realizacji (01, 02…) zamiast kolorowego kwadracika – aktywny w kolorze akcentu. */
 .rz-stageBtn i {
@@ -625,16 +637,74 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
-  color: var(--i4-dim);
+  color: var(--i4-muted);
   transition: color var(--i4-t-fast) var(--i4-ease-out);
 }
+.rz-stageBtn:hover i {
+  color: var(--i4-acc);
+}
 .rz-stageBtn[aria-pressed="true"] i {
+  color: rgb(255 255 255 / 60%);
+}
+/* Wygląd wybranej pozycji – 5 wariantów do wyboru na /realizacje (data-active na sekcji, 2026-12-20). Wariant 1
+   (czarna pigułka) to reguły wyżej; tu pozostałe. Strzałka (.rz-stageBtnGo) widoczna tylko w wariancie 5 – stoi
+   w miejscu numeru, żeby nie zabierać miejsca nazwie (w wąskiej kolumnie łamałaby ją na dwie linie). */
+.rz-stageBtnGo {
+  display: none;
+  flex: none;
+  order: -1;
+  width: 1.04em; /* jak szerokość numeru (16–17 px) – nazwa nie przesuwa się i nie łamie */
+  color: var(--i4-acc);
+}
+.rz[data-active="2"] .rz-stageBtn[aria-pressed="true"] {
+  background: var(--i4-surface);
+  box-shadow: inset 3px 0 0 var(--i4-acc);
+  color: var(--i4-ink);
+}
+.rz[data-active="3"] .rz-stageBtn[aria-pressed="true"] {
+  background: rgb(10 106 255 / 8%);
+  color: var(--i4-acc);
+}
+.rz[data-active="4"] .rz-stageBtn[aria-pressed="true"] {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px var(--i4-line),
+    0 6px 18px -8px rgb(11 15 25 / 22%);
+  color: var(--i4-ink);
+}
+.rz[data-active="5"] .rz-stageBtn[aria-pressed="true"] {
+  background: none;
+  color: var(--i4-ink);
+}
+.rz[data-active="5"] .rz-stageBtn[aria-pressed="true"] i {
+  display: none;
+}
+.rz[data-active="5"] .rz-stageBtn[aria-pressed="true"] .rz-stageBtnGo {
+  display: flex;
+  animation: rz-stageGoIn var(--i4-t-base) var(--i4-ease-out);
+}
+@keyframes rz-stageGoIn {
+  from {
+    opacity: 0;
+    translate: -6px 0;
+  }
+}
+/* 6 (domyślny, 2026-12-20): czarna pigułka jak w 1, tylko numer niebieski. */
+.rz:is([data-active="2"], [data-active="3"], [data-active="4"], [data-active="5"], [data-active="6"]) .rz-stageBtn[aria-pressed="true"] i {
   color: var(--i4-acc);
 }
 .rz-stage {
   position: relative;
   display: block;
+  width: 100%;
   aspect-ratio: 16 / 7.8;
+  /* Cała sekcja – od tytułu po przycisk pod sceną – ma się zmieścić na ekranie (2026-12-22): wysokość okna bez odstępu
+     sekcji, tytułu, odstępów i opisu pod sceną (ok. 80 px) oraz 24 px luzu na dole. */
+  --rz-stage-fit: max(
+    300px,
+    100svh - var(--i4-section-space) - clamp(36px, 4.4vw, 64 * var(--i4-u)) - var(--i4-head-gap) - 96 * var(--i4-u) - 24px
+  );
+  max-height: var(--rz-stage-fit);
   overflow: hidden;
   border-radius: var(--rz-r);
   background:
@@ -663,9 +733,14 @@
   width: min(100cqw, 100cqh * 16 / 11);
   translate: -0.1% -7.85%; /* zmierzone z przechylonym telefonem (2026-12-19) */
 }
+/* Rysunek zajmuje tylko ok. 80% wysokości swojej ramki 16:11, więc na scenie ramka może z niej wystawać – makieta jest
+   większa, a wolny pas nad i pod nią mniejszy (2026-12-22). */
+.rz-stageWrap .rz-stageSlide .rz-devices {
+  width: min(104cqw, 100cqh * 16 / 11 * 1.17);
+}
 /* Telefon w Scenie lekko przechylony na zewnątrz (2026-12-19, mniej niż w wariancie 7) – odsłania więcej ekranu
    laptopa; obrót wokół dolnej krawędzi. */
-.rz-stageWrap .rz-phone {
+:is(.rz-stageWrap, .rz-swipe) .rz-phone {
   right: 0%;
   bottom: 2.5%;
   rotate: 5deg;
@@ -777,6 +852,113 @@
   right: 0;
   translate: none;
 }
+/* Alt+Tab z Windows 11 (przejście „Windows”, data-look="win", 2026-12-20): ciemny akrylowy panel na środku ekranu,
+   w nim miniatury okien realizacji z ikoną i nazwą nad każdą; wybraną otacza biała zaokrąglona ramka. Panel
+   pojawia się prawie od razu (jak w Windows – bez powiększania), po puszczeniu okno wychodzi na wierzch z dołu. */
+.rz-alttab {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  font-size: 1cqw;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 90ms linear;
+}
+.rz-devices[data-switching] .rz-alttab {
+  opacity: 1;
+}
+.rz-alttabBar {
+  /* Jak w Windows 11 (2026-12-20): najwyżej 5 miniatur w rzędzie, reszta w kolejnych rzędach, ostatni wyśrodkowany.
+     Szerokość miniatury liczona z liczby kolumn (do 5), więc przy wielu realizacjach (wariant 6) nie maleje dalej. */
+  --cols: min(var(--n), 5);
+  --tw: min(17em, calc(70em / var(--cols)));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35em;
+  box-sizing: border-box;
+  max-width: min(92%, calc(var(--cols) * var(--tw) + (var(--cols) - 1) * 0.35em + 1.8em));
+  margin: 0;
+  padding: 0.9em;
+  list-style: none;
+  border-radius: 0.8em;
+  background: rgb(32 32 32 / 82%);
+  backdrop-filter: blur(2em) saturate(1.25);
+  box-shadow:
+    0 1.4em 3em -0.6em rgb(0 0 0 / 50%),
+    inset 0 0 0 1px rgb(255 255 255 / 9%);
+  color: #fff;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+.rz-alttabBar li {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  width: var(--tw);
+  padding: 0.45em 0.45em 0.55em;
+  border-radius: 0.7em;
+  box-shadow: inset 0 0 0 0.18em transparent;
+}
+.rz-alttabBar li[data-on] {
+  background: rgb(255 255 255 / 6%);
+  box-shadow: inset 0 0 0 0.2em #fff;
+}
+.rz-alttabTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  min-width: 0;
+  padding: 0 0.15em;
+  font-size: min(1em, calc(var(--tw) / 11));
+  line-height: 1.2;
+}
+.rz-alttabTitle i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.35em;
+  height: 1.35em;
+  border-radius: 0.3em;
+  background: var(--rz-c);
+  color: var(--rz-on);
+  font-size: 1em;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+}
+.rz-alttabTitle span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Miniatura: ten sam szkic strony co na ekranie laptopa, tylko w skali (ekran laptopa ma ok. 81cqw szerokości,
+   szkic liczy się w em – font-size miniatury przeskalowuje go w całości). */
+.rz-alttabThumb {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 0.35em;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 8%);
+}
+.rz-alttabThumb .rz-screen {
+  font-size: calc(var(--tw) / 81);
+  pointer-events: none;
+}
+/* Okno wybranej realizacji wychodzi na wierzch jak w Windows 11: krótko, z lekkiego pomniejszenia i z dołu. */
+.rz-devices[data-look="win"] .rz-win[data-on] > .rz-screen > * {
+  animation: rz-winInWin 240ms cubic-bezier(0, 0, 0, 1);
+}
+@keyframes rz-winInWin {
+  from {
+    opacity: 0;
+    scale: 0.95;
+    translate: 0 1.6em;
+  }
+}
 /* Telefon – karty realizacji w rzędzie; przy przełączaniu ekran zmniejsza się do karty (.rz-pZoom), rząd jedzie
    w bok do wybranej (.rz-pStrip, z opóźnieniem – najpierw zmniejszenie), po przełączeniu karta wraca na cały ekran. */
 .rz-island {
@@ -824,6 +1006,17 @@
   left: 24px;
   color: var(--i4-muted);
 }
+/* Na dużej scenie makieta sięga prawie do rogu – podpis zastępnika w wąskiej kolumnie obok laptopa. */
+.rz-stage .rz-stageTag {
+  top: 16px;
+  left: 16px;
+  align-items: flex-start;
+  width: min-content;
+  line-height: 1.3;
+}
+.rz-stage .rz-stageTag svg {
+  flex: none;
+}
 /* Kursor nad sceną (pozycja z useFollow: --rz-x, --rz-y): wygląd to przycisk skośny w rozmiarze nagłówka
    (iteracja4.css, .i4-ctaSkew[data-size="header"]) – tu tylko pozycja, pojawianie się i lekki cień. */
 .rz-cursor.i4-cta {
@@ -841,6 +1034,10 @@
   opacity: 0;
   scale: 0.6;
   transition: opacity var(--i4-t-fast) var(--i4-ease-out), scale var(--i4-t-base) var(--i4-ease-out);
+}
+/* Przyciski na scenie widać tylko po najechaniu, więc od razu stoją jak przycisk najechany: skos „\” (2026-12-22). */
+:is(.rz-cursor, .rz-dimBtn).i4-cta.i4-ctaSkew {
+  --i4-tilt: 12deg;
 }
 .rz-stage:hover .rz-cursor {
   opacity: 1;
@@ -903,19 +1100,15 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
-  gap: 0 32px;
+  gap: 0 24px;
   animation: rz-in var(--i4-t-base) var(--i4-ease-out);
 }
-.rz-stageCopy .rz-chip {
-  grid-column: 1;
-}
-.rz-stageCopy .rz-name,
-.rz-stageCopy .rz-text {
+/* Rodzaj realizacji, nazwa i opis jeden pod drugim; przycisk po prawej, na dole. */
+.rz-stageCopy :is(.rz-chip, .rz-name, .rz-text) {
   grid-column: 1;
 }
 .rz-stageCopy .rz-stageGo {
-  grid-column: 2;
-  grid-row: 1 / span 3;
+  grid-area: 1 / 2 / span 3;
   align-self: end;
 }
 .rz-stageCopy .rz-chip,
@@ -923,9 +1116,97 @@
   color: var(--i4-muted);
   opacity: 1;
 }
+/* Opis realizacji jest tylko podpisem wizualizacji (2026-12-22): mała nazwa, ciasne odstępy, zdanie w jednym wierszu,
+   gdy jest miejsce. To samo na telefonie (StageSwipe). */
+:is(.rz-stageCopy, .rz-swipeCopy) .rz-chip {
+  margin-bottom: 2px;
+}
+:is(.rz-stageCopy, .rz-swipeCopy) .rz-name {
+  font-size: max(20px, 22 * var(--i4-u));
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+:is(.rz-stageCopy, .rz-swipeCopy) .rz-text {
+  max-width: none;
+  margin-top: 4px;
+  font-size: max(15px, 15 * var(--i4-u));
+  text-wrap: pretty;
+}
 /* Przycisk do realizacji: CtaButton w odmianie jasnej (drugorzędny, iteracja4.css) – tu tylko jego miejsce. */
 .rz-stageGo.i4-cta {
   margin-top: 0;
+}
+/* ---- Scena do 900 px (StageSwipe, 2026-12-22): karty przesuwane palcem, licznik, opis się przenika ---- */
+.rz-swipe {
+  display: none;
+}
+.rz-swipeTrack {
+  display: flex;
+  gap: 12px;
+  margin: 0 calc(-1 * var(--i4-gutter));
+  padding: 0 var(--i4-gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--i4-gutter);
+  scrollbar-width: none;
+  list-style: none;
+}
+.rz-swipeTrack::-webkit-scrollbar {
+  display: none;
+}
+.rz-swipeCard {
+  position: relative;
+  flex: 0 0 min(88%, 620px);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  scroll-snap-align: start;
+  border-radius: 20px;
+  background:
+    radial-gradient(70% 80% at 50% 100%, rgb(10 106 255 / 7%), transparent 70%),
+    var(--i4-surface);
+}
+.rz-swipeCard .rz-stageSlide {
+  inset: 13% 3% 3%; /* u góry miejsce na podpis zastępnika */
+}
+.rz-swipeNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+.rz-swipeCount {
+  margin: 0;
+  color: var(--i4-muted);
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.rz-swipeCount strong {
+  color: var(--i4-ink);
+  font-weight: 600;
+}
+.rz-swipeCopies {
+  display: grid;
+  margin-top: 16px;
+}
+.rz-swipeCopy {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 200ms linear, visibility 0s 200ms;
+}
+.rz-swipeCopy[data-on] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 200ms linear;
+}
+.rz-swipeCopy :is(.rz-chip, .rz-text) {
+  color: var(--i4-muted);
+  opacity: 1;
+}
+.rz-swipeGo.i4-cta {
+  margin-top: 24px;
 }
 @keyframes rz-in {
   from {
@@ -1250,40 +1531,10 @@
     padding: 24px 20px 20px;
   }
   .rz-stageWrap {
-    grid-template-columns: 1fr;
+    display: none;
   }
-  .rz-stageList {
-    position: static;
-    flex-direction: row;
-    overflow-x: auto;
-    margin-inline: calc(-1 * var(--i4-gutter));
-    padding-inline: var(--i4-gutter);
-    scrollbar-width: none;
-  }
-  .rz-stageBtn {
-    white-space: nowrap;
-  }
-  .rz-stage {
-    aspect-ratio: 4 / 3;
-  }
-  .rz-stageSlide {
-    inset: 8% 3% 3%;
-  }
-  .rz-fitNote {
-    grid-row: auto;
-  }
-  /* Odstępy jak na komputerze: etykieta → nazwa 10 px, nazwa → opis 14 px (marginesy .rz-chip / .rz-text), bez
-     dodatkowej przerwy siatki; przycisk odsunięty od opisu wyraźniej (24 px) – należy do całego opisu. */
-  .rz-stageCopy {
-    grid-column: 1;
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-  .rz-stageCopy .rz-stageGo.i4-cta {
-    grid-column: 1;
-    grid-row: auto;
-    justify-self: start;
-    margin-top: 24px;
+  .rz-swipe {
+    display: block;
   }
   .rz-bento .rz-tile,
   .rz-bento[data-n] .rz-tile:nth-child(n) {
@@ -1319,7 +1570,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rz-cmdtab {
+  .rz-cmdtab,
+  .rz-alttab {
     display: none;
   }
   .rz-win[data-on] > .rz-screen > *,

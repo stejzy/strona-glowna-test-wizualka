@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { RollLabel } from "@/components/iteracja4/RollLabel";
-import { ArrowIcon, CopyButton, SentPanel } from "./ContactBits";
+import { ArrowIcon, SentPanel } from "./ContactBits";
 import { CONTACT, SERVICES } from "./data";
 
 /**
@@ -55,12 +55,12 @@ export function VariantDarkGrid() {
 
           <div className="k4-v1bGrid">
             <div className="k4-v1bLeft">
-              <div>
-                <h1 id="k4-v1b-title" className="k4-v1bTitle">
+              <div data-head>
+                <h2 id="k4-v1b-title" className="k4-v1bTitle">
                   Zacznijmy
                   <br />
                   Twój projekt<span className="k4-acc">.</span>
-                </h1>
+                </h2>
                 <p className="k4-v1bLead">
                   Krótki opis wystarczy. Wrócimy z&nbsp;konkretnym planem, terminem i&nbsp;wyceną — bez zobowiązań.
                 </p>
@@ -73,7 +73,6 @@ export function VariantDarkGrid() {
                     <a href={CONTACT.emailHref} className="k4-v1bSpecLink">
                       {CONTACT.email}
                     </a>
-                    <CopyButton value={CONTACT.email} dark />
                   </dd>
                 </div>
                 <div className="k4-v1bSpecRow">

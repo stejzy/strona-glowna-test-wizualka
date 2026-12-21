@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CopyButton } from "@/components/kontakt/ContactBits";
 import { CONTACT } from "@/components/kontakt/data";
 import { FAQ_CATEGORIES, FAQ_ITEMS, type FaqCategory } from "./data";
 
@@ -28,16 +27,16 @@ export function LayoutKreskod() {
       <div className="i4-container fq-l1Grid">
         <div className="fq-l1Left">
           <p className="fq-eyebrow">FAQ</p>
-          <h1 id="fq-l1-title" className="fq-h1">
+          <h2 id="fq-l1-title" className="fq-h1">
             Masz
             <br />
             pytania<span className="fq-acc">?</span>
-          </h1>
+          </h2>
           <p className="fq-lead">Najczęstsze rzeczy, o&nbsp;które pytają klienci przed rozpoczęciem projektu.</p>
           <div className="fq-fallback">
             <p className="fq-fallbackText">
               Nie ma tu Twojego pytania?{" "}
-              <Link href="/kontakt" className="fq-inlineLink">
+              <Link href="/#kontakt" className="fq-inlineLink">
                 Napisz
               </Link>{" "}
               albo wyślij maila na:
@@ -46,7 +45,6 @@ export function LayoutKreskod() {
               <a href={CONTACT.emailHref} className="fq-inlineLink">
                 {CONTACT.email}
               </a>
-              <CopyButton value={CONTACT.email} />
             </div>
           </div>
         </div>
@@ -57,7 +55,7 @@ export function LayoutKreskod() {
             const panelId = `fq-l1-p-${item.id}`;
             return (
               <article key={item.id} role="listitem" className={`fq-row ${open ? "is-open" : ""}`}>
-                <h2 className="fq-rowHeading">
+                <h3 className="fq-rowHeading">
                   <button
                     type="button"
                     aria-expanded={open}
@@ -69,7 +67,7 @@ export function LayoutKreskod() {
                     <span className="fq-q">{item.question}</span>
                     <PlusMinus open={open} />
                   </button>
-                </h2>
+                </h3>
                 <div id={panelId} className="fq-panel" aria-hidden={!open}>
                   <div className="fq-panelInner">
                     <p className="fq-a">{item.answer}</p>
@@ -104,9 +102,9 @@ export function LayoutGridFilter() {
     <section aria-labelledby="fq-l2-title" className="fq-sec fq-l2">
       <div className="i4-container fq-l2Frame">
         <div className="fq-l2Top">
-          <h1 id="fq-l2-title" className="fq-l2Title">
+          <h2 id="fq-l2-title" className="fq-l2Title">
             Masz pytania <span className="fq-acc">/ odpowiedzi.</span>
-          </h1>
+          </h2>
         </div>
 
         <div className="fq-l2Grid">
@@ -146,7 +144,7 @@ export function LayoutGridFilter() {
                 Nadal masz wątpliwości?
               </p>
               <div className="fq-fallbackRow">
-                <Link href="/kontakt" className="fq-inlineLink">
+                <Link href="/#kontakt" className="fq-inlineLink">
                   Przejdź do kontaktu →
                 </Link>
               </div>
@@ -154,7 +152,6 @@ export function LayoutGridFilter() {
                 <a href={CONTACT.emailHref} className="fq-l2Email">
                   {CONTACT.email}
                 </a>
-                <CopyButton value={CONTACT.email} />
               </div>
             </div>
           </div>
@@ -165,7 +162,7 @@ export function LayoutGridFilter() {
               const panelId = `fq-l2-p-${item.id}`;
               return (
                 <article key={item.id} role="listitem" className={`fq-row fq-rowFlush ${open ? "is-open" : ""}`}>
-                  <h2 className="fq-rowHeading">
+                  <h3 className="fq-rowHeading">
                     <button
                       type="button"
                       aria-expanded={open}
@@ -177,7 +174,7 @@ export function LayoutGridFilter() {
                       <span className="fq-q">{item.question}</span>
                       <PlusMinus open={open} />
                     </button>
-                  </h2>
+                  </h3>
                   <div id={panelId} className="fq-panel" aria-hidden={!open}>
                     <div className="fq-panelInner fq-panelInnerFlush">
                       <p className="fq-a">{item.answer}</p>
@@ -216,15 +213,15 @@ export function LayoutEditorialTwoCol() {
         <div className="fq-l4Top">
           <div>
             <p className="fq-eyebrow">FAQ · {String(FAQ_ITEMS.length).padStart(2, "0")} PYTAŃ</p>
-            <h1 id="fq-l4-title" className="fq-h1 fq-l4Title">
+            <h2 id="fq-l4-title" className="fq-h1 fq-l4Title">
               Najczęstsze pytania<span className="fq-acc">.</span>
-            </h1>
+            </h2>
           </div>
           <div className="fq-l4Actions">
             <button type="button" onClick={toggleAll} className="fq-l4ToggleAll">
               {allOpen ? "Zwiń wszystkie" : "Rozwiń wszystkie"}
             </button>
-            <Link href="/kontakt" className="fq-inlineLink">
+            <Link href="/#kontakt" className="fq-inlineLink">
               Masz inne pytanie? Napisz →
             </Link>
           </div>
@@ -236,7 +233,7 @@ export function LayoutEditorialTwoCol() {
             const panelId = `fq-l4-p-${item.id}`;
             return (
               <article key={item.id} role="listitem" className={`fq-l4Cell ${open ? "is-open" : ""}`}>
-                <h2 className="fq-rowHeading">
+                <h3 className="fq-rowHeading">
                   <button
                     type="button"
                     aria-expanded={open}
@@ -253,7 +250,7 @@ export function LayoutEditorialTwoCol() {
                       <PlusMinus open={open} />
                     </span>
                   </button>
-                </h2>
+                </h3>
                 <div id={panelId} className="fq-panel" aria-hidden={!open}>
                   <div className="fq-panelInner fq-l4PanelInner">
                     <p className="fq-a">{item.answer}</p>
@@ -276,7 +273,6 @@ export function LayoutEditorialTwoCol() {
             <a href={CONTACT.emailHref} className="fq-inlineLink">
               {CONTACT.email}
             </a>
-            <CopyButton value={CONTACT.email} />
           </div>
         </div>
       </div>
@@ -296,18 +292,18 @@ export function LayoutDarkSplit() {
       <div className="i4-container fq-l1Grid">
         <div className="fq-l1Left">
           <p className="fq-eyebrow fq-eyebrowDark">FAQ</p>
-          <h1 id="fq-l5-title" className="fq-h1 fq-h1Dark">
+          <h2 id="fq-l5-title" className="fq-h1 fq-h1Dark">
             Masz
             <br />
             pytania<span className="fq-acc">?</span>
-          </h1>
+          </h2>
           <p className="fq-lead fq-leadDark">
             Najczęstsze rzeczy, o&nbsp;które pytają klienci przed rozpoczęciem projektu.
           </p>
           <div className="fq-fallback">
             <p className="fq-fallbackText fq-fallbackTextDark">
               Nie ma tu Twojego pytania?{" "}
-              <Link href="/kontakt" className="fq-inlineLink fq-inlineLinkDark">
+              <Link href="/#kontakt" className="fq-inlineLink fq-inlineLinkDark">
                 Napisz
               </Link>{" "}
               albo wyślij maila na:
@@ -316,7 +312,6 @@ export function LayoutDarkSplit() {
               <a href={CONTACT.emailHref} className="fq-inlineLink fq-inlineLinkDark">
                 {CONTACT.email}
               </a>
-              <CopyButton value={CONTACT.email} dark />
             </div>
           </div>
         </div>
@@ -327,7 +322,7 @@ export function LayoutDarkSplit() {
             const panelId = `fq-l5-p-${item.id}`;
             return (
               <article key={item.id} role="listitem" className={`fq-row fq-rowDark ${open ? "is-open" : ""}`}>
-                <h2 className="fq-rowHeading">
+                <h3 className="fq-rowHeading">
                   <button
                     type="button"
                     aria-expanded={open}
@@ -339,7 +334,7 @@ export function LayoutDarkSplit() {
                     <span className="fq-q fq-qDark">{item.question}</span>
                     <PlusMinus open={open} />
                   </button>
-                </h2>
+                </h3>
                 <div id={panelId} className="fq-panel" aria-hidden={!open}>
                   <div className="fq-panelInner">
                     <p className="fq-a fq-aDark">{item.answer}</p>
