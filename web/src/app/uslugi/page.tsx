@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { UslugiPageClient } from "@/components/uslugi/UslugiPageClient";
+import { UslugiSection } from "@/components/uslugi/Uslugi";
 
 export const metadata: Metadata = {
   title: "Usługi – K3Flow",
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function UslugiPage() {
   return (
     <>
-      <UslugiPageClient />
+      <UslugiSection />
       <div
         className="i4-container"
         style={{ marginTop: "var(--i4-section-space)", minHeight: "40svh", display: "grid", placeItems: "center", color: "#9aa2b1", background: "#f6f8fb" }}

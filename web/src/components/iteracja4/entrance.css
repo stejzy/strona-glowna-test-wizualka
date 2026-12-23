@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Wejście hero – „Odsłonięcie linii” (wybrane 2026-12-17 z czterech wariantów).
+   Wejście hero – „Odsłonięcie linii” (wybrane 2026-12-17).
 
    Linie hasła wysuwają się spod niewidocznej krawędzi, podtytuł i przycisk pojawiają się miękko, nagłówek strony
    wsuwa się od góry, wstęga wpływa od lewej z szerokim, miękkim brzegiem.
@@ -9,11 +9,11 @@
    (clip-path) i przesunięte, więc Chrome liczy LCP od pierwszego malowania. Przy wejściu przez przenikanie
    z opacity 0 LCP wychodziło ok. 6,5 s – nie zmieniać na fade. Ruch tylko translate / clip-path (bez zmian układu).
    Wstęga (canvas WebGL, nie liczy się do LCP) wchodzi, gdy jest gotowa (data-ready).
-   Przy ?intro=N (podgląd ekranów ładowania, data-i4-preview) wejście robi intro.css; „Ogranicz ruch” – bez animacji.
+   „Ogranicz ruch” – bez animacji.
    ========================================================================== */
 
 @media (prefers-reduced-motion: no-preference) {
-  .i4-root:not([data-i4-preview]) {
+  .i4-root {
     --i4-enter-ease: var(--i4-ease-out);
 
     /* Kolejność: podtytuł → linia 1 → linia 2 → „Porozmawiajmy.” → przycisk, co 90 ms. */
@@ -68,5 +68,16 @@
   from {
     opacity: 0;
     translate: 0 -100%;
+  }
+}
+/* Wstęga wpływa od lewej: maska z miękką krawędzią przesuwa się przez całą szerokość. */
+@keyframes i4-in-sweep {
+  from {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  to {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
   }
 }

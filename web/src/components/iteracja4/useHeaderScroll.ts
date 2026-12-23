@@ -23,6 +23,19 @@ const MIN_MOVE = 6;
 /** Tyle spokoju na górze strony, zanim „docked” zmieni się w „top” – dłużej niż wjazd nagłówka (--i4-t-base). */
 const SETTLE_MS = 550;
 
+/** Przesunięcie strony zrobione przez scrollQuietly, którego nagłówek jeszcze nie odliczył. */
+let quietShift = 0;
+
+/**
+ * Przewija stronę o `dy` px tak, że nagłówek tego nie zauważa (nie chowa się i nie wraca). Do korekt, które mają utrzymać
+ * treść w miejscu, gdy coś nad nią zmienia wysokość (np. zwijana odpowiedź w FAQ) – użytkownik wtedy nie przewija.
+ */
+export function scrollQuietly(dy: number) {
+  const from = window.scrollY;
+  window.scrollBy({ top: dy, behavior: "instant" });
+  quietShift += window.scrollY - from;
+}
+
 /** O ile przyklejony nagłówek jest podniesiony (--i4-header-lift): dół tła wypada o tyle nad dołem nagłówka. */
 const liftOf = (header: HTMLElement | null) => (header ? parseFloat(getComputedStyle(header, "::before").bottom) || 0 : 0);
 
@@ -71,9 +84,12 @@ export function useHeaderScroll(slot: RefObject<HTMLElement | null>, header: Ref
     const hasKeyboardFocus = () => !!header.current?.querySelector(":focus-visible");
     let last = position();
     let settle = 0;
+    quietShift = 0;
 
     const onScroll = () => {
       const y = position();
+      last += quietShift;
+      quietShift = 0;
       const delta = y - last;
       const past = y > (slot.current?.offsetHeight ?? 0);
       // delta 0 poniżej nagłówka = pierwsze sprawdzenie po otwarciu strony w połowie – tego nie pomijamy.

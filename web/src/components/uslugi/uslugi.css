@@ -104,7 +104,7 @@
   list-style: none;
 }
 .sv-card {
-  position: relative; /* odniesienie dla pola linku (.sv-more::after) */
+  position: relative; /* odniesienie dla zdjęcia i pola linku (.sv-pcBtn::after) */
   display: grid;
   grid-row: span 4;
   grid-template-columns: minmax(0, 1fr);
@@ -119,11 +119,7 @@
     background-color var(--i4-t-fast) var(--i4-ease-out),
     border-color var(--i4-t-fast) var(--i4-ease-out);
 }
-.sv-card > .sv-photo {
-  height: clamp(180px, 19vw, 290 * var(--i4-u));
-  border-radius: calc(var(--sv-r) - var(--sv-pad));
-}
-.sv-card > :not(.sv-photo) {
+.sv-card > * {
   margin-inline: var(--sv-inset);
 }
 .sv-name {
@@ -144,29 +140,6 @@
   font-size: max(14px, 16 * var(--i4-u));
   line-height: 1.5;
   text-wrap: pretty;
-}
-/* Link do podstrony; niewidoczne pole (::after) przykrywa całą kartę, więc klik i najechanie w dowolnym miejscu karty
-   działają jak na linku – razem z niebieskim kolorem i strzałką ↗ z .i4-arrowLink (iteracja4.css). */
-.sv-more {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  gap: 6px;
-  min-height: 44px;
-  margin-block: max(8px, 12 * var(--i4-u)) max(2px, 4 * var(--i4-u));
-  border-radius: 8px;
-  color: var(--i4-ink);
-  font-size: max(14px, 15 * var(--i4-u));
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.sv-more::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: var(--sv-r);
 }
 .sv-card > .sv-soon {
   align-self: center;
@@ -189,9 +162,6 @@
   .sv-cards {
     gap: 12px;
   }
-  .sv-card > .sv-photo {
-    padding: 14px;
-  }
   .sv-cardLead {
     font-size: 15px;
   }
@@ -206,9 +176,6 @@
     grid-row: auto;
     grid-template-rows: none;
   }
-  .sv-card > .sv-photo {
-    height: 120px;
-  }
   .sv-name {
     margin-top: 14px;
     font-size: 22px;
@@ -216,14 +183,13 @@
   .sv-cardLead {
     margin-top: 6px;
   }
-  .sv-more,
   .sv-card > .sv-soon {
     margin-block: 2px 0;
   }
 }
 
-/* ---------- Wariant 2: zdjęcie na całą kartę (PhotoCard.tsx) ---------- */
-/* Te same kolumny i wspólne wiersze co w wariancie 1 – pierwszy wiersz to wolne miejsce na motyw zdjęcia. */
+/* ---------- Karta: zdjęcie na całą kartę (PhotoCard.tsx) ---------- */
+/* Wiersze wspólne dla rzędu (.sv-card) – pierwszy wiersz to wolne miejsce na motyw zdjęcia. */
 .sv-pc {
   --sv-r: max(24px, 32 * var(--i4-u));
   --sv-pad: max(6px, 8 * var(--i4-u));
@@ -382,77 +348,6 @@
   }
   .sv-pcFoot {
     margin-top: 14px;
-  }
-}
-
-/* ---------- Pasek przełączników w podglądzie (chowa go skrót H) ---------- */
-.sv-bar {
-  position: fixed;
-  left: 50%;
-  bottom: 12px;
-  z-index: 60;
-  box-sizing: border-box;
-  width: max-content;
-  max-width: calc(100vw - 24px);
-  padding: 5px;
-  border: 1px solid rgb(11 15 25 / 8%);
-  border-radius: 20px;
-  background: rgb(255 255 255 / 94%);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 10px 30px -12px rgb(11 15 25 / 25%);
-  font-family: var(--i4-font-body), system-ui, sans-serif;
-  font-size: 13px;
-  translate: -50% 0;
-}
-.sv-barRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-}
-.sv-barLabel {
-  padding: 0 6px 0 10px;
-  color: var(--i4-muted);
-}
-.sv-barGroup {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-}
-.sv-barBtn {
-  height: 34px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.sv-barBtn:hover {
-  background: rgb(11 15 25 / 6%);
-}
-.sv-barBtn[aria-pressed="true"] {
-  background: var(--i4-ink);
-  color: #fff;
-}
-.sv-barNote {
-  max-width: 620px;
-  margin: 4px 10px;
-  color: var(--i4-muted);
-  font-size: 12.5px;
-}
-.sv-barNote strong {
-  color: var(--i4-ink);
-}
-@media (max-width: 700px) {
-  .sv-barNote {
-    display: none;
-  }
-  .sv-barBtn {
-    padding: 0 9px;
   }
 }
 

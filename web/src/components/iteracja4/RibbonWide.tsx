@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { createFlowMark } from "./FlowMark";
-import { motionParams, RibbonMotionBar, useRibbonMotion, type MotionParams } from "./RibbonMotion";
 
 /*
  * Iteracja 4 – wstęga z iteracji 3 (iteracja3/Ribbon.tsx: ta sama geometria, shadery i kolorystyka „1 · Ciemna”),
@@ -82,18 +81,16 @@ const LAYOUT: { wide: Layout; tall: Layout; compact: Layout } = {
     refHeight: 900,
     shift: { dx: -0.15, dy: 0, drot: -0.07, from: 1200, to: 1440 },
   },
-  tall: { rotate: -1.96, x: 0.08, y: -0.2, scale: 0.37, squash: 1, refWidth: 390, refHeight: 844 },
+  tall: { rotate: -1.94, x: 0.12, y: 0.045, scale: 0.465, squash: 1, refWidth: 390, refHeight: 844 },
   compact: { rotate: -1.52, x: 0.06, y: -0.22, scale: 0.76, squash: 0.4, refWidth: 1240, refHeight: 740 },
 };
 
-// Każdy układ mobilny ma własny kadr, ale wspólną animację.
-const MOBILE_LAYOUTS = {
-  a: { ...LAYOUT.tall, y: -.10 },
-  b: { ...LAYOUT.tall, x: .04, y: .15, squash: .96 },
-  c: { ...LAYOUT.tall, rotate: -1.94, x: .20, y: -.038, squash: .77 },
-  c1: { ...LAYOUT.tall, rotate: -1.94, x: .12, y: .045, scale: .465, squash: 1 },
-  c2: { ...LAYOUT.tall, rotate: -1.94, x: .12, y: .012, scale: .465, squash: 1 },
-};
+/**
+ * Ruch wstęgi („Spokojny”, wybór klienta z 2026-12-19): speed – tempo fali i odbić na tkaninie; amp – wysokość fali
+ * (spoczynkowe położenie wstęgi zostaje, mniejsze są tylko wychylenia, także po najechaniu i kliknięciu);
+ * length – ile fali mieści się na szerokości.
+ */
+const MOTION = { speed: 0.6, amp: 0.7, length: 8.2 };
 
 // Iteracja 3 rozmywała brzeg wstęgi przy bocznych ramach kolumny; tu wstęga ma iść ostro aż do krawędzi ekranu.
 const BORDER_BLUR = 0.001;
@@ -223,7 +220,7 @@ float snoise(vec3 v) {
 // Punkt pod znakiem korzysta z tej samej fazy co wierzchołki wstęgi.
 // Próbkowanie po stronie CPU pozwala przesuwać też obszar kliknięcia bez odczytu WebGL.
 const WAVE_RATE = 0.68;
-// Długość fali (ile jej mieści się na szerokości) zależy od wariantu ruchu – RibbonMotion.tsx (obecnie 8,2).
+// Długość fali (ile jej mieści się na szerokości) – MOTION.length.
 const WAVE_SPEED = 1.52;
 
 function surfaceAt(x: number, y: number, t: number, length: number) {
@@ -421,16 +418,6 @@ void main() {
   gl_FragColor = vec4(col * alpha, alpha);
 }`;
 
-const VARIANTS = [
-  { id: "logo", label: "Logo 3D" },
-  { id: "ribbon", label: "Wstęga" },
-  { id: "combined", label: "Logo + wstęga" },
-] as const;
-type Variant = (typeof VARIANTS)[number]["id"];
-type Controls = { current: ((variant: Variant) => void) | null };
-/** Wariant ruchu: target – wybrany z paska, apply – przekazuje zmianę do działającej animacji. */
-type Motion = { target: MotionParams; apply: ((m: MotionParams) => void) | null };
-
 // Cztery próbki na skos obejmują 3×3 piksele dzięki interpolacji liniowej.
 // Kolory i alfa są już przemnożone, więc tło nie tworzy obwódki przy krawędzi.
 function createEdgeFilter(THREE: Three) {
@@ -475,14 +462,11 @@ function createEdgeFilter(THREE: Three) {
   };
 }
 
-async function startRibbon(
-  wrap: HTMLElement, signal: AbortSignal, controls: Controls, motionControl: Motion,
-) {
+async function startRibbon(wrap: HTMLElement, signal: AbortSignal) {
   const hero = wrap.closest<HTMLElement>(".i4-hero")!;
   const button = hero.querySelector<HTMLButtonElement>(".i4-spin")!;
-  const mobile = wrap.dataset.mobile as keyof typeof MOBILE_LAYOUTS | undefined;
-  const headline = mobile === "c1" && hero.querySelector("h1");
-  const question = mobile === "c1" && hero.querySelector<HTMLElement>(".i4-row .i4-eyebrow");
+  const headline = hero.querySelector("h1");
+  const question = hero.querySelector<HTMLElement>(".i4-row .i4-eyebrow");
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("webgl2", {
     alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: "low-power",
@@ -498,16 +482,15 @@ async function startRibbon(
   const filter = createEdgeFilter(THREE);
   wrap.appendChild(canvas);
 
-  const initial = wrap.dataset.variant;
   const uniforms = {
-    uWave: { value: initial !== "logo" },
+    uWave: { value: true },
     uPulse: { value: -1 },
     uPointer: { value: new THREE.Vector3() },
     uSTime: { value: TIME_OFFSET * STRIPE_SPEED },
     uTime: { value: 0 },
     uWaveTime: { value: 0 },
-    uAmp: { value: motionControl.target.amp },
-    uWaveLen: { value: motionControl.target.length },
+    uAmp: { value: MOTION.amp },
+    uWaveLen: { value: MOTION.length },
     uSize: { value: new THREE.Vector2(1, 1) },
     uDpr: { value: 1 },
     uBorder: { value: BORDER_BLUR },
@@ -554,13 +537,9 @@ async function startRibbon(
   const group = new THREE.Group(); // przesunięcie i skala (w osiach ekranu)
   group.add(turn);
   const scene = new THREE.Scene();
-  const needsMark = initial !== "ribbon" || hero.querySelector(".i4-compare");
-  const mark = needsMark ? createFlowMark(THREE) : null;
+  const mark = createFlowMark(THREE);
   scene.add(group);
-  if (mark) {
-    mark.group.visible = initial !== "ribbon";
-    scene.add(mark.group);
-  }
+  scene.add(mark.group);
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 20000);
   camera.position.set(100, 0, 5000);
   camera.lookAt(0, 0, 0);
@@ -568,10 +547,8 @@ async function startRibbon(
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let still = reduced.matches;
   let time = STILL_TIME;
-  // Czas animacji (fala, odbicia, kołysanie znaku) płynie w tempie wariantu; kliknięcia i najechania – w zwykłym.
+  // Czas animacji (fala, odbicia, kołysanie znaku) płynie w tempie MOTION; kliknięcia i najechania – w zwykłym.
   let motionTime = STILL_TIME;
-  let target = motionControl.target;
-  const motion = { ...target };
   let lost = false;
   let spin = 0;
   let targetSpin = 0;
@@ -591,54 +568,47 @@ async function startRibbon(
 
   function draw(dt: number) {
     time += dt;
-    // Zmiana wariantu przechodzi płynnie (ok. 1 s), bez skoku fali.
-    const ease = still ? 1 : 1 - Math.exp(-dt * 3);
-    motion.speed += (target.speed - motion.speed) * ease;
-    motion.amp += (target.amp - motion.amp) * ease;
-    motion.length += (target.length - motion.length) * ease;
-    motionTime += dt * motion.speed;
+    motionTime += dt * MOTION.speed;
     const s = still ? STILL_TIME : time;
     const m = still ? STILL_TIME : motionTime;
     const waveTime = m * SHEEN_SPEED * WAVE_RATE;
     const cursor = uniforms.uPointer.value;
     cursor.lerp(pointer, 1 - Math.exp(-dt * 7));
     uniforms.uPulse.value = (s - pulseStart) * 1.05 - .25;
-    if (mark?.group.visible) {
-      spin += (targetSpin - spin) * (1 - Math.exp(-dt * 5));
-      const dx = (cursor.x / width - 0.5) * cursor.z;
-      const dy = (cursor.y / height - 0.5) * cursor.z;
-      const floating = uniforms.uWave.value && !still;
-      let lift = Math.sin(m * .76) * height * .009 * motion.amp;
-      let roll = .06 * Math.sin(m * .65) * motion.amp;
-      if (floating) {
-        // Próbki po obu stronach środka znaku wygładzają ruch i dają łagodny przechył.
-        const t = waveTime;
-        const left = surfaceAt(markX - .045, waterline, t, motion.length);
-        const right = surfaceAt(markX + .045, waterline, t, motion.length);
-        const wave = (left + right) * .5;
-        const distance = Math.hypot(cursor.x - markX * width, cursor.y - (waterline + .5) * height);
-        const touch = cursor.z * Math.exp(-9 * (distance / Math.min(width, height)) ** 2);
-        const pulse = (markX - uniforms.uPulse.value) * 9;
-        const impulse = .45 * touch + .56 * Math.exp(-pulse * pulse);
-        lift = travel * motion.amp * (wave + impulse * (.76 - .28 * wave));
-        roll = .045 * motion.amp * (right - left);
-      }
-      mark.group.rotation.set(
-        0.31 + 0.08 * Math.cos(m * .57) - dy * .64,
-        -0.42 + 0.1 * Math.sin(m * .55) + dx * .8,
-        0.32 + roll - spin,
-      );
-      const phase = Math.min(1, Math.max(0, (s - pulseStart) / .86));
-      mark.expand(6 * Math.sin(phase * Math.PI) ** 2);
-      mark.group.position.copy(home);
-      mark.group.position.y += lift;
-      button.style.transform = floating ? `translateY(${-lift}px)` : "";
+    spin += (targetSpin - spin) * (1 - Math.exp(-dt * 5));
+    const dx = (cursor.x / width - 0.5) * cursor.z;
+    const dy = (cursor.y / height - 0.5) * cursor.z;
+    const floating = !still;
+    let lift = Math.sin(m * .76) * height * .009 * MOTION.amp;
+    let roll = .06 * Math.sin(m * .65) * MOTION.amp;
+    if (floating) {
+      // Próbki po obu stronach środka znaku wygładzają ruch i dają łagodny przechył.
+      const t = waveTime;
+      const left = surfaceAt(markX - .045, waterline, t, MOTION.length);
+      const right = surfaceAt(markX + .045, waterline, t, MOTION.length);
+      const wave = (left + right) * .5;
+      const distance = Math.hypot(cursor.x - markX * width, cursor.y - (waterline + .5) * height);
+      const touch = cursor.z * Math.exp(-9 * (distance / Math.min(width, height)) ** 2);
+      const pulse = (markX - uniforms.uPulse.value) * 9;
+      const impulse = .45 * touch + .56 * Math.exp(-pulse * pulse);
+      lift = travel * MOTION.amp * (wave + impulse * (.76 - .28 * wave));
+      roll = .045 * MOTION.amp * (right - left);
     }
+    mark.group.rotation.set(
+      0.31 + 0.08 * Math.cos(m * .57) - dy * .64,
+      -0.42 + 0.1 * Math.sin(m * .55) + dx * .8,
+      0.32 + roll - spin,
+    );
+    const phase = Math.min(1, Math.max(0, (s - pulseStart) / .86));
+    mark.expand(6 * Math.sin(phase * Math.PI) ** 2);
+    mark.group.position.copy(home);
+    mark.group.position.y += lift;
+    button.style.transform = floating ? `translateY(${-lift}px)` : "";
     uniforms.uSTime.value = (m * 1000 + TIME_OFFSET) * STRIPE_SPEED;
     uniforms.uTime.value = m * SHEEN_SPEED;
     uniforms.uWaveTime.value = waveTime;
-    uniforms.uAmp.value = motion.amp;
-    uniforms.uWaveLen.value = motion.length;
+    uniforms.uAmp.value = MOTION.amp;
+    uniforms.uWaveLen.value = MOTION.length;
     renderer.setRenderTarget(filter.target);
     renderer.render(scene, camera);
     renderer.setRenderTarget(null);
@@ -693,21 +663,21 @@ async function startRibbon(
     camera.updateProjectionMatrix();
     const landscape = h <= 500 && w <= 1024 ? LAYOUT.compact : LAYOUT.wide;
     const portrait = matchMedia("(orientation: portrait)").matches;
-    const l: Layout = portrait ? (mobile ? MOBILE_LAYOUTS[mobile] : LAYOUT.tall) : landscape;
+    const l: Layout = portrait ? LAYOUT.tall : landscape;
     const k = Math.min(w / l.refWidth, h / l.refHeight) * l.scale;
     const t = l.shift ? Math.min(1, Math.max(0, (w - l.shift.from) / (l.shift.to - l.shift.from))) : 0;
     const e = t * t * (3 - 2 * t);
     turn.rotation.set(0, 0, l.rotate + (l.shift ? l.shift.drot * e : 0));
     if (portrait) {
       // Ten sam kadr skrętu od wąskiego telefonu po tablet w pionie.
-      // W C1 i C2 na niskich ekranach zostawiamy odstęp od tekstu pod falą.
-      const clearance = mobile === "c1" || mobile === "c2" ? Math.min(1, Math.max(.81, h / 740)) : 1;
+      // Na niskich ekranach zostawiamy odstęp od tekstu pod falą.
+      const clearance = Math.min(1, Math.max(.81, h / 740));
       group.scale.set(w / l.refWidth * l.scale, h / l.refHeight * l.scale * l.squash * clearance, k);
       if (headline && question) {
         // Oba teksty mają wspólny offsetParent. Wyśrodkowujemy cały cykl,
         // żeby nie zatrzymać ruchu fali ani nie przesuwać znaku względem niej.
         const center = (headline.offsetTop + headline.offsetHeight + question.offsetTop) / 2;
-        // Zmierzony środek obrysu C1 przy pełnej wysokości i po spłaszczeniu.
+        // Zmierzony środek obrysu znaku przy pełnej wysokości i po spłaszczeniu.
         const sceneCenter = h * (.488 - .07 * (1 - clearance));
         hero.style.setProperty("--i4-scene-shift", `${Math.round(center - sceneCenter)}px`);
       }
@@ -726,24 +696,10 @@ async function startRibbon(
     // Przesunięcie wynikające z nachylenia kamery wstęgi.
     const markZ = 2300;
     home.set(xMark - w / 2 + markZ * camera.position.x / camera.position.z, h / 2 - yMark, markZ);
-    mark?.group.scale.setScalar(button.offsetWidth / 114);
+    mark.group.scale.setScalar(button.offsetWidth / 114);
     dirty = true;
     schedule();
   }
-
-  controls.current = variant => {
-    uniforms.uWave.value = variant !== "logo";
-    if (mark) mark.group.visible = variant !== "ribbon";
-    pulseStart = -10;
-    dirty = true;
-    schedule();
-  };
-
-  motionControl.apply = next => {
-    target = next;
-    dirty = true;
-    schedule();
-  };
 
   const events = { signal, passive: true };
   canvas.addEventListener("webglcontextlost", () => {
@@ -763,7 +719,7 @@ async function startRibbon(
   }, events);
   hero.addEventListener("pointerleave", () => { pointer.z = 0; }, events);
   hero.addEventListener("pointerdown", e => {
-    if (!uniforms.uWave.value || still || (e.target as Element).closest("a, button, header")) return;
+    if (still || (e.target as Element).closest("a, button, header")) return;
     const box = wrap.getBoundingClientRect();
     pointer.set(e.clientX - box.left, box.bottom - e.clientY, 1);
     pulseStart = time;
@@ -798,11 +754,9 @@ async function startRibbon(
 
   signal.addEventListener("abort", () => {
     cancelAnimationFrame(raf);
-    controls.current = null;
-    motionControl.apply = null;
     button.style.removeProperty("transform");
-    if (mobile === "c1") hero.style.removeProperty("--i4-scene-shift");
-    mark?.dispose();
+    hero.style.removeProperty("--i4-scene-shift");
+    mark.dispose();
     delete wrap.dataset.ready;
     ro.disconnect();
     io.disconnect();
@@ -815,51 +769,23 @@ async function startRibbon(
   }, { once: true });
 }
 
-export type HeroProps = { variant?: Variant; compare?: boolean; mobile?: keyof typeof MOBILE_LAYOUTS };
-
-export function RibbonWide({ variant = "logo", compare = false, mobile }: HeroProps) {
-  const [selected, setSelected] = useState(variant);
-  const ribbonOnly = selected === "ribbon";
-  const controls = useRef<Controls["current"]>(null);
-  const motionId = useRibbonMotion();
-  const motion = useRef<Motion>({ target: motionParams(motionId), apply: null });
-
-  useEffect(() => {
-    const next = motionParams(motionId);
-    motion.current.target = next;
-    motion.current.apply?.(next);
-  }, [motionId]);
-
-  function choose(value: Variant) {
-    setSelected(value);
-    controls.current?.(value);
-  }
-
+/** Wstęga i obracany znak K3Flow w jednym płótnie; `.i4-spin` to niewidoczny przycisk na znaku. */
+export function RibbonWide() {
   const wrapRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap) return;
     const controller = new AbortController();
-    void startRibbon(wrap, controller.signal, controls, motion.current).catch(() => {
+    void startRibbon(wrap, controller.signal).catch(() => {
       if (!controller.signal.aborted) wrap.dataset.static = "true";
     });
     return () => controller.abort();
   }, []);
   return (
     <>
-      <noscript><div className="i4-ribbon" data-variant={variant} data-mobile={mobile} data-static="true" aria-hidden="true" /></noscript>
-      <div ref={wrapRef} className="i4-ribbon" data-variant={selected} data-mobile={mobile} aria-hidden="true" />
-      <button type="button" className="i4-spin" aria-hidden={ribbonOnly} aria-label="Obróć znak K3Flow" disabled={ribbonOnly} />
-      <RibbonMotionBar />
-      {compare && (
-        <div className="i4-compare" role="group" aria-label="Wariant animacji">
-          {VARIANTS.map(({ id, label }) => (
-            <button type="button" key={id} aria-pressed={selected === id} onClick={() => choose(id)}>
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
+      <noscript><div className="i4-ribbon" data-static="true" aria-hidden="true" /></noscript>
+      <div ref={wrapRef} className="i4-ribbon" aria-hidden="true" />
+      <button type="button" className="i4-spin" aria-label="Obróć znak K3Flow" />
     </>
   );
 }

@@ -4,8 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NavLinks, useActiveNav } from "./NavLinks";
 import { CtaButton } from "./CtaButton";
-import { AgencyWordmark, LogoBar, MARK_PATH, useLogoVariant } from "./LogoVariant";
-import { MenuPanelBar, useMenuPanel } from "./MenuPanel";
+import { AgencyWordmark, MARK_PATH } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
 import { useHeaderScroll } from "./useHeaderScroll";
 
@@ -25,9 +24,6 @@ export function Header() {
   const slot = useRef<HTMLDivElement>(null);
   const header = useRef<HTMLElement>(null);
   const menu = useRef<HTMLButtonElement>(null);
-  const sheetClose = useRef<HTMLButtonElement>(null);
-  const logo = useLogoVariant();
-  const panel = useMenuPanel();
   const [active, setActive] = useActiveNav();
   const [state, reveal] = useHeaderScroll(slot, header, open);
 
@@ -42,13 +38,7 @@ export function Header() {
     setOpen(false);
   };
 
-  /** Wybór w pasku wariantów od razu pokazuje menu. Dwie klatki – nowy panel musi najpierw stanąć zamknięty. */
-  const openPicked = useCallback(() => {
-    if (!window.matchMedia(MOBILE).matches) return;
-    requestAnimationFrame(() => requestAnimationFrame(() => setOpen(true)));
-  }, []);
-
-  /* Otwarte menu: strona się nie przewija i nie łapie fokusu (inert), paski wariantów znikają (globals.css). */
+  /* Otwarte menu: strona się nie przewija i nie łapie fokusu (inert). */
   useEffect(() => {
     if (!open) return;
     const root = document.documentElement;
@@ -64,7 +54,6 @@ export function Header() {
         muted.push(other);
       }
     }
-    if (panel === "sheet") sheetClose.current?.focus({ preventScroll: true });
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") dismiss();
@@ -84,40 +73,24 @@ export function Header() {
       if (returnFocus.current) menuButton?.focus({ preventScroll: true });
       returnFocus.current = false;
     };
-  }, [open, panel, dismiss]);
+  }, [open, dismiss]);
 
   return (
     <div className="i4-headerSlot" ref={slot}>
-    <header className="i4-header" ref={header} data-state={state} data-open={open} data-panel={panel}
-      inert={open && panel === "sheet"}
+    <header className="i4-header" ref={header} data-state={state} data-open={open}
       onFocus={event => {
         if (event.target.matches(":focus-visible")) reveal();
       }}
     >
       <div className="i4-bar i4-container">
-        <Link href="/" className="i4-logo" data-logo={logo} aria-label="K3Flow – strona główna" onClick={() => setOpen(false)}>
+        <Link href="/" className="i4-logo" aria-label="K3Flow – strona główna" onClick={() => setOpen(false)}>
           {/* Znak (2026-12-12): trzy łukowe ramiona co 120° z zaokrąglonym wcięciem, w kolorze tekstu (currentColor);
-              ten sam kształt w /iteracja4/logo-znak.svg. Wcześniej: niebieskie kółko z obrazka (logo-znak.png).
-              Po nim napis K3Flow (Geist Bold, jak w logo z iteracji 3). Powrót do pasów: <Logo className="i4-logoSvg" />
-              z "@/components/iteracja3/Logo". */}
+              ten sam kształt w /iteracja4/logo-znak.svg. Obok „K3Flow” i pod nim DIGITAL AGENCY (Logo.tsx). */}
           <svg className="i4-logoMark" viewBox="0 0 100 99.6" fill="currentColor" aria-hidden="true" focusable="false">
             <path d={MARK_PATH} />
           </svg>
-          {/* Wariant „Digital Agency” (2026-12-20, LogoVariant.tsx, pasek „Logo” na /hero): wyższy znak, K3Flow
-              i pod nim DIGITAL AGENCY. */}
-          {logo === "agency" ? <AgencyWordmark className="i4-logoAgency" /> : <svg className="i4-logoSvg" viewBox="94 6 340 76" fill="currentColor" aria-hidden="true" focusable="false">
-            <text
-              x="89.75"
-              y="80"
-              fontSize="100"
-              fontWeight="700"
-              style={{ fontFamily: "var(--font-geist), sans-serif", letterSpacing: "-0.045em" }}
-            >
-              K3Flow
-            </text>
-          </svg>}
+          <AgencyWordmark className="i4-logoAgency" />
         </Link>
-        <LogoBar />
         {/* Na telefonie (wzór 2026-12-12): napis „Menu” i dwie kreski, bez obramowania. */}
         <button type="button" className="i4-menu" ref={menu}
           aria-label={open ? "Zamknij menu" : "Menu"} aria-expanded={open} aria-controls="i4-mobileMenu" onClick={() => {
@@ -139,9 +112,7 @@ export function Header() {
         <CtaButton label="Umów rozmowę" size="header" className="i4-hcta" />
       </div>
     </header>
-    {/* key – nowy wariant to nowy panel, od razu zamknięty (bez przejazdu z poprzedniego układu). */}
-    <MobileMenu key={panel} panel={panel} open={open} active={active} closeRef={sheetClose} onChoose={choose} onClose={dismiss} />
-    <MenuPanelBar onPick={openPicked} />
+    <MobileMenu open={open} active={active} onChoose={choose} />
     </div>
   );
 }

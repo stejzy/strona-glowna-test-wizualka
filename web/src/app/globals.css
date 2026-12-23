@@ -243,8 +243,8 @@ body {
 }
 
 /* Skrót H (components/demo/VariantsToggle.tsx) chowa paski wariantów na wszystkich stronach podglądu.
-   Nowy pasek wariantów? Dopisz tu jego klasę. Znikają też na czas otwartego menu mobilnego (data-i4-menu, Header.tsx). */
-html:is([data-hide-variants], [data-i4-menu]) :is(.sv-bar, .i4-introBar, .k4-switcherWrap, .k4-v2TunerWrap, .fq-switcherWrap, .on-switcherWrap, .rz-bar, .op-bar, .ft-bar, .demo-bar) {
+   Nowy pasek wariantów? Dodaj mu atrybut data-variant-bar. Znikają też na czas otwartego menu mobilnego (data-i4-menu, Header.tsx). */
+html:is([data-hide-variants], [data-i4-menu]) :is([data-variant-bar], .demo-bar) {
   display: none !important;
 }
 

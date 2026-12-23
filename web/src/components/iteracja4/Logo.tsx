@@ -1,88 +1,4 @@
-"use client";
-
-import { useCallback, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
-
-/**
- * Warianty logo w nagłówku (2026-12-20):
- * - „K3Flow” – obecne: znak + napis K3Flow (Geist Bold), w jednej linii;
- * - „Digital Agency” – z obrazka od klienta: ten sam znak, ale wysoki na dwie linie, obok „K3Flow” (kontury
- *   Inter Tight Bold, te same co w logo z iteracji 3) i pod nim „DIGITAL AGENCY” (Inter Regular, rozstrzelone).
- * Jak przy linkach menu (NavHover.tsx): pasek tylko w podglądzie /hero, wybór w ?logo= i w localStorage – „/”
- * pokazuje wariant wybrany na /hero (bez wyboru – „Digital Agency”, domyślne od 2026-12-20). Style: iteracja4.css, „Logo – wariant Digital Agency”.
- */
-export const LOGOS = [
-  { id: "k3flow", num: "1", name: "K3Flow" },
-  { id: "agency", num: "2", name: "Digital Agency" },
-] as const;
-
-export type LogoId = (typeof LOGOS)[number]["id"];
-
-const CHANGE_EVENT = "i4-logo-change";
-const DEFAULT: LogoId = "agency"; // od 2026-12-20 – „Digital Agency” domyślne, także na „/”
-const STORAGE_KEY = "k3flow-logo";
-
-function isLogo(v: string | null): v is LogoId {
-  return LOGOS.some((l) => l.id === v);
-}
-
-function readLogo(): LogoId {
-  try {
-    const fromUrl = new URLSearchParams(window.location.search).get("logo");
-    if (isLogo(fromUrl)) return fromUrl;
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (isLogo(stored)) return stored;
-  } catch {}
-  return DEFAULT;
-}
-
-function subscribe(onChange: () => void) {
-  window.addEventListener(CHANGE_EVENT, onChange);
-  window.addEventListener("popstate", onChange);
-  return () => {
-    window.removeEventListener(CHANGE_EVENT, onChange);
-    window.removeEventListener("popstate", onChange);
-  };
-}
-
-export function useLogoVariant() {
-  return useSyncExternalStore(subscribe, readLogo, () => DEFAULT);
-}
-
-const noSubscribe = () => () => {};
-const findBarHost = () => document.querySelector<HTMLElement>(".i4-root[data-hero-bars]");
-
-/** Pasek do przełączania logo – stoi nad paskiem linków menu. */
-export function LogoBar() {
-  const logo = useLogoVariant();
-  const barHost = useSyncExternalStore(noSubscribe, findBarHost, () => null);
-
-  const choose = useCallback((next: LogoId) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-      const url = new URL(window.location.href);
-      url.searchParams.set("logo", next);
-      window.history.replaceState(window.history.state, "", url);
-    } catch {}
-    window.dispatchEvent(new Event(CHANGE_EVENT));
-  }, []);
-
-  if (!barHost) return null;
-  return createPortal(
-    <div className="i4-introBar i4-logoBar" role="group" aria-label="Wariant logo">
-      <span className="i4-introBarLabel">Logo</span>
-      {LOGOS.map((l) => (
-        <button key={l.id} type="button" className="i4-introBarBtn" aria-pressed={logo === l.id} onClick={() => choose(l.id)}>
-          <span className="i4-introBarNum">{l.num}</span>
-          {l.name}
-        </button>
-      ))}
-    </div>,
-    barHost,
-  );
-}
-
-/** Znak K3Flow (trzy łukowe ramiona co 120°) – ten sam we wszystkich wariantach i w /iteracja4/logo-znak.svg. */
+/** Znak K3Flow (trzy łukowe ramiona co 120°) – ten sam w stopce i w /iteracja4/logo-znak.svg. */
 export const MARK_PATH =
   "M9.17 86.6A46.63 46.63 0 0 1 90.83 86.6L68.31 99.6L54.83 76.25A5.58 5.58 0 0 0 45.17 76.25L31.69 99.6ZM40.83 0A46.63 46.63 0 0 1 0 70.71L0 44.72L26.96 44.72A5.58 5.58 0 0 0 31.79 36.35L18.31 13ZM100 70.71A46.63 46.63 0 0 1 59.17 0L81.69 13L68.21 36.35A5.58 5.58 0 0 0 73.04 44.72L100 44.72Z";
 
@@ -100,7 +16,7 @@ export const WORD: [string, number, string][] = [
 ];
 
 /**
- * Napis wariantu „Digital Agency”. Ten sam układ współrzędnych co litery. Podpis DIGITAL AGENCY (2026-12-20)
+ * Napis logo „K3Flow / DIGITAL AGENCY” (2026-12-20, z obrazka od klienta). Ten sam układ współrzędnych co litery. Podpis DIGITAL AGENCY (2026-12-20)
  * mniejszy niż na obrazku – wersaliki 23,3 j. zamiast 26,4 j. (ok. ⅓ wysokości K3Flow) – ale rozstrzelony tak, by
  * jak na obrazku szedł pod całym napisem: od lewej krawędzi „K” (x = 0) do prawej krawędzi „w” (x ≈ 342,3).
  * Odstęp liter policzony z metryk Inter (D zaczyna się 0,08 em za początkiem, Y kończy 0,019 em przed końcem).

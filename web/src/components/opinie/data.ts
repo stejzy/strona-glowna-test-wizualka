@@ -1,11 +1,10 @@
 /**
- * Sekcja „Opinie” (iteracja 4, 2026-12-20). Lista opinii – nowa opinia to nowy wpis tutaj, warianty same dołożą jej
- * kartę. Wszystkie osoby, firmy, cytaty i liczby są PRZYKŁADOWE (do podmiany na prawdziwe opinie, najlepiej
+ * Sekcja „Opinie” (iteracja 4, 2026-12-20). Lista opinii – nowa opinia to nowy wpis tutaj (karuzela pokazuje
+ * pięć pierwszych). Wszystkie osoby, firmy, cytaty i liczby są PRZYKŁADOWE (do podmiany na prawdziwe opinie, najlepiej
  * przepisane z Google za zgodą klienta). Firmy to te same przykładowe realizacje co w realizacje/data.ts.
  *
  * `title` – najważniejsze zdanie opinii (pokazywane dużo), `text` – reszta cytatu (mniejsza, nie powtarza tytułu).
  * `color`/`ink` – kolor kółka z inicjałami (zastępnik zdjęcia osoby), z palety strony.
- * `project` – id realizacji, jeśli jest (link „Zobacz realizację”).
  */
 export type Opinion = {
   id: string;
@@ -14,10 +13,8 @@ export type Opinion = {
   name: string;
   role: string;
   company: string;
-  service: "Strona internetowa" | "Sklep internetowy" | "Aplikacja internetowa";
   color: string;
   ink: string;
-  project?: string;
 };
 
 export const OPINIONS: Opinion[] = [
@@ -28,10 +25,8 @@ export const OPINIONS: Opinion[] = [
     name: "Marta Wójcik",
     role: "Właścicielka",
     company: "Gabinet fizjoterapii",
-    service: "Strona internetowa",
     color: "#0a6aff",
     ink: "#ffffff",
-    project: "fizjo",
   },
   {
     id: "kawa",
@@ -40,10 +35,8 @@ export const OPINIONS: Opinion[] = [
     name: "Tomasz Zieliński",
     role: "Współwłaściciel",
     company: "Palarnia kawy",
-    service: "Sklep internetowy",
     color: "#0b0f19",
     ink: "#ffffff",
-    project: "kawa",
   },
   {
     id: "salon",
@@ -52,10 +45,8 @@ export const OPINIONS: Opinion[] = [
     name: "Karolina Nowak",
     role: "Właścicielka",
     company: "Salon fryzjerski",
-    service: "Aplikacja internetowa",
     color: "#dde2ea",
     ink: "#0b0f19",
-    project: "salon",
   },
   {
     id: "biuro",
@@ -64,10 +55,8 @@ export const OPINIONS: Opinion[] = [
     name: "Piotr Lewandowski",
     role: "Księgowy, właściciel",
     company: "Biuro rachunkowe",
-    service: "Strona internetowa",
     color: "#001dd5",
     ink: "#ffffff",
-    project: "biuro",
   },
   {
     id: "ceramika",
@@ -76,7 +65,6 @@ export const OPINIONS: Opinion[] = [
     name: "Ewa Mazur",
     role: "Założycielka",
     company: "Pracownia ceramiki",
-    service: "Sklep internetowy",
     color: "#cfe0ff",
     ink: "#0b0f19",
   },
@@ -87,7 +75,6 @@ export const OPINIONS: Opinion[] = [
     name: "Michał Kamiński",
     role: "Właściciel",
     company: "Warsztat samochodowy",
-    service: "Strona internetowa",
     color: "#4b5363",
     ink: "#ffffff",
   },
@@ -96,14 +83,6 @@ export const OPINIONS: Opinion[] = [
 export const SECTION = {
   title: "Opinie klientów",
   lead: "Właściciele firm o tym, jak nam się razem pracowało i co zmieniło się po starcie.",
-  /** Podsumowanie ocen – PRZYKŁADOWE, do podmiany na prawdziwe z wizytówki Google. */
-  rating: { value: "4,9", count: "30+ opinii", source: "w Google" },
-  /** Wachlarz: zdanie nad kartami. */
-  trust: { value: "40+", label: "lokalnych firm nam zaufało" },
-  more: "Zobacz realizację",
-  all: "Wszystkie opinie w Google",
-  /** Wachlarz przewijany (wariant 6): link pod taśmą. */
-  allSee: "Zobacz wszystkie opinie w Google",
 };
 
 /** Inicjały do kółka-zastępnika zdjęcia. */
@@ -113,6 +92,3 @@ export const initials = (name: string) =>
     .map((w) => w[0])
     .join("")
     .slice(0, 2);
-
-/** Link do realizacji na stronie (kotwica sekcji „Realizacje”). */
-export const projectHref = (o: Opinion) => (o.project ? `#realizacje-${o.project}` : undefined);

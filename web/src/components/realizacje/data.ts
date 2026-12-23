@@ -1,6 +1,5 @@
 /**
- * Sekcja „Realizacje” (iteracja 4, 2026-12-19). Lista realizacji – nowa realizacja to nowy wpis tutaj, warianty
- * same dołożą jej kartę. Wszystkie treści i liczby są PRZYKŁADOWE (do podmiany na prawdziwe projekty i wyniki).
+ * Sekcja „Realizacje” (iteracja 4, 2026-12-19). Lista realizacji – nowa realizacja to nowy wpis tutaj. Wszystkie treści i liczby są PRZYKŁADOWE (do podmiany na prawdziwe projekty i wyniki).
  * `color`/`ink` – kolor realizacji z palety strony (te same co usługi w uslugi/data.ts), `kind` – jaki ekran
  * rysuje makieta (Devices.tsx): strona, sklep albo aplikacja. `shot` – podpis zastępnika: jaki zrzut ma się
  * tu znaleźć.
@@ -75,8 +74,8 @@ export const PROJECTS: Project[] = [
 ];
 
 /**
- * Dodatkowe przykładowe realizacje – tylko do wizualizacji w wariancie 6 („Scena – maksimum”), żeby było widać,
- * ile pozycji zmieści lista obok sceny. Na stronie ich nie ma.
+ * Dodatkowe przykładowe realizacje – do wizualizacji: żeby było widać, ile pozycji zmieści lista obok
+ * sceny. Do podmiany na prawdziwe.
  */
 const EXTRA: [string, Project["service"], Kind, string, string][] = [
   ["Pracownia ceramiki", "Sklep internetowy", "shop", "#4b5363", "#ffffff"],
@@ -104,7 +103,7 @@ export const EXTRA_PROJECTS: Project[] = EXTRA.map(([client, service, kind, colo
 export const SECTION = {
   title: "Realizacje",
   lead: "Strony, sklepy i aplikacje, z których nasi klienci korzystają na co dzień.",
-  more: "Zobacz realizację",
+  more: "Zobacz szczegóły",
   all: "Wszystkie realizacje",
 };
 

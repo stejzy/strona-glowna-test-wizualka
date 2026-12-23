@@ -1,12 +1,11 @@
 /* ==========================================================================
-   Menu mobilne (do 900 px, 2026-12-21) – pięć wariantów (data-panel, MenuPanel.tsx) z tą samą treścią (MobileMenu.tsx).
+   Menu mobilne (do 900 px, 2026-12-21) – „Pełny ekran”: kurtyna z góry na cały ekran (MobileMenu.tsx).
    Panel jest zawsze w DOM: zamknięty ma visibility: hidden, a reguły zamkniętego stanu są jednocześnie końcem animacji
    wyjścia. Wejście – --i4-t-base / --i4-t-slow, wyjście krótsze. „Ogranicz ruch” wyłącza przejścia w iteracja4.css.
-   Warstwy: zasłona 43, panel 44, nagłówek 45 (logo i przycisk Zamknij stoją na panelu); arkusz z dołu 46–47.
+   Warstwy: panel 44, nagłówek 45 (logo i przycisk Zamknij stoją na panelu).
    ========================================================================== */
 
-.i4-mm,
-.i4-mmScrim {
+.i4-mm {
   display: none;
 }
 
@@ -15,11 +14,8 @@
 html[data-i4-menu] {
   overflow: hidden;
 }
-html[data-i4-menu] :is(body, .i4-header:not([data-state="top"]), .i4-site > .i4-headerSlot > .i4-header, .i4-mm:not([data-panel="card"], [data-panel="sheet"])) {
+html[data-i4-menu] :is(body, .i4-header:not([data-state="top"]), .i4-site > .i4-headerSlot > .i4-header, .i4-mm) {
   padding-right: var(--i4-scrollbar, 0px);
-}
-html[data-i4-menu] .i4-mm[data-panel="card"] {
-  margin-right: var(--i4-scrollbar, 0px);
 }
 
 @media (max-width: 900px) {
@@ -47,24 +43,7 @@ html[data-i4-menu] .i4-mm[data-panel="card"] {
     transition-delay: 0s;
   }
 
-  .i4-mmScrim {
-    position: fixed;
-    inset: 0;
-    z-index: 43;
-    display: block;
-    background: rgb(11 15 25 / 36%);
-    opacity: 0;
-    visibility: hidden;
-    touch-action: none;
-    transition: opacity 0.3s var(--i4-ease-out), visibility 0s linear 0.3s;
-  }
-  .i4-mmScrim[data-open="true"] {
-    opacity: 1;
-    visibility: visible;
-    transition-delay: 0s;
-  }
-
-  /* ---------- Wspólna treść ---------- */
+  /* ---------- Treść ---------- */
   .i4-mmBody {
     display: flex;
     flex: 1;
@@ -117,63 +96,15 @@ html[data-i4-menu] .i4-mm[data-panel="card"] {
   .i4-mmFoot .i4-cta:focus-visible {
     outline-offset: 0;
   }
-  .i4-mmTel {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    min-height: 48px;
-    color: inherit;
-    font-size: 17px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    text-decoration: none;
-    transition: color var(--i4-t-fast) var(--i4-ease-out);
-  }
-  .i4-mmTel svg,
-  .i4-mmTel:hover {
-    color: var(--i4-acc);
-  }
 
-  /* Nagłówek nad panelem: bez linii, gdy panel sięga góry ekranu; w panelu z boku także bez tła. */
-  .i4-header[data-open="true"]:is([data-panel="drop"], [data-panel="full"])::before {
+  /* Nagłówek nad panelem: bez linii, bo panel sięga góry ekranu. */
+  .i4-header[data-open="true"]::before {
     border-color: transparent;
   }
-  .i4-header[data-open="true"][data-panel="side"]::before {
-    opacity: 0;
-  }
 
-  /* ---------- 1 · Rozwijane ----------
-     Kartka od krawędzi do krawędzi rozwija się w dół spod nagłówka, linki oddzielone liniami. */
-  .i4-mm[data-panel="drop"] {
-    inset: 0 0 auto;
-    max-height: 100dvh;
-    padding-top: var(--i4-header-h);
-    clip-path: inset(0 0 100% 0);
-  }
-  .i4-mm[data-panel="drop"][data-open="true"] {
-    clip-path: inset(0);
-  }
-  .i4-mm[data-panel="drop"] .i4-mmBody {
-    padding-top: 0;
-  }
-  .i4-mm[data-panel="drop"] .i4-mmNav a {
-    border-top: 1px solid var(--i4-line);
-  }
-  .i4-mm[data-panel="drop"] .i4-mmNav a svg {
-    display: none;
-  }
-  .i4-mm[data-panel="drop"] :is(.i4-mmNav a, .i4-mmFoot) {
-    translate: 0 -14px;
-    transition: translate var(--i4-t-base) var(--i4-ease-out), color var(--i4-t-fast) var(--i4-ease-out);
-  }
-  .i4-mm[data-panel="drop"][data-open="true"] :is(.i4-mmNav a, .i4-mmFoot) {
-    translate: none;
-  }
-
-  /* ---------- 2 · Pełny ekran ----------
-     Kurtyna z góry na cały ekran; duże linki wysuwają się spod krawędzi jeden po drugim, jak hasło w hero. */
-  .i4-mm[data-panel="full"] {
+  /* ---------- Kurtyna ----------
+     Duże linki wysuwają się spod krawędzi jeden po drugim, jak hasło w hero. */
+  .i4-mm {
     --mm-in: var(--i4-t-slow);
     --mm-out: 0.45s;
     inset: 0;
@@ -182,19 +113,19 @@ html[data-i4-menu] .i4-mm[data-panel="card"] {
     clip-path: inset(0 0 100% 0);
     transition-timing-function: var(--i4-ease-move);
   }
-  .i4-mm[data-panel="full"][data-open="true"] {
+  .i4-mm[data-open="true"] {
     clip-path: inset(0);
   }
   /* Linki od samej góry; na dole blok Kontakt i pod nim przycisk. */
-  .i4-mm[data-panel="full"] .i4-mmBody {
+  .i4-mm .i4-mmBody {
     gap: clamp(12px, 3svh, 36px);
   }
-  .i4-mm[data-panel="full"] .i4-mmBody > * {
+  .i4-mm .i4-mmBody > * {
     flex: none;
   }
   /* Najmniejsze telefony (320×568): bez odstępu u góry wszystko mieści się bez przewijania. */
   @media (orientation: portrait) and (max-height: 600px) {
-    .i4-mm[data-panel="full"] .i4-mmBody {
+    .i4-mm .i4-mmBody {
       padding-top: 0;
     }
   }
@@ -241,7 +172,7 @@ html[data-i4-menu] .i4-mm[data-panel="card"] {
   .i4-mmSocials a:hover {
     color: var(--i4-acc);
   }
-  .i4-mm[data-panel="full"] .i4-mmNav a {
+  .i4-mm .i4-mmNav a {
     --mm-size: clamp(32px, min(11vw, 7svh), 64px);
     --mm-num: clamp(15px, 2.2vw, 18px);
     align-items: baseline;
@@ -252,15 +183,15 @@ html[data-i4-menu] .i4-mm[data-panel="card"] {
     line-height: 1.2;
     letter-spacing: -0.04em;
   }
-  .i4-mm[data-panel="full"] .i4-mmNav a svg {
+  .i4-mm .i4-mmNav a svg {
     display: none;
   }
-  .i4-mm[data-panel="full"] .i4-mmNav a span {
+  .i4-mm .i4-mmNav a span {
     translate: 0 1.1em;
     clip-path: inset(-0.2em -0.2em 1.1em -0.2em);
     transition: translate 0s 0.45s, clip-path 0s 0.45s;
   }
-  .i4-mm[data-panel="full"][data-open="true"] .i4-mmNav a span {
+  .i4-mm[data-open="true"] .i4-mmNav a span {
     translate: none;
     clip-path: inset(-0.2em);
     transition: translate var(--i4-t-slow) var(--i4-ease-out), clip-path var(--i4-t-slow) var(--i4-ease-out);
@@ -268,7 +199,7 @@ html[data-i4-menu] .i4-mm[data-panel="card"] {
   }
   /* Numerki 01–05 (2026-12-22): na wspólnej linii bazowej z linkiem – dół cyfr równo z dołem liter
      (align-items: baseline wyżej). Odsłaniają się razem z linkiem. */
-  .i4-mm[data-panel="full"] .i4-mmNum {
+  .i4-mm .i4-mmNum {
     flex: none;
     font-family: var(--i4-font-body), system-ui, sans-serif;
     font-size: var(--mm-num);
@@ -276,18 +207,18 @@ html[data-i4-menu] .i4-mm[data-panel="card"] {
     font-variant-numeric: tabular-nums;
     letter-spacing: 0;
   }
-  .i4-mm[data-panel="full"] :is(.i4-mmContact, .i4-mmFoot) {
+  .i4-mm :is(.i4-mmContact, .i4-mmFoot) {
     opacity: 0;
     transition: opacity 0s 0.45s;
   }
-  .i4-mm[data-panel="full"][data-open="true"] :is(.i4-mmContact, .i4-mmFoot) {
+  .i4-mm[data-open="true"] :is(.i4-mmContact, .i4-mmFoot) {
     opacity: 1;
     transition: opacity var(--i4-t-base) var(--i4-ease-out) 0.55s;
   }
 
   /* Szerszy ekran (tablet): przycisk w swojej szerokości zamiast pasa na cały ekran. */
   @media (min-width: 600px) and (min-height: 501px) {
-    .i4-mm[data-panel="full"] .i4-mmFoot {
+    .i4-mm .i4-mmFoot {
       grid-template-columns: 280px;
     }
     /* Kontakt w trzech kolumnach pod jedną linią: podpis nad wartością. */
@@ -315,187 +246,20 @@ html[data-i4-menu] .i4-mm[data-panel="card"] {
     }
   }
 
-  /* ---------- 3 · Z boku ----------
-     Panel wjeżdża z prawej, strona pod nim ciemnieje; linki dojeżdżają po kolei. Zamknij stoi tam, gdzie Menu. */
-  .i4-mm[data-panel="side"] {
-    --mm-in: 0.55s;
-    inset: 0 0 0 auto;
-    width: min(400px, 86vw);
-    height: 100dvh;
-    padding-top: var(--i4-header-h);
-    box-shadow: -24px 0 60px -30px rgb(11 15 25 / 45%);
-    translate: calc(100% + 60px) 0;
-  }
-  .i4-mm[data-panel="side"][data-open="true"] {
-    translate: none;
-  }
-  .i4-mm[data-panel="side"] .i4-mmBody {
-    justify-content: space-between;
-    padding-inline: 24px var(--i4-gutter);
-  }
-  .i4-mm[data-panel="side"] .i4-mmNav a {
-    border-bottom: 1px solid var(--i4-line);
-  }
-  .i4-mm[data-panel="side"] :is(.i4-mmNav a, .i4-mmFoot) {
-    opacity: 0;
-    translate: 32px 0;
-    transition: opacity 0s 0.3s, translate 0s 0.3s, color var(--i4-t-fast) var(--i4-ease-out);
-  }
-  .i4-mm[data-panel="side"][data-open="true"] :is(.i4-mmNav a, .i4-mmFoot) {
-    opacity: 1;
-    translate: none;
-    transition:
-      opacity var(--i4-t-base) var(--i4-ease-out) calc(0.12s + var(--n) * 45ms),
-      translate var(--i4-t-slow) var(--i4-ease-out) calc(0.12s + var(--n) * 45ms),
-      color var(--i4-t-fast) var(--i4-ease-out);
-  }
-  .i4-header[data-panel="side"] .i4-logo {
-    transition: opacity var(--i4-t-fast) var(--i4-ease-out);
-  }
-  .i4-header[data-panel="side"][data-open="true"] .i4-logo {
-    opacity: 0;
-    visibility: hidden;
-  }
-
-  /* ---------- 4 · Arkusz z dołu ----------
-     Wysuwa się od dołu, z zaokrąglonymi rogami i uchwytem (można ściągnąć palcem); wszystko w zasięgu kciuka. */
-  .i4-mmScrim[data-panel="sheet"] {
-    z-index: 46;
-  }
-  .i4-mm[data-panel="sheet"] {
-    --mm-in: 0.55s;
-    z-index: 47;
-    inset: auto 0 0;
-    max-width: 560px;
-    max-height: calc(100dvh - 16px);
-    margin-inline: auto;
-    border-radius: 24px 24px 0 0;
-    translate: 0 100%;
-  }
-  .i4-mm[data-panel="sheet"][data-open="true"] {
-    translate: 0 0;
-  }
-  .i4-mmGrip {
-    position: relative;
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: space-between;
-    padding: 18px var(--i4-gutter) 4px;
-    cursor: grab;
-    touch-action: none;
-    user-select: none;
-  }
-  .i4-mmGrip::before {
-    content: "";
-    position: absolute;
-    top: 8px;
-    left: 50%;
-    width: 40px;
-    height: 4px;
-    border-radius: 99px;
-    background: var(--i4-line-strong);
-    translate: -50% 0;
-  }
-  .i4-mmTitle {
-    color: var(--i4-muted);
-    font-size: 15px;
-    font-weight: 500;
-  }
-  .i4-mmClose {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    margin-right: -6px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: var(--i4-surface);
-    color: inherit;
-    cursor: pointer;
-  }
-  .i4-mm[data-panel="sheet"] .i4-mmBody {
-    gap: 16px;
-    padding-top: 0;
-  }
-  .i4-mm[data-panel="sheet"] .i4-mmNav a {
-    min-height: 54px;
-  }
-  .i4-mm[data-panel="sheet"] .i4-mmNav a + a {
-    border-top: 1px solid var(--i4-line);
-  }
-
-  /* ---------- 5 · Karta z kafelkami ----------
-     Mała karta wyrasta spod przycisku Menu; linki jako kafelki, telefon jest szóstym. Strona w tle tylko jaśnieje. */
-  .i4-mmScrim[data-panel="card"] {
-    background: rgb(255 255 255 / 62%);
-    backdrop-filter: blur(5px);
-  }
-  .i4-mm[data-panel="card"] {
-    --mm-out: 0.2s;
-    inset: calc(var(--i4-header-h) - 2px) calc(var(--i4-gutter) - 8px) auto auto;
-    width: min(420px, 100vw - 2 * var(--i4-gutter) + 16px);
-    max-height: calc(100dvh - var(--i4-header-h) - 10px);
-    border: 1px solid var(--i4-line);
-    border-radius: 22px;
-    box-shadow: 0 30px 70px -28px rgb(11 49 93 / 42%);
-    opacity: 0;
-    scale: 0.86;
-    transform-origin: calc(100% - 24px) 0;
-  }
-  .i4-mm[data-panel="card"][data-open="true"] {
-    opacity: 1;
-    scale: 1;
-  }
-  .i4-mm[data-panel="card"] .i4-mmBody {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    padding: 10px;
-  }
-  .i4-mm[data-panel="card"] :is(.i4-mmNav, .i4-mmFoot) {
-    display: contents;
-  }
-  .i4-mm[data-panel="card"] :is(.i4-mmNav a, .i4-mmTel) {
-    align-items: flex-end;
-    justify-content: space-between;
-    min-height: 76px;
-    padding: 14px;
-    border-radius: 14px;
-    background: var(--i4-surface);
-    font: 500 18px/1.2 var(--i4-font-head), system-ui, sans-serif;
-    letter-spacing: -0.02em;
-    transition: background-color var(--i4-t-fast) var(--i4-ease-out), color var(--i4-t-fast) var(--i4-ease-out);
-  }
-  .i4-mm[data-panel="card"] .i4-mmTel {
-    flex-direction: row-reverse;
-    gap: 4px;
-    background: rgb(10 106 255 / 8%);
-    white-space: nowrap;
-  }
-  .i4-mm[data-panel="card"] :is(.i4-mmNav a, .i4-mmTel):hover {
-    background: var(--i4-line);
-  }
-  .i4-mm[data-panel="card"] .i4-mmFoot .i4-cta {
-    grid-column: 1 / -1;
-  }
-
   /* ---------- Niski ekran (telefon poziomo) ----------
-     Linki w lewej kolumnie, przycisk i telefon w prawej – menu mieści się bez przewijania (a gdyby nie, przewija się). */
+     Linki w lewej kolumnie, kontakt i przycisk w prawej – menu mieści się bez przewijania (a gdyby nie, przewija się). */
   @media (orientation: landscape) and (max-height: 500px) {
-    .i4-mm:is([data-panel="drop"], [data-panel="full"], [data-panel="sheet"]) .i4-mmBody {
+    .i4-mm .i4-mmBody {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(240px, 0.8fr);
       align-items: end;
       gap: clamp(24px, 6vw, 56px);
     }
-    .i4-mmNav a,
-    .i4-mm[data-panel="sheet"] .i4-mmNav a {
+    .i4-mmNav a {
       min-height: 48px;
       font-size: 20px;
     }
-    .i4-mm[data-panel="full"] .i4-mmNav a {
+    .i4-mm .i4-mmNav a {
       --mm-size: 34px;
       font-size: var(--mm-size);
     }
@@ -505,40 +269,13 @@ html[data-i4-menu] .i4-mm[data-panel="card"] {
     .i4-mmRow:first-child {
       border-top: 0;
     }
-    .i4-mm[data-panel="full"] .i4-mmBody {
+    .i4-mm .i4-mmBody {
       grid-template-rows: 1fr auto;
       align-items: start;
       row-gap: 12px;
     }
-    .i4-mm[data-panel="full"] .i4-mmNav {
+    .i4-mm .i4-mmNav {
       grid-row: 1 / 3;
-    }
-    .i4-mm[data-panel="sheet"] {
-      max-width: 720px;
-    }
-    .i4-mm[data-panel="side"] .i4-mmNav a {
-      min-height: 44px;
-      font-size: 18px;
-    }
-    .i4-mm[data-panel="side"] .i4-mmBody {
-      gap: 8px;
-      padding-top: 0;
-      padding-bottom: 4px;
-    }
-    .i4-mm[data-panel="side"] .i4-mmFoot {
-      gap: 2px;
-    }
-    .i4-mm[data-panel="side"] .i4-cta {
-      height: 48px;
-    }
-    .i4-mm[data-panel="side"] .i4-mmTel {
-      min-height: 44px;
-    }
-    .i4-mm[data-panel="card"] {
-      width: min(560px, 100vw - 2 * var(--i4-gutter) + 16px);
-    }
-    .i4-mm[data-panel="card"] .i4-mmBody {
-      grid-template-columns: repeat(3, 1fr);
     }
   }
 }

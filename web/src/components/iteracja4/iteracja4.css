@@ -81,8 +81,7 @@
 .i4-site {
   overflow-y: clip;
 }
-/* Ostatnia sekcja strony: odstęp sekcji także pod nią (do czasu stopki). last-of-type, bo za sekcjami stoi jeszcze
-   pasek wariantów przycisku (HeroCta). */
+/* Ostatnia sekcja strony: odstęp sekcji także pod nią. */
 .i4-site > section:last-of-type {
   margin-bottom: var(--i4-section-space);
 }
@@ -105,10 +104,7 @@
 }
 
 .i4-ribbon[data-static] {
-  background: url("/iteracja4/flow-wide.webp") center / 100% 100% no-repeat;
-}
-@media (orientation: portrait) {
-  .i4-ribbon[data-static] { background-image: url("/iteracja4/flow-tall.webp"); }
+  background: url("/iteracja4/combined-wide.webp") center / 100% 100% no-repeat;
 }
 .i4-ribbon[data-static] canvas { visibility: hidden; }
 
@@ -139,7 +135,7 @@
 .i4-header {
   position: absolute;
   inset: 0 0 auto;
-  z-index: 45; /* nad sekcjami i ich paskami wariantów (40), pod ekranem ładowania (50) */
+  z-index: 45; /* nad sekcjami */
   padding-block: var(--i4-header-pad);
   /* Nad treścią nagłówek ma mniejszy odstęp, ale ten sam rozmiar: jest tylko podniesiony o --i4-header-lift, a tło
      kończy się o tyle samo wyżej. Dzięki temu przy samej górze zjeżdża na swoje miejsce razem ze stroną, bez skoku
@@ -206,34 +202,14 @@
   color: inherit;
   text-decoration: none;
 }
-/* Logo z iteracji 3 (Logo.tsx): rysuje dwa warianty napisu – zostaje tekst Geist Bold (jak w bazowym wariancie
-   iteracji 3), kontury Inter Tight ukryte. Wysokość = wersaliki napisu, jak w iteracji 3 (20 px przy 1440). */
-.i4-logoSvg {
-  display: block;
-  width: auto;
-  height: calc(20 * var(--i4-u));
-}
-/* Znak (2026-12-12) po lewej od napisu (w miejscu pasów), w kolorze tekstu, nieco wyższy od wersalików
-   (wariant A z porównania rozmiarów: 24 px = 120 % wersalików; wcześniej 26 px). */
-.i4-logo {
-  gap: calc(9 * var(--i4-u));
-}
-.i4-logoMark {
-  display: block;
-  width: auto;
-  height: calc(24 * var(--i4-u));
-}
-.i4-logoSvg .i3-logoInter {
-  display: none;
-}
-/* Logo – wariant „Digital Agency” (2026-12-20, z obrazka od klienta; LogoVariant.tsx): znak i napis tej samej
+/* Logo „K3Flow / DIGITAL AGENCY” (2026-12-20, z obrazka od klienta; Logo.tsx): znak i napis tej samej
    wysokości (--i4-logo-h), napis z dwóch linii – K3Flow (wersaliki ≈ 55 % wysokości) i mniejsze DIGITAL AGENCY.
    Odstęp znak–napis jak na obrazku: 37,9 j. przy wysokości 131 j. */
-.i4-logo[data-logo="agency"] {
+.i4-logo {
   --i4-logo-h: calc(32 * var(--i4-u)); /* 2026-12-20: z 40 – całe logo mniejsze */
   gap: calc(var(--i4-logo-h) * 0.289);
 }
-.i4-logo[data-logo="agency"] .i4-logoMark,
+.i4-logo .i4-logoMark,
 .i4-logoAgency {
   display: block;
   width: auto;
@@ -295,19 +271,8 @@
 .i4-nav a[aria-current]::after {
   background: var(--i4-acc);
 }
-/* Wariant „Niebieski napis” (2026-12-20, NavHover.tsx – do porównania na /hero): bez kreski; na hover napis robi
-   się niebieski (akcent, --i4-t-fast), aktywny link zostaje niebieski. */
-.i4-nav[data-hover="color"] a {
-  transition: color var(--i4-t-fast) var(--i4-ease-out);
-}
-.i4-nav[data-hover="color"] a::after {
-  display: none;
-}
-.i4-nav[data-hover="color"] a:is(:hover, :focus-visible, [aria-current]) {
-  color: var(--i4-acc);
-}
 
-/* Przycisk główny w nagłówku (CtaButton, rozmiar „header” – niżej przy wariancie „Skos”); tu tylko miejsce w siatce. */
+/* Przycisk główny w nagłówku (CtaButton, rozmiar „header” – niżej przy „Skosie”); tu tylko miejsce w siatce. */
 .i4-hcta {
   justify-self: end;
 }
@@ -441,8 +406,7 @@
   display: inline; /* .i4-h1 span to wiersze hasła – tu słowo i kropka w jednej linii */
 }
 
-/* Przycisk pod hasłem (odwrócony 2026-12-12, gdy słowo „Porozmawiajmy” zrobiło się czarne): niebieska pigułka, czarne
-   kółko; na hover czarna kurtyna i niebieskie kółko. Przycisk w nagłówku zostaje czarny. */
+/* Przycisk główny: miejsce, rozmiar i krój pisma; kształt ze skosem – niżej (.i4-ctaSkew). */
 .i4-cta {
   display: inline-flex;
   align-items: center;
@@ -482,44 +446,6 @@
   white-space: nowrap;
   clip-path: inset(0 -4px);
 }
-.i4-ctaRow {
-  grid-area: 1 / 1;
-}
-.i4-ctaRowB .i4-ch {
-  transform: translateY(110%);
-}
-.i4-ch {
-  display: inline-block;
-}
-.i4-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.i4-ctaDot {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  overflow: hidden;
-  width: var(--i4-dot);
-  height: var(--i4-dot);
-  border-radius: 999px;
-  background: var(--i4-ink);
-  color: #fff;
-  transition: transform 0.6s var(--i4-flow), background-color 0.5s var(--i4-flow);
-}
-
-.i4-ctaDot svg {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: calc(17px + var(--i4-p) * 3 + var(--i4-q) * 20);
-  height: calc(17px + var(--i4-p) * 3 + var(--i4-q) * 20);
-}
 
 /* Strzałka: pozioma, na hover unosi się o 45° w górę (niżej). */
 .i4-ctaArrow {
@@ -531,26 +457,6 @@
    niebieska kurtyna podnosi się od dołu, napis przewija się jedną falą – litery wiersza A wyjeżdżają w górę, wiersza B
    wjeżdżają od dołu; w hero (przycisk niebieski) kurtyna jest czarna, kółko robi się niebieskie, a strzałka unosi się. Wejście 250 ms, powrót 200 ms,
    rozrzut liter stały (120 ms) niezależnie od długości napisu – czasy i krzywa jak w iteracji 3 (hover.css). */
-.i4-roll {
-  --i4-ease-ui: var(--i4-ease-out);
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-}
-.i4-roll::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: var(--i4-acc);
-  transform: translateY(101%);
-  transition: transform 0.2s var(--i4-ease-ui);
-}
-.i4-roll .i4-ch {
-  transition: transform 0.2s var(--i4-ease-ui) calc(var(--i) / var(--n) * 60ms);
-}
-.i4-cta .i4-ctaDot,
 .i4-cta .i4-ctaArrow {
   transition: transform 0.25s var(--i4-ease-ui), background-color 0.2s var(--i4-ease-ui);
 }
@@ -558,92 +464,12 @@
 .i4-cta::before {
   background: var(--i4-ink);
 }
-.i4-roll:hover::before {
-  transform: none;
-  transition-duration: 0.25s;
-}
-.i4-roll:hover .i4-ctaRowA .i4-ch {
-  transform: translateY(-110%);
-  transition: transform 0.25s var(--i4-ease-ui) calc(var(--i) / var(--n) * 120ms);
-}
-.i4-roll:hover .i4-ctaRowB .i4-ch {
-  transform: none;
-  transition: transform 0.25s var(--i4-ease-ui) calc(40ms + var(--i) / var(--n) * 120ms);
-}
-.i4-cta:hover .i4-ctaDot {
-  background: var(--i4-acc);
-  transition-delay: 60ms;
-}
 .i4-cta:hover .i4-ctaArrow {
   transform: rotate(-45deg);
   transition-delay: 60ms;
 }
 
-/* Wariant „Kropka w prawo” (i4-ctaSlide, 2026-12-15, wariant 2 na /), wzór od klienta: w spoczynku czarne kółko ze
-   strzałką stoi z lewej, a napis za nim. Na hover kółko rozciąga się w prawo w czarną kapsułę na tej samej wysokości
-   (i4-ctaFill), więc niebieska pigułka zostaje tylko jako obwódka; strzałka jedzie razem z prawą krawędzią kapsuły,
-   a napis ustępuje w lewo. W stanie końcowym nie ma już osobnego kółka – sama strzałka przy prawej krawędzi.
-   Układ w DOM to ten z hovera (napis, puste kółko trzymające szerokość); w spoczynku przesuwamy napis o --i4-shift
-   w prawo. Kapsuła i szyna strzałki zaczynają się i kończą w odstępie --i4-sp (tym samym co od góry i dołu). */
-.i4-ctaSlide {
-  --i4-sp: calc(6px + var(--i4-p) * 2 + var(--i4-q) * 8);
-  --i4-text: calc(22px + var(--i4-p) * 6 + var(--i4-q) * 28); /* odstęp napisu od krawędzi (padding-left) */
-  --i4-sgap: calc(14px + var(--i4-p) * 6 + var(--i4-q) * 20); /* kółko – napis */
-  --i4-shift: calc(var(--i4-sp) + var(--i4-dot) + var(--i4-sgap) - var(--i4-text));
-  --i4-slide: 0.6s var(--i4-flow);
-}
-.i4-ctaSlide .i4-ctaLabel {
-  transform: translateX(var(--i4-shift));
-  transition: transform var(--i4-slide);
-}
-.i4-ctaSlide .i4-ctaGhost {
-  visibility: hidden;
-}
-/* Kapsuła: zajmuje całe wnętrze, w spoczynku przycięta (clip-path) do kółka z lewej. */
-.i4-ctaFill {
-  position: absolute;
-  z-index: 0;
-  inset: var(--i4-sp);
-  border-radius: 999px;
-  background: var(--i4-ink);
-  pointer-events: none;
-  clip-path: inset(0 calc(100% - var(--i4-dot)) 0 0 round 999px);
-  transition: clip-path var(--i4-slide);
-}
-.i4-ctaRail {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  bottom: 0;
-  left: var(--i4-sp);
-  right: var(--i4-sp);
-  display: flex;
-  align-items: center;
-  pointer-events: none;
-  transition: transform var(--i4-slide);
-}
-/* Kółko na szynie niesie tylko strzałkę – czerń daje kapsuła pod spodem. */
-.i4-ctaSlide .i4-ctaRail .i4-ctaDot,
-.i4-ctaSlide:hover .i4-ctaRail .i4-ctaDot {
-  background: none;
-}
-.i4-ctaSlide:is(:hover, :focus-visible) .i4-ctaFill {
-  clip-path: inset(0 0 0 0 round 999px);
-}
-.i4-ctaSlide:is(:hover, :focus-visible) .i4-ctaLabel {
-  transform: none;
-}
-.i4-ctaSlide:is(:hover, :focus-visible) .i4-ctaRail {
-  /* Szyna ma szerokość wnętrza, więc 100% minus kółko to dokładnie droga do prawej krawędzi – strzałka trzyma się
-     prawego brzegu kapsuły przez cały ruch (ta sama krzywa i czas). */
-  transform: translateX(calc(100% - var(--i4-dot)));
-}
-/* Strzałka zostaje pozioma (w wariancie z rolką unosi się o 45°). */
-.i4-ctaSlide:is(:hover, :focus-visible) .i4-ctaArrow {
-  transform: none;
-}
-
-/* Wariant „Skos” (i4-ctaSkew, 2026-12-15, wariant 3 na /), wzór od klienta: dwie części – czarna z napisem
+/* „Skos” (i4-ctaSkew, 2026-12-15; bez poświaty od 2026-12-17), wzór od klienta: dwie części – czarna z napisem
    i niebieski kafelek ze strzałką – rozdzielone wąską szczeliną ze skośnym cięciem („/”). Na hover zamieniają się
    kolorami (napis na niebieskim, strzałka na czarnym), a cięcie przechyla się w drugą stronę („\”).
    Każda część to dwa kawałki tła w jednym kolorze: prosty (zaokrąglony od strony zewnętrznej) i pochylony (skewX) od
@@ -655,7 +481,6 @@
   --i4-tilt: -12deg; /* „/” w spoczynku */
   --i4-skew: 0.45s var(--i4-flow);
   --i4-on: var(--i4-acc); /* jeden niebieski: akcent (2026-12-17, wcześniej osobny #0862ec) */
-  --i4-glow-c: rgb(10 106 255 / 45%);
   justify-content: flex-start;
   gap: 0.4em;
   padding: 0;
@@ -673,14 +498,9 @@
   height: 100%;
   color: #fff;
   --i4-fill: var(--i4-ink);
-  /* Poświata pod niebieską częścią; filtr na rodzicu obejmuje oba kawałki tła naraz. */
-  --i4-shade: transparent;
-  filter: drop-shadow(0 0.55em 0.8em var(--i4-shade));
-  transition: filter var(--i4-skew);
 }
 .i4-skewTile {
   --i4-fill: var(--i4-acc);
-  --i4-shade: var(--i4-glow-c);
   flex: none;
   justify-content: center;
   aspect-ratio: 1.1;
@@ -735,26 +555,18 @@
   width: calc(17px + var(--i4-p) * 3 + var(--i4-q) * 20);
   height: calc(17px + var(--i4-p) * 3 + var(--i4-q) * 20);
 }
-.i4-ctaSkew:is(:not([data-hover]), [data-hover="dim"]):is(:hover, :focus-visible) {
+.i4-ctaSkew:is(:hover, :focus-visible) {
   --i4-tilt: 12deg;
 }
-.i4-ctaSkew:is(:not([data-hover]), [data-hover="dim"]):is(:hover, :focus-visible) .i4-skewMain {
+.i4-ctaSkew:is(:hover, :focus-visible) .i4-skewMain {
   --i4-fill: var(--i4-on);
-  --i4-shade: var(--i4-glow-c);
 }
-.i4-ctaSkew:is(:not([data-hover]), [data-hover="dim"]):is(:hover, :focus-visible) .i4-skewTile {
+.i4-ctaSkew:is(:hover, :focus-visible) .i4-skewTile {
   --i4-fill: var(--i4-ink);
-  --i4-shade: transparent;
 }
-/* Strzałka zostaje pozioma (w wariancie z rolką unosi się o 45°). */
+/* Strzałka zostaje pozioma (inaczej niż w linkach ze strzałką). */
 .i4-ctaSkew:is(:hover, :focus-visible) .i4-ctaArrow {
   transform: none;
-}
-
-/* Wariant 4 „Bez poświaty” (data-hover="dim", 2026-12-17): „Skos” bez niebieskiej poświaty, ani w spoczynku, ani
-   na hover; hover ten sam co w „Skosie” (zamiana kolorów, skos przechyla się w drugą stronę – reguły wyżej). */
-.i4-ctaSkew[data-hover="dim"] {
-  --i4-glow-c: transparent;
 }
 
 /* Odmiana jasna – przycisk drugorzędny (data-tone="light", 2026-12-19, np. „Zobacz realizację”): ten sam skos,
@@ -762,7 +574,7 @@
 .i4-ctaSkew[data-tone="light"] .i4-skewMain {
   --i4-fill: var(--i4-line);
   color: var(--i4-ink);
-  transition: filter var(--i4-skew), color var(--i4-skew);
+  transition: color var(--i4-skew);
 }
 .i4-ctaSkew[data-tone="light"] .i4-skewTile {
   --i4-fill: var(--i4-ink);
@@ -832,16 +644,6 @@ button.i4-cta {
     --i4-dot: 46px;
     --i4-dot-x: 30px;
   }
-  /* Kółko z równym odstępem od góry, dołu i prawego brzegu (7 px), jak na desktopie (tam 8 px przy wysokości 64 px);
-     wcześniej 40 px w przycisku 60 px – 10 px od góry i dołu, ale tylko 6 px z prawej (2026-12-12). */
-  .i4-ctaDot {
-    width: 46px;
-    height: 46px;
-  }
-  .i4-ctaSlide {
-    --i4-sp: 7px;
-    --i4-text: 24px;
-  }
 }
 
 /* Znak i wstęga są w jednym płótnie. Przycisk wyznacza kadr znaku
@@ -892,7 +694,6 @@ button.i4-cta {
 }
 .i4-logoMark { transition: transform .6s var(--i4-ease-out); }
 .i4-logo:hover .i4-logoMark { transform: rotate(120deg); }
-.i4-root:not([data-i4-preview]) .i4-introHost { display: none; }
 
 @media (max-width: 760px) {
   .i4-root { --i4-header-pad: 16px; --i4-header-pad-stuck: 10px; }
@@ -925,7 +726,6 @@ button.i4-cta {
 @media (orientation: portrait) and (max-height: 720px) {
   .i4-spin { top: 64.5%; width: 23svh; }
   .i4-cta { margin-top: 20px; height: 54px; --i4-dot: 40px; }
-  .i4-ctaDot { width: var(--i4-dot); height: var(--i4-dot); }
   .i4-root { --i4-header-pad: 10px; }
 }
 @media (orientation: portrait) and (max-height: 610px) {
@@ -945,253 +745,58 @@ button.i4-cta {
   .i4-copy { --i4-h: min(5.8vw, 9.3svh); padding-top: clamp(4px, 10svh - 28px, 20px); }
   .i4-cta { margin-top: 12px; height: 48px; --i4-dot: 36px; }
   .i4-spin { top: 41%; width: min(24vw, 35svh); }
-  .i4-hero .i4-compare { bottom: 10px; }
 }
-/* Wejście hero (tekst i wstęga) – warianty w entrance.css. */
+/* Wejście hero (tekst i wstęga) – entrance.css. */
 @media (prefers-reduced-motion: reduce) {
   .i4-root *, .i4-root *::before, .i4-root *::after { animation: none !important; transition: none !important; }
 }
 
-.i4-ribbon[data-variant="ribbon"][data-static] {
-  background-image: url("/iteracja4/ribbon-wide.webp");
-}
-.i4-ribbon[data-variant="combined"][data-static] {
-  background-image: url("/iteracja4/combined-wide.webp");
-}
-@media (orientation: portrait) {
-  .i4-ribbon[data-variant="combined"][data-static] {
-    background-image: url("/iteracja4/combined-tall.webp");
-  }
-  .i4-ribbon[data-variant="ribbon"][data-static] {
-    background-image: url("/iteracja4/ribbon-tall.webp");
-  }
-}
-
-.i4-compare {
-  position: absolute;
-  bottom: max(22px, 4svh);
-  right: var(--i4-gutter);
-  display: flex;
-  padding: 3px;
-  background: white;
-  border: 1px solid #c5d3e6;
-  border-radius: 999px;
-}
-.i4-compare button {
-  min-height: max(36px, 42 * var(--i4-u) - 8px);
-  padding-inline: 16px;
-  border-radius: inherit;
-  font-size: max(14px, 13 * var(--i4-u));
-  font-weight: 600;
-  cursor: pointer;
-}
-.i4-compare button[aria-pressed="true"] {
-  background: var(--i4-ink);
-  color: white;
-}
-.i4-compare button[aria-pressed="false"]:hover { color: #0756d6; }
-@media (orientation: portrait) {
-  .i4-compare { bottom: var(--i4-controls-bottom); }
-  .i4-compare button { min-height: 44px; }
-}
-@media (max-width: 460px) {
-  .i4-compare {
-    left: var(--i4-gutter);
-    white-space: nowrap;
-  }
-  .i4-compare button {
-    flex: 1 0 auto;
-    font-size: clamp(12px, 3.65vw, 14px);
-    padding-inline: 5px;
-  }
-}
-
 /* ---------- Przyciski strzałek (ArrowNav.tsx, 2026-12-21) ----------
-   Przechodzenie między elementami (FAQ, Opinie): same strzałki, bez napisu. Sześć wyglądów do porównania
-   (data-look, pasek „Strzałki” w podglądach). Kolory z tonu (data-tone) przez zmienne --an-*, więc każdy wygląd
-   działa i na jasnym, i na ciemnym tle. Kolor – --i4-t-fast, przesunięcie strzałki – --i4-t-base, krzywa
-   --i4-ease-out (jak pozostałe reakcje na hover). Cel dotyku zawsze co najmniej 44 px. */
+   Przechodzenie między elementami (FAQ, Opinie, Realizacje): same strzałki, bez tła, obrysu i napisu; na hover kolor
+   akcentu i przesunięcie w swoją stronę. Kolor – --i4-t-fast, przesunięcie – --i4-t-base, krzywa --i4-ease-out (jak
+   pozostałe reakcje na hover). Cel dotyku co najmniej 44 px. */
 .i4-arrowNav {
-  --an-fg: var(--i4-ink);
-  --an-line: var(--i4-line-strong);
-  --an-fill: var(--i4-surface);
-  --an-fill-hover: var(--i4-line);
   --an-hover: var(--i4-acc);
-  --an-muted: var(--i4-dim);
-  --an-h: max(44px, 44 * var(--i4-u));
   display: inline-flex;
   align-items: center;
-  gap: calc(10 * var(--i4-u));
-  color: var(--an-fg);
+  gap: calc(4 * var(--i4-u));
+  color: var(--i4-ink);
 }
 .i4-arrowNav[data-tone="inverse"] {
-  --an-fg: #fff;
-  --an-line: rgba(255, 255, 255, 0.24);
-  --an-fill: rgba(255, 255, 255, 0.08);
-  --an-fill-hover: rgba(255, 255, 255, 0.16);
   --an-hover: #6ea8ff;
-  --an-muted: rgba(255, 255, 255, 0.5);
+  color: #fff;
 }
 .i4-arrowBtn {
   display: grid;
   place-items: center;
-  height: var(--an-h);
-  min-width: 44px;
+  width: 44px;
+  height: max(44px, 44 * var(--i4-u));
   padding: 0;
   border: 0;
   background: transparent;
   color: inherit;
   cursor: pointer;
   transition:
-    background-color var(--i4-t-fast) var(--i4-ease-out),
     color var(--i4-t-fast) var(--i4-ease-out),
-    box-shadow var(--i4-t-fast) var(--i4-ease-out),
     opacity var(--i4-t-fast) var(--i4-ease-out);
+}
+.i4-arrowBtn svg {
+  width: calc(24 * var(--i4-u));
+  height: calc(24 * var(--i4-u));
 }
 .i4-arrowBtn .i4-ctaArrow {
   transition: transform var(--i4-t-base) var(--i4-ease-out);
 }
+.i4-arrowBtn:hover:not(:disabled) {
+  color: var(--an-hover);
+}
 .i4-arrowBtn[data-dir="next"]:hover:not(:disabled) .i4-ctaArrow {
-  transform: translateX(2px);
+  transform: translateX(4px);
 }
 .i4-arrowBtn[data-dir="prev"]:hover:not(:disabled) .i4-ctaArrow {
-  transform: translateX(-2px);
+  transform: translateX(-4px);
 }
 .i4-arrowBtn:disabled {
   opacity: 0.3;
   cursor: default;
-}
-
-/* 0 · Koła – pełne koła 52 px; ink: czarne → niebieskie, soft: jasnoszare → czarne, inverse: białe → niebieskie. */
-.i4-arrowNav[data-look="circle"] .i4-arrowBtn {
-  width: max(44px, 52 * var(--i4-u));
-  height: max(44px, 52 * var(--i4-u));
-  border-radius: 50%;
-  background: var(--i4-ink);
-  color: #fff;
-}
-.i4-arrowNav[data-look="circle"] .i4-arrowBtn:hover:not(:disabled) {
-  background: var(--i4-acc);
-}
-.i4-arrowNav[data-look="circle"][data-tone="soft"] .i4-arrowBtn {
-  background: var(--i4-surface);
-  color: var(--i4-ink);
-  box-shadow: inset 0 0 0 1px var(--i4-line);
-}
-.i4-arrowNav[data-look="circle"][data-tone="soft"] .i4-arrowBtn:hover:not(:disabled) {
-  background: var(--i4-ink);
-  color: #fff;
-  box-shadow: none;
-}
-.i4-arrowNav[data-look="circle"][data-tone="inverse"] .i4-arrowBtn {
-  background: #fff;
-  color: var(--i4-ink);
-}
-.i4-arrowNav[data-look="circle"][data-tone="inverse"] .i4-arrowBtn:hover:not(:disabled) {
-  background: var(--i4-acc);
-  color: #fff;
-}
-
-/* 1 · Pigułka i 2 · Pigułka z licznikiem – jedna pigułka z obrysem 1 px, połówki rozdzielone cienką kreską;
-   na hover połówka dostaje jasne tło, a strzałka kolor akcentu. */
-.i4-arrowNav:is([data-look="pill"], [data-look="count"]) {
-  gap: 0;
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1px var(--an-line);
-}
-.i4-arrowNav:is([data-look="pill"], [data-look="count"]) .i4-arrowBtn {
-  width: max(52px, 56 * var(--i4-u));
-}
-.i4-arrowNav:is([data-look="pill"], [data-look="count"]) .i4-arrowBtn[data-dir="prev"] {
-  border-radius: 999px 0 0 999px;
-}
-.i4-arrowNav:is([data-look="pill"], [data-look="count"]) .i4-arrowBtn[data-dir="next"] {
-  border-radius: 0 999px 999px 0;
-}
-.i4-arrowNav[data-look="pill"] .i4-arrowBtn[data-dir="prev"] {
-  box-shadow: 1px 0 0 0 var(--an-line);
-}
-.i4-arrowNav:is([data-look="pill"], [data-look="count"]) .i4-arrowBtn:hover:not(:disabled),
-.i4-arrowNav[data-look="pills"] .i4-arrowBtn:hover:not(:disabled) {
-  color: var(--an-hover);
-}
-.i4-arrowNav:is([data-look="pill"], [data-look="count"]) .i4-arrowBtn:hover:not(:disabled) {
-  background: var(--an-fill);
-}
-.i4-arrowCount {
-  padding-inline: calc(6 * var(--i4-u));
-  font-family: var(--i4-font-body);
-  font-size: calc(14 * var(--i4-u));
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-.i4-arrowCount span {
-  color: var(--an-muted);
-  font-weight: 400;
-}
-
-/* 3 · Dwie pigułki – osobne pigułki z obrysem; na hover wypełniają się kolorem tekstu (na ciemnym – bielą). */
-.i4-arrowNav[data-look="pills"] {
-  gap: calc(8 * var(--i4-u));
-}
-.i4-arrowNav[data-look="pills"] .i4-arrowBtn {
-  width: max(56px, 60 * var(--i4-u));
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1px var(--an-line);
-}
-.i4-arrowNav[data-look="pills"] .i4-arrowBtn:hover:not(:disabled) {
-  background: var(--an-fg);
-  color: var(--i4-bg, #fff);
-  box-shadow: inset 0 0 0 1px var(--an-fg);
-}
-.i4-arrowNav[data-look="pills"][data-tone="inverse"] .i4-arrowBtn:hover:not(:disabled) {
-  color: var(--i4-ink);
-}
-
-/* 4 · Szara pigułka – wypełniona jasnym tłem, bez obrysu (jak przełącznik); połówka na hover jaśnieje
-   do bieli z delikatnym cieniem, strzałka w kolorze akcentu. */
-.i4-arrowNav[data-look="soft"] {
-  gap: 2px;
-  padding: 3px;
-  border-radius: 999px;
-  background: var(--an-fill);
-}
-.i4-arrowNav[data-look="soft"] .i4-arrowBtn {
-  width: max(50px, 54 * var(--i4-u));
-  height: calc(var(--an-h) - 6px);
-  min-height: 38px;
-  border-radius: 999px;
-}
-.i4-arrowNav[data-look="soft"] .i4-arrowBtn:hover:not(:disabled) {
-  background: var(--i4-bg, #fff);
-  color: var(--i4-acc);
-  box-shadow: 0 1px 3px rgba(11, 15, 25, 0.12);
-}
-.i4-arrowNav[data-look="soft"][data-tone="inverse"] .i4-arrowBtn:hover:not(:disabled) {
-  background: var(--an-fill-hover);
-  color: #fff;
-  box-shadow: none;
-}
-
-/* 5 · Same strzałki – bez kształtu; większe przesunięcie na hover, kolor akcentu. */
-.i4-arrowNav[data-look="bare"] {
-  gap: calc(4 * var(--i4-u));
-}
-.i4-arrowNav[data-look="bare"] .i4-arrowBtn {
-  width: 44px;
-}
-.i4-arrowNav[data-look="bare"] .i4-arrowBtn svg {
-  width: calc(24 * var(--i4-u));
-  height: calc(24 * var(--i4-u));
-}
-.i4-arrowNav[data-look="bare"] .i4-arrowBtn:hover:not(:disabled) {
-  color: var(--an-hover);
-}
-.i4-arrowNav[data-look="bare"] .i4-arrowBtn[data-dir="next"]:hover:not(:disabled) .i4-ctaArrow {
-  transform: translateX(4px);
-}
-.i4-arrowNav[data-look="bare"] .i4-arrowBtn[data-dir="prev"]:hover:not(:disabled) .i4-ctaArrow {
-  transform: translateX(-4px);
 }

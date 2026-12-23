@@ -31,16 +31,13 @@ export function CtaArrow({ size = 20, back = false }: { size?: number; back?: bo
 type CtaLook = {
   size?: "hero" | "header" | "page";
   tone?: "primary" | "light";
-  /** Tylko do porównania w hero (wariant „Skos” z poświatą) – bazowo bez poświaty. */
-  glow?: boolean;
   className?: string;
 };
 
 /** Wspólne atrybuty i wnętrze przycisku – ten sam wygląd w linku (CtaButton) i w przycisku formularza (CtaSubmit). */
-function ctaProps({ size = "hero", tone = "primary", glow = false, className }: CtaLook) {
+function ctaProps({ size = "hero", tone = "primary", className }: CtaLook) {
   return {
     className: `i4-cta i4-ctaSkew${className ? ` ${className}` : ""}`,
-    "data-hover": glow ? undefined : "dim",
     "data-size": size,
     "data-tone": tone === "light" ? "light" : undefined,
   };
@@ -64,14 +61,13 @@ export function CtaButton({
   href = CONTACT_HREF,
   size = "hero",
   tone = "primary",
-  glow = false,
   className,
 }: {
   label?: string;
   href?: string;
 } & CtaLook) {
   return (
-    <Link href={href} {...ctaProps({ size, tone, glow, className })}>
+    <Link href={href} {...ctaProps({ size, tone, className })}>
       <CtaInner label={label} />
     </Link>
   );

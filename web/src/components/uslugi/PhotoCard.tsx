@@ -6,7 +6,7 @@ import { PhotoTag, Soon } from "./parts";
 import { Scene } from "./Scene";
 
 /**
- * Wariant 2 „Pełne zdjęcie” (2026-12-21, wg inspiracji klienta – karta profilu): zdjęcie na całą kartę w cienkiej ramce,
+ * Karta usługi „Pełne zdjęcie” (2026-12-21, wg inspiracji klienta – karta profilu): zdjęcie na całą kartę w cienkiej ramce,
  * dół stopniowo się rozmywa i ciemnieje, na nim nazwa, opis i wspólny przycisk strony („Skos”, CtaButton.tsx)
  * w wersji na ciemne tło, jak w stopce: biała część z napisem i niebieski kafelek ze strzałką.
  */

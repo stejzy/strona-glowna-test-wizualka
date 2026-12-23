@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import type { Kind, Project } from "./data";
-import type { SwitchLook } from "./parts";
 
 /** Kolory realizacji jako zmienne CSS (--rz-c – kolor, --rz-on – tekst na nim). */
 export const tone = (p: Project) => ({ "--rz-c": p.color, "--rz-on": p.ink }) as CSSProperties;
@@ -73,8 +72,8 @@ export function ShotTag({ className }: { className?: string }) {
 
 /**
  * Makieta: laptop z ekranem realizacji i telefon na jego prawym rogu. Rozmiar bierze z szerokości rodzica
- * (jednostki cqw), więc ta sama makieta pasuje do dużej karty i do małego kafla. Wygląd urządzeń (kontur albo
- * MacBook i iPhone) wybiera atrybut data-dev sekcji – realizacje.css.
+ * (jednostki cqw), więc ta sama makieta pasuje do dużej karty i do małego kafla. Urządzenia (MacBook
+ * i iPhone) rysuje realizacje.css.
  */
 export function Devices({ project, label = true }: { project: Project; label?: boolean }) {
   return (
@@ -103,9 +102,6 @@ export function Devices({ project, label = true }: { project: Project; label?: b
  *   wybraną, a po puszczeniu okno wybranej realizacji wychodzi na wierzch.
  * - Telefon: jak przełącznik aplikacji w iPhonie – ekran zmniejsza się do karty, karty przesuwają się w bok do
  *   wybranej, a ta powiększa się z powrotem na cały ekran.
- * - `look="win"` (2026-12-20): laptop jak Alt+Tab w Windows 11 – na środku ekranu ciemny panel z miniaturami okien
- *   (ikona i nazwa nad każdą), wybraną otacza biała ramka, a po puszczeniu jej okno wychodzi na wierzch jak
- *   w Windows (lekko z dołu i z pomniejszenia). Telefon przełącza się tak samo jak przy macOS.
  * `active` – wybrana realizacja (pasek i karty telefonu idą za nią od razu), `win` – okno na wierzchu laptopa
  * (zmienia się dopiero po przełączeniu), `switching` – trwa przełączanie (pasek widoczny, karty zmniejszone).
  */
@@ -114,16 +110,14 @@ export function SwitchDevices({
   active,
   win,
   switching,
-  look = "mac",
 }: {
   projects: Project[];
   active: number;
   win: number;
   switching: boolean;
-  look?: SwitchLook;
 }) {
   return (
-    <div className="rz-devices" data-switching={switching || undefined} data-look={look} aria-hidden="true">
+    <div className="rz-devices" data-switching={switching || undefined} aria-hidden="true">
       <div className="rz-laptop">
         <div className="rz-lid">
           <span className="rz-cam" />
@@ -133,34 +127,16 @@ export function SwitchDevices({
                 <Screen kind={q.kind} />
               </div>
             ))}
-            {look === "win" ? (
-              <div className="rz-alttab">
-                <ul className="rz-alttabBar" style={{ "--n": projects.length } as CSSProperties}>
-                  {projects.map((q, i) => (
-                    <li key={q.id} style={tone(q)} data-on={i === active || undefined}>
-                      <span className="rz-alttabTitle">
-                        <i>{q.client.charAt(0)}</i>
-                        <span>{q.client}</span>
-                      </span>
-                      <span className="rz-alttabThumb">
-                        <Screen kind={q.kind} />
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <div className="rz-cmdtab">
-                <ul className="rz-cmdtabBar" style={{ "--n": projects.length } as CSSProperties}>
-                  {projects.map((q, i) => (
-                    <li key={q.id} style={tone(q)} data-on={i === active || undefined}>
-                      <i>{q.client.charAt(0)}</i>
-                      <span>{q.client}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            <div className="rz-cmdtab">
+              <ul className="rz-cmdtabBar" style={{ "--n": projects.length } as CSSProperties}>
+                {projects.map((q, i) => (
+                  <li key={q.id} style={tone(q)} data-on={i === active || undefined}>
+                    <i>{q.client.charAt(0)}</i>
+                    <span>{q.client}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
         <div className="rz-base">

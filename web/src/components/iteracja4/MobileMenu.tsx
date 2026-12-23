@@ -1,9 +1,8 @@
 "use client";
 
-import { useRef, type CSSProperties, type PointerEvent, type Ref } from "react";
+import type { CSSProperties } from "react";
 import { CONTACT } from "@/components/kontakt/data";
 import { CtaArrow, CtaButton } from "./CtaButton";
-import type { MenuPanelId } from "./MenuPanel";
 import { NAV } from "./NavLinks";
 import "./mobile-menu.css";
 
@@ -30,75 +29,21 @@ const SOCIALS = [
   },
 ];
 
-/** Ściągnięcie arkusza o tyle pikseli w dół zamyka go. */
-const DRAG_CLOSE = 70;
-
 /**
- * Menu mobilne (do 900 px): te same linki co w nagłówku, przycisk główny i telefon. Wygląd i ruch – wariant `panel`
- * (MenuPanel.tsx). Zawsze w DOM; zamknięte ma visibility: hidden, więc nie łapie fokusu ani dotyku.
+ * Menu mobilne (do 900 px, „Pełny ekran” – wybrane 2026-12-21): kurtyna z góry, te same linki co w nagłówku, duże
+ * i numerowane, odsłaniają się linia po linii jak hasło w hero; pod nimi kontakt i przycisk główny. Zamyka je przycisk
+ * w nagłówku. Zawsze w DOM; zamknięte ma visibility: hidden, więc nie łapie fokusu ani dotyku.
  */
 export function MobileMenu({
-  panel, open, active, closeRef, onChoose, onClose,
+  open, active, onChoose,
 }: {
-  panel: MenuPanelId;
   open: boolean;
   active: string | null;
-  /** Przycisk zamknięcia w arkuszu (pozostałe warianty zamyka przycisk w nagłówku). */
-  closeRef: Ref<HTMLButtonElement>;
-  /** Kliknięty link; `null` – przycisk albo telefon. */
+  /** Kliknięty link; `null` – przycisk albo kontakt. */
   onChoose: (href: string | null) => void;
-  onClose: () => void;
 }) {
-  const box = useRef<HTMLDivElement>(null);
-  const dragFrom = useRef<number | null>(null);
-
-  const drag = (event: PointerEvent) => {
-    if (dragFrom.current === null || !box.current) return;
-    box.current.style.translate = `0 ${Math.max(0, event.clientY - dragFrom.current)}px`;
-  };
-  const drop = (event: PointerEvent) => {
-    if (dragFrom.current === null || !box.current) return;
-    const moved = event.clientY - dragFrom.current;
-    dragFrom.current = null;
-    box.current.style.transition = "";
-    box.current.style.translate = "";
-    if (event.type === "pointerup" && moved > DRAG_CLOSE) onClose();
-  };
-
-  const tel = (
-    <a className="i4-mmTel" href={CONTACT.phoneHref} aria-label={`Zadzwoń: ${CONTACT.phoneDisplay}`}>
-      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />
-      </svg>
-      {CONTACT.phoneDisplay}
-    </a>
-  );
-
   return (
-    <>
-      <div className="i4-mmScrim" data-panel={panel} data-open={open} aria-hidden="true" onClick={onClose} />
-      <div id="i4-mobileMenu" ref={box} className="i4-mm" data-panel={panel} data-open={open}>
-        {panel === "sheet" && (
-          <div
-            className="i4-mmGrip"
-            onPointerDown={(event) => {
-              if ((event.target as Element).closest("button")) return;
-              dragFrom.current = event.clientY;
-              event.currentTarget.setPointerCapture(event.pointerId);
-              if (box.current) box.current.style.transition = "none";
-            }}
-            onPointerMove={drag}
-            onPointerUp={drop}
-            onPointerCancel={drop}
-          >
-            <span className="i4-mmTitle">Menu</span>
-            <button type="button" className="i4-mmClose" ref={closeRef} aria-label="Zamknij menu" onClick={onClose}>
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-                <path d="M4 4L16 16M4 16L16 4" />
-              </svg>
-            </button>
-          </div>
-        )}
+      <div id="i4-mobileMenu" className="i4-mm" data-open={open}>
         <div className="i4-mmBody">
           <nav aria-label="Główna" className="i4-mmNav">
             {NAV.map((link, i) => (
@@ -109,16 +54,13 @@ export function MobileMenu({
                 aria-current={active === link.href ? "true" : undefined}
                 onClick={() => onChoose(link.href)}
               >
-                {panel === "full" && (
-                  <span className="i4-mmNum" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                )}
+                <span className="i4-mmNum" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                 <span>{link.label}</span>
                 <CtaArrow size={18} />
               </a>
             ))}
           </nav>
-          {/* Blok Kontakt (2026-12-21) – tylko w wariancie „Pełny ekran”, nad przyciskiem: wiersze „podpis – wartość”. */}
-          {panel === "full" && (
+          {/* Blok Kontakt (2026-12-21) nad przyciskiem: wiersze „podpis – wartość”. */}
             <section className="i4-mmContact" aria-label="Kontakt">
               <a className="i4-mmRow" href={CONTACT.emailHref} onClick={() => onChoose(null)}>
                 <span className="i4-mmRowLabel">E-mail</span>
@@ -148,7 +90,6 @@ export function MobileMenu({
                 </span>
               </div>
             </section>
-          )}
           <div
             className="i4-mmFoot"
             style={order(NAV.length)}
@@ -156,13 +97,9 @@ export function MobileMenu({
               if ((event.target as Element).closest("a")) onChoose(null);
             }}
           >
-            {/* W karcie telefon jest szóstym kafelkiem, więc stoi przed przyciskiem. */}
-            {panel === "card" && tel}
             <CtaButton label="Umów rozmowę" size="page" />
-            {panel !== "card" && panel !== "full" && tel}
           </div>
         </div>
       </div>
-    </>
   );
 }

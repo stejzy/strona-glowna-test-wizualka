@@ -18,10 +18,11 @@ Jak to utrzymać:
 - Treść, wygląd i zachowanie sekcji żyją tylko w jej komponencie i stylach w `web/src/components/<sekcja>/`.
   Obie strony tylko go wstawiają – nie kopiujemy znaczników ani stylów sekcji do `page.tsx`.
 - Style sekcji importuje i podgląd, i `web/src/app/page.tsx`.
-- W samym podglądzie zostaje tylko to, co służy do porównywania wariantów (paski przełączników itp.). Wybrany wariant
-  ma się pokazywać także na `/` (np. Opinie: `OpinieSection` czyta wariant zapisany na `/opinie`). Wybór zapisujemy
-  w adresie (`?…=`) i w localStorage; paski wariantów są tylko w podglądzie, nie na `/` (hero: `SiteFrame heroBars`
-  tylko na `/hero`).
+- Od 2026-12-23 każda sekcja ma jedną, wybraną wersję – pozostałe warianty i ich przełączniki są usunięte (kopia sprzed
+  usunięcia: ref git `refs/kopie/przed-usunieciem-wariantow`).
+- Nowe warianty do porównania: wybór zapisujemy w adresie (`?…=`) i w localStorage, wybrany pokazuje się także na `/`,
+  a pasek przełączników jest tylko w podglądzie i ma atrybut `data-variant-bar` (chowa go skrót H). Po wyborze
+  zostawiamy zwycięzcę, a resztę razem z paskiem usuwamy.
 - Jeśli zmiana ma dotyczyć tylko jednego miejsca, zrób ją w podglądzie albo w `page.tsx` świadomie, nazwij to
   w odpowiedzi i zapytaj, czy na pewno.
 - Nagłówek sekcji (tytuł, a pod nim opis) oznacz atrybutem `data-head` – dostaje wspólne wejście nagłówków
@@ -31,12 +32,12 @@ Jak to utrzymać:
 
 | Sekcja | Komponent | Podgląd | Na `/` |
 | --- | --- | --- | --- |
-| Hero | `HomeHero` w `components/iteracja4/Hero.tsx` (rama: `SiteFrame.tsx`; warianty przycisku, ruchu wstęgi, hovera linków, logo i menu mobilnego wybierane na `/hero`; logo: `LogoVariant.tsx`, domyślnie „Digital Agency”; menu do 900 px: `MenuPanel.tsx` + `MobileMenu.tsx`, 5 wariantów, adres `?panel=`, domyślnie 2 · Pełny ekran; nagłówek chowa się przy przewijaniu w dół i wraca przy ruchu w górę: `useHeaderScroll.ts`) | `/hero` | tak |
-| Usługi | `UslugiSection` w `components/uslugi/UslugiPageClient.tsx` (trzy karty stałego rozmiaru, do 700 px jedna pod drugą; wygląd karty 1–2 wybierany na `/uslugi`, adres `?k=`, domyślnie 1 · Zdjęcie nad tekstem) | `/uslugi` | tak |
-| Jak działamy | `JakDzialamy` w `components/jak-dzialamy/JakDzialamy.tsx` (lista z cyframi 01–06 albo bez, wybierana na `/proces`, adres `?j=`, domyślnie 1 · Z cyframi; zdjęcia bez napisów; do 900 px szerokości lub 560 px wysokości zamiast listy i zdjęć etapy ze scenkami połączone kropkowanym śladem – w każdym odstępie innym, raz w lewo, raz w prawo; od 600 px obrazek na zmianę z prawej i z lewej: `Road.tsx`) | `/proces` | tak |
-| Realizacje | `RealizacjeSection` w `components/realizacje/RealizacjePageClient.tsx` (układ – domyślnie „Scena – maksimum”, urządzenia, przejście macOS/Windows, wygląd wybranej pozycji listy i napis przycisku wybierane na `/realizacje`; do 900 px zamiast sceny karty przesuwane palcem z licznikiem, najwyżej 5 – `StageSwipe` w `variants.tsx`) | `/realizacje` | tak |
-| Opinie | `OpinieSection` w `components/opinie/OpiniePageClient.tsx` (7 wariantów do wyboru na `/opinie`, domyślnie 7 · Same opinie – karuzela: `AutoCarousel.tsx`, 5 pełnych kart jedzie samo w pętli, staje po najechaniu, można przeciągać i przesuwać strzałkami; do 640 px cytat skrócony do 4 linii z „Czytaj więcej”; bez oceny Google i linków do realizacji) | `/opinie` | tak |
-| O nas | `OnasSection` w `components/onas/OnasPageClient.tsx` (9 wariantów i ich wersje wybierane na `/o-nas`; domyślnie 9 · Siatka z gradientem 9F – ziarno + mała, obniżona biała poświata; do 900 px osoby w siatce 2×2 z równymi kafelkami, a karta „Więcej o zespole” na całą szerokość pod nimi, do 560 px LinkedIn w rogu zdjęcia; na `/` między Opinie a FAQ) | `/o-nas` | tak |
-| FAQ | `FaqSection` w `components/faq/FaqPageClient.tsx` (układ 1–5, wersja układu 3 i tło A–E wybierane na `/faq`; domyślnie 3 · Indeks, 3A · Otwarty split, A · Czyste) | `/faq` | tak |
-| Kontakt | `KontaktSection` w `components/kontakt/KontaktPageClient.tsx` (wariant 1–4 i podwersje 1A–1C / 2A–2C wybierane na `/kontakt`; domyślnie 4 · Najlepsze) | `/kontakt` | tak |
-| Stopka | `FooterSection` w `components/footer/FooterPageClient.tsx` (7 wariantów wybieranych na `/footer`, adres `?f=`; domyślnie 2 · Wstęga – cała mieści się na ekranie, na telefonie od krawędzi do krawędzi) | `/footer` | tak |
+| Hero | `HomeHero` w `components/iteracja4/Hero.tsx` (rama: `SiteFrame.tsx`; przycisk „Skos” bez poświaty: `CtaButton.tsx`; spokojna wstęga: `RibbonWide.tsx`; logo „Digital Agency”: `Logo.tsx`; menu do 900 px na pełny ekran: `MobileMenu.tsx`; nagłówek chowa się przy przewijaniu w dół i wraca przy ruchu w górę: `useHeaderScroll.ts`) | `/hero` | tak |
+| Usługi | `UslugiSection` w `components/uslugi/Uslugi.tsx` (trzy karty stałego rozmiaru „Pełne zdjęcie”: zdjęcie na całą kartę, na rozmytym dole nazwa, opis i przycisk „Skos” z prawej – `PhotoCard.tsx`, rysunki zastępcze `Scene.tsx`; do 700 px jedna pod drugą) | `/uslugi` | tak |
+| Jak działamy | `JakDzialamy` w `components/jak-dzialamy/JakDzialamy.tsx` (lista z cyframi 01–06; zdjęcia bez napisów; do 900 px szerokości lub 560 px wysokości zamiast listy i zdjęć etapy ze scenkami połączone kropkowanym śladem – w każdym odstępie innym, raz w lewo, raz w prawo; od 600 px obrazek na zmianę z prawej i z lewej: `Road.tsx`) | `/proces` | tak |
+| Realizacje | `RealizacjeSection` w `components/realizacje/Realizacje.tsx` (duża scena z MacBookiem i iPhone’em, obok lista na całą wysokość, ekrany przełączają się jak Cmd+Tab w macOS: `SwitchDevices` w `Devices.tsx`; do 900 px zamiast sceny karty przesuwane palcem z licznikiem, najwyżej 5 – `StageSwipe`) | `/realizacje` | tak |
+| Opinie | `OpinieSection` w `components/opinie/Opinie.tsx` (karuzela: 5 pełnych kart jedzie samo w pętli, staje po najechaniu, można przeciągać i przesuwać strzałkami; do 640 px cytat skrócony do 4 linii z „Czytaj więcej”; bez oceny Google i linków do realizacji) | `/opinie` | tak |
+| O nas | `OnasSection` w `components/onas/Onas.tsx` (siatka: wstęp, 4 osoby, „Więcej o zespole”; po najechaniu niebieski gradient z ziarnem i małą, obniżoną białą poświatą; do 900 px osoby w siatce 2×2 z równymi kafelkami, a karta „Więcej o zespole” na całą szerokość pod nimi, do 560 px LinkedIn w rogu zdjęcia; na `/` między Opinie a FAQ) | `/o-nas` | tak |
+| FAQ | `FaqSection` w `components/faq/Faq.tsx` (lista pytań i obok scena z odpowiedzią; bez numerów przy pytaniach, same strzałki bez kółek (`ArrowNav.tsx`, wspólne z Opiniami i Realizacjami) stoją w miejscu, bo scena rezerwuje wysokość najdłuższej odpowiedzi; do 960 px zamiast sceny odpowiedź rozwija się pod pytaniem, a kliknięte pytanie nie zmienia miejsca na ekranie – `scrollQuietly` w `useHeaderScroll.ts`) | `/faq` | tak |
+| Kontakt | `KontaktSection` w `components/kontakt/Kontakt.tsx` (jasna siatka bez logo w tle; wystarczy e-mail albo telefon; pola z ciemniejszą linią pod spodem; do 600 px e-mail i telefon to przyciski „Zadzwoń” i „Napisz”) | `/kontakt` | tak |
+| Stopka | `FooterSection` w `components/footer/Footer.tsx` (wstęga: jasna karta z wstęgą z hero; od 900 px logo i kolumny linków w jednym rzędzie; na telefonie, do 700 px, od krawędzi do krawędzi, linki po 44 px; mieści się na ekranie poza najmniejszymi telefonami, np. 320×568, i telefonem w poziomie; link do sekcji przenosi do niej też fokus – `focusSection` w `parts.tsx`; rok zmienia się sam; profile i podstrony prawne mają na razie adres `#` – TODO w `data.ts`) | `/footer` | tak |

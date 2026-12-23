@@ -4,10 +4,9 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type RefO
 import { ArrowNav } from "@/components/iteracja4/ArrowNav";
 import { OPINIONS, type Opinion } from "./data";
 import { Avatar, Head } from "./parts";
-import { useInView } from "./variants";
 
 /* ---------------------------------------------------------------------------------------------------------------
- * 7 · Same opinie – karuzela (2026-12-21, wcześniej stos nachodzących kart). Pełne karty w równych odstępach jadą
+ * Karuzela opinii (2026-12-21). Pełne karty w równych odstępach jadą
  * same w lewo, bez końca. Najechanie kursorem zatrzymuje; karty da się przeciągać myszą i palcem, a po puszczeniu
  * i zjechaniu kursorem ruszają dalej z miejsca, w którym stoją. Strzałki przesuwają o jedną kartę. Zatrzymuje też
  * fokus klawiatury i rozwinięta opinia. Na telefonie dłuższy cytat jest skrócony i ma „Czytaj więcej”.
@@ -22,6 +21,26 @@ const TOUCH_REST = 500; // ms postoju po puszczeniu palca
 const ARROW_REST = 1100; // ms od kliknięcia strzałki: ok. 0,9 s trwa samo przesunięcie karty, potem od razu ruch
 const ENTER_REST = 1300; // ms na wlot kart, zanim ruszą
 const DRAG_START = 6; // px ruchu, od których to przeciąganie, a nie kliknięcie
+
+/** Raz na wejście: true, gdy pole pokaże się w ekranie w ok. 1/4 (potem już zostaje). */
+function useInView(ref: RefObject<HTMLElement | null>) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        setShown(true);
+        io.disconnect();
+      },
+      { threshold: 0.25 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref]);
+  return shown;
+}
 
 /** Ruch taśmy: samoczynny, przeciąganie, strzałki. Zwraca funkcję „przesuń o kartę”. */
 function useFlow(rootRef: RefObject<HTMLDivElement | null>, open: boolean) {
@@ -316,7 +335,8 @@ function Card({
   );
 }
 
-export function AutoCarousel() {
+/** Sekcja „Opinie” (iteracja 4) – ta sama na „/” i w podglądzie /opinie. */
+export function OpinieSection() {
   const root = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<string | null>(null);
   const cut = useCut(root);
@@ -326,7 +346,7 @@ export function AutoCarousel() {
   const shown = useInView(root);
 
   return (
-    <>
+    <section id="opinie" className="op" aria-labelledby="op-title">
       <div className="op-in i4-container">
         <Head />
       </div>
@@ -361,6 +381,6 @@ export function AutoCarousel() {
           <ArrowNav onPrev={() => step(-1)} onNext={() => step(1)} label="opinie" />
         </div>
       </div>
-    </>
+    </section>
   );
 }

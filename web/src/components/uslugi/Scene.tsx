@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /**
- * Poglądowy „kadr” do karty ze zdjęciem na całą kartę (wariant 2, 2026-12-21): prosty rysunek zamiast płaskiego
+ * Poglądowy „kadr” do karty ze zdjęciem na całą kartę (2026-12-21): prosty rysunek zamiast płaskiego
  * koloru, żeby było widać rozmycie pod tekstem. Do podmiany na prawdziwe zdjęcia z data.ts (`photo`); główny motyw
  * trzyma się górnej połowy, bo dół przykrywa tekst.
  */

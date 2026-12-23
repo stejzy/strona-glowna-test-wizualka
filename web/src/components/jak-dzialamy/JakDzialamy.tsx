@@ -3,7 +3,6 @@
 import { getImageProps } from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { STEPS, type Step } from "./steps";
-import { useNumbers } from "./wariant";
 import { Road } from "./Road";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -21,21 +20,19 @@ const STEP_GAP = 280;
  * i rozwija jego opis, z prawej stare zdjęcie wyjeżdża do góry, a nowe wjeżdża od dołu. Kliknięcie etapu przewija
  * do niego. Zdjęcia to na razie kolorowe zastępniki (steps.ts).
  *
- * Numery 01–06 stoją przy tytułach etapów (2026-12-21; wariant 2 „Bez cyfr” wybierany na /proces), na zdjęciach nie ma już żadnych napisów.
+ * Numery 01–06 stoją przy tytułach etapów (2026-12-21), na zdjęciach nie ma już żadnych napisów.
  *
  * Na wąskich i niskich ekranach (jak-dzialamy.css) sekcja nie jest przyklejona: zamiast listy i zdjęć stoją etapy
  * jeden pod drugim, połączone kropkowanym śladem (Road.tsx). W HTML są oba układy, a CSS pokazuje jeden (display: none
  * ukrywa drugi także przed czytnikiem ekranu i klawiaturą) – bez sprawdzania szerokości w JS, więc nic nie przeskakuje
  * przy ładowaniu.
  */
-// `bare` nic już nie zmienia (jedyny wygląd sekcji); zostaje w typie, bo podaje go strona główna (app/page.tsx).
-export function JakDzialamy({}: { bare?: boolean }) {
+export function JakDzialamy() {
   const trackRef = useRef<HTMLElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
   const [active, setActive] = useState(0);
-  const variant = useNumbers();
 
   /* Stała wysokość bloku (2026-12-15): lista rośnie, gdy rozwija się opis etapu, a wyśrodkowany blok podnosiłby wtedy
      nagłówek. Mierzymy listę z najdłuższym rozwiniętym opisem i tyle wysokości dostaje zdjęcie (--jd-list-h) –
@@ -88,7 +85,7 @@ export function JakDzialamy({}: { bare?: boolean }) {
       window.removeEventListener("resize", schedule);
       cancelAnimationFrame(frame);
     };
-  }, [variant]); // bez cyfr opis ma więcej miejsca, więc wysokość listy liczymy od nowa
+  }, []);
 
   /** Ile pikseli przewijania przypada na całą sekcję (run) i o ile później niż na górze sekcji ramka się przykleja
    *  (shift); null, gdy układ nie jest przyklejony (telefon). */
@@ -220,7 +217,6 @@ export function JakDzialamy({}: { bare?: boolean }) {
     <section
       ref={trackRef}
       className="jd"
-      data-j={variant}
       id="jak-dzialamy"
       aria-labelledby="jd-title"
       style={{ "--jd-n": STEPS.length } as CSSProperties}
