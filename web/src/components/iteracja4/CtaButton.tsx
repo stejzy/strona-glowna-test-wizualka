@@ -1,16 +1,16 @@
 import Link from "next/link";
+import { BookingLink } from "../rozmowa/Launcher";
 
 /**
  * Jeden przycisk główny strony (2026-12-17): „Skos bez poświaty” – czarna część z napisem i niebieski kafelek ze
  * strzałką rozdzielone skosem; na hover zamieniają się kolorami, a skos przechyla się w drugą stronę (style:
  * iteracja4.css, .i4-ctaSkew). Ten sam w hero, w nagłówku strony i na podstronach – zmienia się tylko rozmiar:
  * „hero” rośnie razem z hasłem, „header” i „page” mają stałą wielkość (data-size).
- * Domyślnie prowadzi do sekcji kontaktu na stronie głównej.
+ * Domyślnie otwiera okno rezerwacji rozmowy.
  * `tone="light"` (2026-12-19) – przycisk drugorzędny tego samego kształtu: jasnoszara część z czarnym napisem
  * i czarny kafelek ze strzałką; na hover napis na czarnym, strzałka na niebieskim. Do działań innych niż kontakt
  * (np. „Zobacz realizację”), żeby czarno-niebieski główny został jeden na widok.
  */
-export const CONTACT_HREF = "/#kontakt";
 export const CTA_LABEL = "Umów bezpłatną rozmowę";
 
 /**
@@ -58,7 +58,7 @@ function CtaInner({ label }: { label: string }) {
 
 export function CtaButton({
   label = CTA_LABEL,
-  href = CONTACT_HREF,
+  href,
   size = "hero",
   tone = "primary",
   className,
@@ -66,6 +66,11 @@ export function CtaButton({
   label?: string;
   href?: string;
 } & CtaLook) {
+  if (!href) return (
+    <BookingLink {...ctaProps({ size, tone, className })}>
+      <CtaInner label={label} />
+    </BookingLink>
+  );
   return (
     <Link href={href} {...ctaProps({ size, tone, className })}>
       <CtaInner label={label} />

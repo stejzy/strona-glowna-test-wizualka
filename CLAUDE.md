@@ -2,6 +2,8 @@
 
 Aplikacja: Next.js w `web/` (przeczytaj `web/AGENTS.md` – ta wersja Next ma zmiany względem znanej).
 
+„Umów rozmowę” otwiera wspólny formularz z `web/src/components/rozmowa/`. Podglądy, testy i konfigurację opisuje [docs/rozmowy.md](docs/rozmowy.md).
+
 ## Sekcje: jedna sekcja = jeden komponent, widoczny w dwóch miejscach
 
 Każda gotowa sekcja jest pokazywana w dwóch miejscach:

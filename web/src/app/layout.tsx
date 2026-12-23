@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { VariantsToggle } from "@/components/demo/VariantsToggle";
+import { Launcher } from "@/components/rozmowa/Launcher";
 import { SectionHeads } from "@/components/section-head/SectionHeads";
 import { FONT_VARS } from "@/components/iteracja4/fonts";
 import { HEAD_PRE_PAINT_SCRIPT } from "@/components/section-head/sectionHead";
@@ -18,7 +19,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         {/* Wejście nagłówków sekcji ([data-head]): znacznik w <html> przed pierwszym malowaniem – bez JS nagłówki od razu widoczne. */}
         <script dangerouslySetInnerHTML={{ __html: HEAD_PRE_PAINT_SCRIPT }} />
-        {children}
+        <Launcher>{children}</Launcher>
         <VariantsToggle />
         <SectionHeads />
       </body>

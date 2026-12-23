@@ -272,6 +272,18 @@ html:is([data-hide-variants], [data-i4-menu]) :is([data-variant-bar], .demo-bar)
 .variants-hint:empty {
   padding: 0;
 }
+/* Nie migaj komunikatem przy szybkim otwarciu okna. */
+.bk-opening { animation: bk-opening .18s .4s both; }
+.variants-hint.bk-unavailable {
+  pointer-events: auto;
+  width: min(460px, 94vw);
+  padding: 18px;
+  border-radius: 16px;
+  font-size: 16px;
+}
+.bk-unavailable :is(a,button) { text-decoration: underline; cursor: pointer; }
+.bk-unavailable button:last-child { display: block; min-height: 44px; }
+@keyframes bk-opening { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .variants-hint {
     transition: none;

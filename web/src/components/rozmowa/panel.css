@@ -1,0 +1,298 @@
+/* Panel boczny. Niebieski skos z przycisku w hero przesuwa się pod wybraną datę. */
+.rp-panel {
+  --rp-gap: clamp(16px, 3.2svh, 42px);
+  --rp-inset: clamp(20px, 6vw, 50px);
+  --rp-blue: #075fdf;
+  --rp-top: max(10px, min(2.5svh, 30px), env(safe-area-inset-top));
+  width: min(100%, clamp(558px, 43vw, 740px));
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  padding-inline: var(--rp-inset);
+  padding-bottom: max(var(--rp-gap), env(safe-area-inset-bottom));
+  background: var(--i4-bg);
+  color: var(--i4-ink);
+  overflow: hidden auto;
+  /* Nie chowaj pól i przycisków pod przypiętą belką podczas tabulacji. */
+  scroll-padding-block: calc(var(--rp-top) + 64px) 16px;
+  overscroll-behavior: contain;
+  box-shadow: -8px 0 56px rgba(11, 15, 25, .10);
+  font-variant-numeric: tabular-nums;
+}
+.rp-top,
+.rp-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rp-top {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding-block: var(--rp-top) 10px;
+  background: var(--i4-bg);
+}
+.rp-panel .i4-logo {
+  --i4-logo-h: clamp(23px, 3.2svh, 32px);
+}
+.rp-panel .i4-logoMark {
+  animation: rp-spin .8s var(--i4-ease-out) both;
+}
+.rp-step {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--rp-gap);
+  animation: rp-appear .4s var(--i4-ease-out) both;
+}
+.rp-step h2 {
+  margin: 0;
+  font: 500 clamp(31px, min(9.6vw, 5.9svh), 62px)/1.07 var(--i4-font-head), system-ui, sans-serif;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+.rp-step h2 span {
+  color: var(--i4-acc);
+}
+.rp-panel .rp-step h2:focus {
+  outline: none;
+}
+.rp-intro,
+.rp-message,
+.rp-alert {
+  margin: 10px 0 0;
+  max-width: 39ch;
+  color: var(--i4-muted);
+  font-size: clamp(16px, 2svh, 19px);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.rp-message,
+.rp-alert {
+  margin-block: var(--rp-gap);
+}
+.rp-alert {
+  color: #9c292d;
+}
+.rp-alert button,
+.rp-message a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rp-caption {
+  margin-top: max(10px, var(--rp-gap) - 6px);
+  min-height: 44px;
+}
+.rp-caption h3 {
+  margin: 0;
+  font: 550 clamp(17px, 2.2svh, 21px)/1.2 var(--i4-font-head), system-ui, sans-serif;
+  letter-spacing: -.025em;
+}
+.rp-caption > span {
+  color: var(--i4-muted);
+  font-size: 14px;
+}
+.rp-caption .i4-arrowNav {
+  margin-right: -10px;
+}
+.rp-dates {
+  --rp-day-height: clamp(76px, 11svh, 108px);
+  /* Skos 10° wystaje o połowę wysokości razy tan(10°) po obu stronach. */
+  padding-block: 3px;
+  padding-inline: calc(3px + var(--rp-day-height) * .09);
+  /* Fokus nie może przewinąć paska niezależnie od animowanego przesunięcia. */
+  overflow: clip;
+  background: var(--i4-surface);
+  border-radius: 12px;
+  touch-action: pan-y pinch-zoom;
+}
+.rp-track {
+  --cell: calc(100% / var(--days));
+  display: flex;
+  position: relative;
+  translate: calc(-1 * var(--offset) * var(--cell));
+  transition: translate .42s var(--i4-ease-out);
+}
+.rp-track::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--cell);
+  border-radius: 10px;
+  background: var(--rp-blue);
+  transform: translateX(calc(var(--selected) * 100%)) skew(-10deg);
+  transition: transform .42s var(--i4-ease-out);
+}
+.rp-track button {
+  position: relative;
+  flex: 0 0 var(--cell);
+  min-height: var(--rp-day-height);
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  border-radius: 10px;
+  font-size: clamp(13px, 1.75svh, 16px);
+  line-height: 1.05;
+  font-weight: 500;
+  color: var(--i4-muted);
+  cursor: pointer;
+  transition: color .22s;
+}
+.rp-track strong {
+  color: var(--i4-ink);
+  font: 550 clamp(22px, 3.3svh, 32px)/1.1 var(--i4-font-head), system-ui, sans-serif;
+  letter-spacing: -.04em;
+  transition: color .22s;
+}
+.rp-track button[aria-checked="true"],
+.rp-track button[aria-checked="true"] strong {
+  color: white;
+  transition-delay: .07s;
+}
+.rp-panel .rp-track button:focus-visible {
+  outline: none;
+}
+.rp-track button:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 2px solid currentColor;
+  border-radius: 7px;
+  transform: skew(-10deg);
+  pointer-events: none;
+}
+.rp-hours {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(6px, .95svh, 12px);
+  padding-bottom: var(--rp-gap);
+  animation: rp-appear .29s var(--i4-ease-out) both;
+}
+.rp-hours button {
+  box-sizing: border-box;
+  min-height: clamp(44px, 5.8svh, 60px);
+  border: 1px solid var(--i4-line-strong);
+  border-radius: 9px;
+  background: var(--i4-bg);
+  font: 500 clamp(16px, 2svh, 20px)/1 var(--i4-font-body), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color .18s, border-color .18s, color .18s, scale .25s var(--i4-ease-out);
+}
+.rp-hours button[aria-current] {
+  border-color: var(--rp-blue);
+  color: var(--rp-blue);
+  background-color: #edf5ff;
+}
+.rp-call {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: auto;
+  min-height: 68px;
+  padding-block: var(--rp-gap) 0;
+  border-top: 1px solid var(--i4-line-strong);
+  cursor: pointer;
+  text-align: left;
+  transition: color .2s;
+}
+.rp-call > svg:first-child {
+  color: var(--i4-acc);
+}
+.rp-call > svg:last-child {
+  margin-left: auto;
+  transition: rotate .4s var(--i4-ease-out);
+}
+.rp-call span {
+  color: var(--i4-muted);
+  font-size: clamp(14px, 1.8svh, 16px);
+}
+.rp-call strong {
+  display: block;
+  margin-top: 3px;
+  color: var(--i4-ink);
+  font: 550 clamp(18px, 2.4svh, 24px)/1.2 var(--i4-font-head), system-ui, sans-serif;
+  letter-spacing: -.03em;
+  transition: color .2s;
+}
+.rp-wave {
+  transform-origin: 14px 10px;
+}
+.rp-when {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: var(--rp-gap);
+  font: 500 clamp(17px, 2.2svh, 22px)/1.25 var(--i4-font-head), system-ui, sans-serif;
+  letter-spacing: -.03em;
+}
+.rp-when strong {
+  position: relative;
+  isolation: isolate;
+  padding: .6em .9em;
+  margin-left: .2em;
+  font-weight: 550;
+  color: #fff;
+}
+.rp-when strong::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  transform: skew(-10deg);
+  background: var(--rp-blue);
+  border-radius: 8px;
+}
+.rp-content {
+  margin-top: var(--rp-gap);
+}
+
+@media (hover: hover) {
+  .rp-track button[aria-checked="false"]:hover,
+  .rp-track button[aria-checked="false"]:hover strong,
+  .rp-call:hover,
+  .rp-call:hover strong {
+    color: var(--rp-blue);
+  }
+  .rp-call:hover svg:last-child { rotate: -45deg; }
+  .rp-call:hover .rp-wave { animation: rp-wave .64s var(--i4-ease-out); }
+  .rp-hours button:enabled:hover {
+    color: white;
+    background: var(--i4-ink);
+    border-color: var(--i4-ink);
+  }
+}
+.rp-hours button:enabled:active { scale: .96; }
+
+@media (max-width: 420px) {
+  .rp-call { gap: 12px; }
+  .rp-call svg { width: 22px; }
+  .rp-hours { gap: 6px; }
+  .rp-dates { --rp-day-height: 78px; }
+}
+@media (max-height: 760px) {
+  .rp-panel { --rp-gap: 14px; --rp-top: max(10px, env(safe-area-inset-top)); }
+  .rp-top { padding-bottom: 4px; }
+  .rp-hours { gap: 6px; }
+}
+@keyframes rp-spin {
+  from { transform: rotate(-120deg); }
+}
+@keyframes rp-appear {
+  from { opacity: 0; translate: 0 9px; }
+}
+@keyframes rp-wave {
+  0% { opacity: 0; scale: .45; }
+  75% { scale: 1.15; }
+}
+/* Redukcję ruchu zapewnia wspólna reguła .i4-root w iteracja4.css. */
