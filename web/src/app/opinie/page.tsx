@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/iteracja4/Header";
 import "@/components/iteracja4/iteracja4.css";
-import { OpinieSection } from "@/components/opinie/Opinie";
-import "@/components/opinie/opinie.css";
+import { Rozdzialy, RozdzialOpinie } from "@/components/strona/Rozdzialy";
 
 export const metadata: Metadata = {
   title: "Opinie – K3Flow",
@@ -16,7 +15,9 @@ export default function OpiniePage() {
       <div style={{ borderBottom: "1px solid var(--i4-line)" }}>
         <Header />
       </div>
-      <OpinieSection />
+      <Rozdzialy>
+        <RozdzialOpinie />
+      </Rozdzialy>
       <div
         className="i4-container"
         style={{ marginTop: "var(--i4-section-space)", minHeight: "40svh", display: "grid", placeItems: "center", color: "var(--i4-dim)", background: "var(--i4-surface)" }}

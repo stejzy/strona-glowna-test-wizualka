@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { KontaktSection } from "@/components/kontakt/Kontakt";
-import { FooterSection } from "./Footer";
+import { Rozdzialy, RozdzialRozmowa } from "@/components/strona/Rozdzialy";
 
 /** Podgląd /footer: nad stopką stoi prawdziwa sekcja Kontakt (żeby było widać przejście), a strona sama staje na stopce. */
 export function FooterPreview() {
@@ -11,11 +10,8 @@ export function FooterPreview() {
   }, []);
 
   return (
-    <>
-      <main>
-        <KontaktSection />
-      </main>
-      <FooterSection />
-    </>
+    <Rozdzialy>
+      <RozdzialRozmowa faq={false} />
+    </Rozdzialy>
   );
 }

@@ -1,0 +1,778 @@
+/*
+ * Wygląd całej strony K3Flow (wybrany 2026-12-29 z propozycji): kolorowe rozdziały, wspólne tytuły z kropką, fala w tle
+ * Opinii i Zespołu, wejścia sekcji. Nakładka na style sekcji (components/<sekcja>/*.css): wszystko pod .home, które dokłada
+ * Rozdzialy.tsx – na „/” i w podglądach sekcji tak samo.
+ */
+.home {
+  /* Trzy zaokrąglenia zamiast sześciu: arkusz, karta/zdjęcie, drobny element. */
+  --home-r-sheet: calc(28 * var(--i4-u));
+  --home-r-card: calc(20 * var(--i4-u));
+  --home-r-small: calc(12 * var(--i4-u));
+}
+/* ---------- Jeden głos: tytuły jak hasło w hero, z niebieską kropką ---------- */
+.home :is(.sv-title, .jd-title, .rz-title, .op-title, .on-tgTitle, .fq-l3Title, .k4-v2Title) {
+  font-size: clamp(36px, 4.4vw, 64 * var(--i4-u));
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+.home :is(.sv-title, .jd-title, .rz-title, .op-title, .on-tgTitle)::after {
+  content: ".";
+  display: inline-block;
+  color: var(--i4-acc);
+}
+
+/* ---------- Arkusze: rozdziały na własnym tle, na całą szerokość ----------
+   Kolor mówi, kto ma głos (2026-12-23): granat – my (Usługi, Zespół), niebieski – klienci (Opinie), biel – treść do
+   obejrzenia i przeczytania (Realizacje, Jak działamy), jasny błękit – rozmowa. Po każdym mocnym tle wraca jasne.
+   Arkusze stoją w miejscu, od razu na całą szerokość; oś czasu napędza tylko falę w tle. */
+.home-sheet {
+  position: relative;
+  isolation: isolate;
+  margin-top: var(--i4-section-space);
+  overflow: clip;
+  view-timeline: --home-sheet;
+}
+/* Kotwice z menu: góra sekcji na kolorowym tle równo z górą ekranu („Kontakt” – pod nagłówkiem, iteracja4.css). */
+.home-sheet :is(#uslugi, #opinie, #o-nas, #faq) {
+  scroll-margin-top: 0;
+}
+.home-dark {
+  --i4-bg: #0b0f19;
+  --i4-ink: #f5f8fd;
+  --i4-muted: #a7b2c6;
+  --i4-line: rgb(255 255 255 / 14%);
+  --i4-line-strong: rgb(255 255 255 / 28%);
+  --i4-surface: #161c2b;
+}
+.home-blue {
+  --i4-bg: var(--i4-acc);
+  --i4-ink: #fff;
+  --i4-muted: #fff; /* na tym niebieskim tylko pełna biel ma dość kontrastu dla zwykłego tekstu (4,6:1) */
+  --i4-focus-ring: 2px solid #fff;
+}
+:is(.home-dark, .home-blue) {
+  padding-bottom: var(--i4-section-space);
+  background: var(--i4-bg);
+  color: var(--i4-ink);
+}
+
+/* Przycisk „Skos” na ciemnym tle: biała część i niebieski kafelek (na kartach usług tekst brał kolor z --i4-ink,
+   który w granatowym arkuszu jest jasny). */
+.home-dark .i4-ctaSkew .i4-skewMain {
+  --i4-fill: #fff;
+  color: #0b0f19;
+  transition: color 0.45s var(--i4-ease-out);
+}
+.home-dark .i4-ctaSkew .i4-skewTile {
+  --i4-fill: var(--i4-acc);
+  transition: color 0.45s var(--i4-ease-out);
+}
+.home-dark .i4-ctaSkew[data-tone="light"] .i4-skewMain {
+  --i4-fill: #232b3d;
+  color: #fff;
+}
+.home-dark .i4-ctaSkew[data-tone="light"] .i4-skewTile {
+  --i4-fill: #323c52;
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-dark .i4-ctaSkew:is(:hover, :focus-visible) .i4-skewMain {
+    --i4-fill: var(--i4-acc);
+    color: #fff;
+  }
+  .home-dark .i4-ctaSkew:is(:hover, :focus-visible) .i4-skewTile {
+    --i4-fill: #fff;
+    color: #0b0f19;
+  }
+}
+
+/* Na niebieskim: biała część i czarny kafelek (niebieski zlałby się z tłem). */
+.home-blue .i4-ctaSkew .i4-skewMain {
+  --i4-fill: #fff;
+  color: #0b0f19;
+  transition: color 0.45s var(--i4-ease-out);
+}
+.home-blue .i4-ctaSkew .i4-skewTile {
+  --i4-fill: #0b0f19;
+  transition: color 0.45s var(--i4-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-blue .i4-ctaSkew:is(:hover, :focus-visible) .i4-skewMain {
+    --i4-fill: #0b0f19;
+    color: #fff;
+  }
+  .home-blue .i4-ctaSkew:is(:hover, :focus-visible) .i4-skewTile {
+    --i4-fill: #fff;
+    color: #0b0f19;
+  }
+}
+
+/* ---------- Usługi: opis równo z trzecią kartą ---------- */
+.home .sv-pc {
+  --sv-r: var(--home-r-sheet);
+  box-shadow: none;
+}
+/* Usługi na granacie (2026-12-23): ramka karty jaśniejsza od tła, więc odcina się też czarna karta „Sklepy”. */
+.home-dark .sv-pc {
+  border-color: rgb(255 255 255 / 10%);
+  background: rgb(255 255 255 / 7%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-dark .sv-card.sv-pc:not([data-soon]):is(:hover, :focus-within) {
+    border-color: rgb(255 255 255 / 26%);
+    background: rgb(255 255 255 / 14%);
+  }
+}
+@media (min-width: 901px) {
+  .home .sv-head {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: max(12px, 20 * var(--i4-u));
+  }
+  .home .sv-title {
+    grid-column: 1 / 3;
+  }
+}
+
+/* ---------- Realizacje: tytuł i opis razem z lewej ---------- */
+@media (min-width: 901px) {
+  .home .rz-head {
+    justify-content: flex-start;
+    gap: calc(40 * var(--i4-u));
+  }
+}
+.home .rz-stage,
+.home .rz-swipeCard {
+  border-radius: var(--home-r-card);
+}
+/* Bez przycisku latającego za kursorem nad sceną: zwykły kursor, do szczegółów prowadzi przycisk pod
+   sceną. Sama scena nadal jest linkiem. */
+.home .rz-stage {
+  cursor: pointer;
+}
+.home .rz-stage .rz-cursor.i4-cta {
+  display: none;
+}
+/* Wybrana pozycja – ten sam znacznik co w „Jak działamy” i FAQ: kreska z lewej i jasny tekst. */
+.home .rz-stageBtn {
+  border-radius: 0;
+}
+.home .rz-stageBtn[aria-pressed="true"] {
+  background: none;
+  color: var(--i4-ink);
+  box-shadow: inset 2px 0 0 var(--i4-acc);
+}
+.home .rz-stageBtn[aria-pressed="true"] i {
+  color: inherit;
+}
+@media (hover: hover) and (pointer: fine) {
+  .home .rz-stageBtn:hover {
+    background: none;
+  }
+  .home .rz-stageBtn:hover i {
+    color: inherit;
+  }
+}
+
+/* ---------- Opinie: nagłówek na środku ---------- */
+.home .op-head {
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+.home .op-acCard {
+  border-radius: var(--home-r-card);
+  background: var(--i4-surface);
+  box-shadow: none;
+}
+/* Białe karty na niebieskim – w środku wracają zwykłe kolory tekstu, a kropka przy tytule jest biała. */
+.home-blue .op-acCard {
+  --i4-ink: #0b0f19;
+  --i4-muted: #4b5363;
+  --i4-focus-ring: 2px solid var(--i4-acc);
+  background: #fff;
+  color: var(--i4-ink);
+}
+.home-blue .op-title::after {
+  color: inherit;
+}
+
+/* Zaproszenie do rozmowy zaraz po dowodach. */
+.home-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 20px 32px;
+  margin-top: calc(56 * var(--i4-u));
+}
+.home-ask p {
+  margin: 0;
+  font-family: var(--i4-font-head), system-ui, sans-serif;
+  font-size: clamp(22px, 2vw, 28 * var(--i4-u));
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.home-ask .i4-cta {
+  margin-top: 0;
+}
+
+/* ---------- Jak działamy: krótsza droga, nagłówek nad listą, zdjęcie na całą wysokość ---------- */
+.home .jd {
+  --jd-step: 45svh; /* było 70 */
+}
+.home .jd-item::before {
+  background: var(--i4-acc);
+}
+/* Na niższych ekranach (laptop 1366×768 z paskami przeglądarki) zostaje dzisiejszy, niższy nagłówek obok siebie. */
+@media (min-width: 901px) and (min-height: 721px) {
+  .home .jd {
+    --home-headH: calc(1.04 * clamp(36px, 4.4vw, 64 * var(--i4-u)) + 18px + 3 * max(15px, 17 * var(--i4-u)));
+  }
+  .home .jd-head {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 18px;
+    width: calc((100% - 72 * var(--i4-u)) * 5 / 12);
+    height: var(--home-headH);
+  }
+  .home .jd-lead {
+    max-width: 38ch;
+  }
+  .home .jd-frame {
+    height: calc(var(--jd-list-h, 400px) + var(--home-headH) + var(--i4-head-gap));
+    margin-top: calc(-1 * (var(--home-headH) + var(--i4-head-gap)));
+    border-radius: var(--home-r-card);
+  }
+}
+
+/* ---------- O nas ---------- */
+.home .on-tgGrid {
+  gap: max(10px, 20 * var(--i4-u));
+}
+.home :is(.on-tgCard, .on-tgMore) {
+  border-radius: var(--home-r-card);
+}
+
+/* Zespół na granacie: karta ciemna, zdjęcia na jasnym tle świecą same. */
+.home-dark .on-tgCard {
+  background: var(--i4-surface);
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-dark .on-tgCard:is(:hover, :focus-within) .on-tgName {
+    color: #7db4ff; /* jaśniejszy akcent – czytelny na granacie */
+  }
+}
+@media (max-width: 560px) {
+  .home-dark .on-tgLinkedIn {
+    color: #0b0f19; /* białe kółko na zdjęciu */
+  }
+}
+
+/* ---------- FAQ: odpowiedź jest najważniejsza, bez licznika i drugiej czcionki ---------- */
+.home .fq-stage {
+  background: none;
+}
+.home .fq-sec {
+  padding-bottom: 0;
+}
+.home :is(.fq-eyebrow, .fq-l3Counter) {
+  display: none;
+}
+.home .fq-3Top {
+  padding-bottom: var(--i4-head-gap);
+  border-bottom: 0;
+}
+.home .fq-3aList {
+  padding-block: 0;
+}
+.home .fq-3aRail {
+  width: 2px;
+  border-radius: 0;
+}
+.home .fq-3aQ {
+  font-size: max(17px, 18 * var(--i4-u));
+}
+.home .fq-3aItem {
+  color: var(--i4-muted);
+}
+.home .fq-3aItem.is-active {
+  color: var(--i4-ink);
+}
+.home :is(.fq-3aItem, .fq-3eRow, .fq-3eRow:not(:last-of-type) .fq-3aItem, .fq-3aStage, .fq-3Foot) {
+  border-color: #dbe5f3;
+}
+@media (min-width: 961px) {
+  /* Te same dwie kolumny co w Kontakcie – biała karta z odpowiedzią stoi równo nad kartą z formularzem. */
+  .home .fq-3aGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    column-gap: calc(72 * var(--i4-u));
+  }
+  .home .fq-3aList {
+    padding-right: 0;
+  }
+  .home .fq-3aStage {
+    position: static;
+    padding: calc(36 * var(--i4-u)) calc(40 * var(--i4-u)) calc(24 * var(--i4-u));
+    border-left: 0;
+    border-radius: var(--home-r-card);
+    background: #fff;
+  }
+  .home .fq-3StageQ {
+    color: var(--i4-muted);
+    font-family: var(--i4-font-body), system-ui, sans-serif;
+    font-size: max(15px, 16 * var(--i4-u));
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+  .home .fq-3StageA {
+    max-width: none;
+    margin-top: 14px;
+    color: var(--i4-ink);
+    font-size: max(20px, 23 * var(--i4-u));
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* ---------- Kontakt: duże hasło z lewej jak w hero, z prawej biała karta z formularzem ---------- */
+.home .k4-stage {
+  padding-top: var(--i4-section-space);
+}
+.home .k4-v2 {
+  padding-bottom: calc(40 * var(--i4-u));
+  background: none;
+}
+.home .k4-v2Frame {
+  border: 0;
+  overflow: visible;
+}
+.home :is(.k4-v2Top, .k4-v2Left) {
+  padding: 0;
+  border: 0;
+}
+/* Sam tytuł „Porozmawiajmy”, bez niebieskiego „/ teraz.” (2026-12-29). */
+.home .k4-v2Title .k4-acc {
+  display: none;
+}
+.home .k4-v2Lead {
+  font-size: clamp(19px, 1.6vw, 22 * var(--i4-u));
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: var(--i4-muted);
+}
+.home .k4-v2InfoBlocks {
+  border-top-color: #dbe5f3;
+}
+.home .k4-v2Right {
+  padding: clamp(24px, 3vw, 48 * var(--i4-u)) clamp(20px, 3vw, 48 * var(--i4-u));
+  border-radius: var(--home-r-card);
+  background: #fff;
+}
+.home .k4-v2Form {
+  max-width: none;
+}
+@media (min-width: 961px) {
+  .home .k4-v2Title {
+    font-size: clamp(40px, 5.2vw, 76 * var(--i4-u));
+  }
+  .home .k4-v2Frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: calc(28 * var(--i4-u)) calc(72 * var(--i4-u));
+  }
+  .home .k4-v2Grid {
+    display: contents;
+  }
+  .home .k4-v2Right {
+    grid-area: 1 / 2 / span 2;
+  }
+}
+@media (max-width: 960px) {
+  .home .k4-v2Left {
+    margin: 20px 0 32px;
+  }
+}
+
+/* ---------- Stopka: ciąg dalszy tego samego arkusza ---------- */
+.home .ft {
+  padding: 0;
+}
+.home .ft2-card {
+  border-radius: 0;
+}
+
+/* ---------- Telefon ---------- */
+@media (max-width: 700px) {
+  .home {
+    --home-r-sheet: 24px;
+    --home-r-card: 18px;
+  }
+  .home-ask {
+    flex-direction: column;
+    gap: 18px;
+  }
+}
+
+/* ==========================================================================
+   Wejścia. Zasada: tytuł → kropka → opis → treść, a treść każdej sekcji ma jeden własny, mały gest.
+   Tylko opacity / translate / clip-path. Start dają te same nagłówki co dziś ([data-shown] z SectionHeads.tsx)
+   albo samo przewijanie (animation-timeline: view()) – bez nowego JavaScriptu.
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* Tytuł w dwóch liniach czeka schowany cały (dziś widać jego pierwszą linię w złym miejscu). */
+  html[data-head-anim] .home [data-head] > :first-child {
+    animation-name: home-line;
+  }
+  /* Kropka siada ostatnia – podpis marki przy każdym tytule. */
+  html[data-head-anim] .home [data-head] > h2::after {
+    animation: home-dot 0.5s var(--i4-ease-out) 0.7s backwards paused;
+    transform-origin: 50% 85%;
+  }
+  html[data-head-anim] .home [data-head][data-shown] > h2::after {
+    animation-play-state: running;
+  }
+
+  /* Realizacje: ekran laptopa się włącza, telefon dosuwa się obok. */
+  html[data-head-anim] .home .rz-wins {
+    animation: home-fade 0.8s ease 0.35s backwards paused;
+  }
+  html[data-head-anim] .home .rz-stage .rz-phone {
+    animation: home-phone var(--i4-t-enter) var(--i4-ease-out) 0.6s backwards paused;
+  }
+  html[data-head-anim] .home .rz:has([data-shown]) :is(.rz-wins, .rz-phone) {
+    animation-play-state: running;
+  }
+
+  /* Opinie: karty dosuwają się o 72 px, a nie przez cały ekran. */
+  .home .op-ac:not([data-in]) .op-acCard {
+    translate: 72px 0;
+    opacity: 0;
+  }
+  .home .op-ac[data-in] .op-acCard {
+    animation-name: home-side;
+    animation-duration: var(--i4-t-enter);
+  }
+
+  /* Kontakt: linie pól rysują się po kolei i prowadzą wzrok do pierwszego pola. */
+  .home .k4-stage .k4-v2Form .k4-lineInput:not(:hover, :focus) {
+    border-bottom-color: transparent;
+    background: linear-gradient(#5c6678, #5c6678) 0 100% / 100% 1.5px no-repeat border-box;
+  }
+  html[data-head-anim] .home .k4-lineInput {
+    animation: home-draw 0.9s var(--i4-ease-move) backwards paused;
+  }
+  html[data-head-anim] .home .k4-field:nth-of-type(2) .k4-lineInput {
+    animation-delay: 0.12s;
+  }
+  html[data-head-anim] .home .k4-fieldPair ~ .k4-field .k4-lineInput {
+    animation-delay: 0.3s;
+  }
+  html[data-head-anim] .home .k4-stage:has([data-shown]) .k4-lineInput {
+    animation-play-state: running;
+  }
+
+  @supports (animation-timeline: view()) {
+    /* Usługi: karty podjeżdżają jedna po drugiej. */
+    .home .sv-card {
+      animation: home-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    .home .sv-card:nth-child(2) {
+      animation-range: entry 8% entry 58%;
+    }
+    .home .sv-card:nth-child(3) {
+      animation-range: entry 16% entry 71%;
+    }
+    /* O nas: zdjęcia odsłaniają się od dołu, podpisy stoją w miejscu. */
+    .home .on-tgPhotoBox {
+      animation: home-unveil linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 80%;
+    }
+  }
+}
+
+@keyframes home-line {
+  from {
+    translate: 0 1.1em;
+    clip-path: inset(0 -0.2em 105% -0.2em);
+  }
+  to {
+    translate: 0 0;
+    clip-path: inset(-0.3em -0.2em -0.3em -0.2em);
+  }
+}
+@keyframes home-dot {
+  from {
+    scale: 0;
+  }
+}
+@keyframes home-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes home-phone {
+  from {
+    opacity: 0;
+    translate: 18% 0;
+  }
+}
+@keyframes home-side {
+  from {
+    translate: 72px 0;
+    opacity: 0;
+  }
+}
+@keyframes home-draw {
+  from {
+    background-size: 0 1.5px;
+  }
+}
+@keyframes home-rise {
+  from {
+    opacity: 0;
+    translate: 0 48px;
+  }
+}
+@keyframes home-unveil {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* ---------- Fala na tle arkusza, pod treścią ----------
+   Ten sam kadr wstęgi z hero co w stopce, ale wyrenderowany w 3840 px (pierwsza klatka wstęgi, t = 14 s, 2× nadpróbkowanie) –
+   obraz stopki ma 1800 px i na dużym ekranie było widać piksele. */
+.home-wave {
+  position: absolute;
+  z-index: -1;
+  aspect-ratio: 3840 / 2400;
+  background: url("/iteracja4/ribbon-wide-4k.webp") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+/* Opinie: tylko rozjaśnia błękit arkusza. Płynie z lewego dołu za kartami w prawy górny róg, więc omija tytuł
+   i zaproszenie pod kartami. */
+.home-waveOp {
+  --home-sway: 2.5%; /* mniejszy ruch: szersza fala ma mniej miejsca między opisem a zaproszeniem */
+  aspect-ratio: 3840 / 3100; /* wyższy kadr = szersza fala (2026-12-29) */
+  top: calc(75px - 29vw); /* górny brzeg fali tuż pod opisem, a dolny nad zaproszeniem – na każdej szerokości */
+  left: -8%;
+  width: 116%;
+  mix-blend-mode: screen;
+  opacity: 0.95;
+}
+/* Zespół: odbita, wychodzi spod wstępu z lewej i chowa się za zdjęciami. */
+.home-waveOn {
+  top: 5%;
+  left: -8%;
+  width: 116%;
+  scale: -1 1;
+  filter: drop-shadow(0 0 60px rgb(10 106 255 / 45%));
+}
+/* Wąskie ekrany: większy kadr, żeby fala nie była cienką nitką. */
+@media (max-width: 900px) {
+  .home-wave {
+    background-image: url("/iteracja4/ribbon-wide-2k.webp");
+  }
+  .home-waveOp {
+    top: -10%;
+  }
+  .home-waveOn {
+    top: auto;
+    bottom: -3%;
+    left: -60%;
+    width: 220%;
+  }
+}
+/* Telefon: karta zajmuje całą szerokość, więc fala płynie pod zaproszeniem, w pustym dole arkusza. */
+@media (max-width: 700px) {
+  .home-waveOp {
+    top: auto;
+    bottom: -12%;
+    left: -6%;
+    width: 240%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .home-wave {
+      animation: home-drift linear both;
+      animation-duration: auto;
+      animation-timeline: --home-sheet; /* oś czasu arkusza */
+    }
+  }
+}
+@keyframes home-drift {
+  from {
+    translate: -3% var(--home-sway, 5%);
+  }
+  to {
+    translate: 3% calc(-1 * var(--home-sway, 5%));
+  }
+}
+
+/* ---------- Zaproszenie pod Opiniami: przycisk pod pytaniem, na każdej szerokości ---------- */
+.home .home-ask {
+  flex-direction: column;
+  gap: calc(24 * var(--i4-u));
+  text-align: center;
+}
+@media (max-width: 700px) {
+  .home .home-ask {
+    gap: 18px;
+  }
+}
+
+/* ---------- Telefon i tablet: Usługi zaraz pod przyciskiem hero (2026-12-29) ---------- */
+@media (max-width: 900px) {
+  .home > .home-sheet:first-child {
+    margin-top: 12px;
+  }
+}
+
+/* ---------- FAQ i Kontakt: ciemniejszy błękit, białe karty z cieniem (2026-12-29) ----------
+   Na #f4f8fe karta z odpowiedzią i formularz prawie znikały (kontrast 1,07 : 1). Stopka zaczyna się od tego samego
+   koloru, więc między Kontaktem a stopką nie widać łączenia. */
+.home .home-talk {
+  --home-talk: #eef4ff;
+  --i4-muted: #3c4557; /* szary tekst jak w stopce – na błękicie #4b5363 był za blady */
+  --home-talk-line: #b9cbe8; /* jaśniejsze linie (#dbe5f3) zniknęłyby na tym tle */
+  --home-card-shadow: 0 1px 2px rgb(16 52 120 / 8%), 0 18px 44px -12px rgb(16 52 120 / 22%);
+  background: var(--home-talk);
+}
+.home .home-talk :is(.fq-3aItem, .fq-3eRow, .fq-3eRow:not(:last-of-type) .fq-3aItem) {
+  border-color: var(--home-talk-line);
+}
+.home .home-talk .k4-v2InfoBlocks {
+  border-top-color: var(--home-talk-line);
+}
+.home .home-talk .k4-v2Right {
+  box-shadow: var(--home-card-shadow);
+}
+.home .home-talk .fq-stage {
+  overflow: visible; /* inaczej ucina cień karty */
+}
+@media (min-width: 961px) {
+  .home .home-talk .fq-3aStage {
+    box-shadow: var(--home-card-shadow);
+  }
+}
+.home .home-talk .ft2-card > .ft2-in {
+  background: linear-gradient(var(--home-talk), #dfebfd);
+}
+/* Podkreślenia e-maila i telefonu mocniejsze – na nowym tle zanikały. */
+@media (min-width: 601px) {
+  .home .home-talk .k4-v2Link:not(:hover) {
+    border-bottom-color: #8fa8d0;
+  }
+}
+
+/* ---------- Zespół na telefonie: luźniejsze podpisy (2026-12-29) ----------
+   Szersze kafelki (mniejszy odstęp między nimi), a w podpisie więcej miejsca dookoła tekstu. Każdy rząd ma wysokość
+   swojej treści, więc pod krótką rolą nie zostaje pusty pas. */
+@media (max-width: 560px) {
+  .home .on-tgGrid {
+    grid-template-rows: none;
+    gap: 12px;
+  }
+  .home .on-tgCaption {
+    padding: 14px 12px 18px;
+  }
+  .home .on-tgName {
+    font-size: clamp(13px, 4vw, 17px); /* najdłuższe nazwisko w jednej linii od 320 px */
+  }
+  .home .on-tgRole {
+    margin-top: 5px;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+}
+
+/* ---------- Kontakt na telefonie: jedna lista zamiast dwóch kafelków i osobnych godzin (2026-12-29) ----------
+   Trzy takie same wiersze (telefon, e-mail, godziny): ikona, mały podpis i duża, czytelna treść. Cały wiersz
+   telefonu i e-maila jest linkiem. */
+@media (max-width: 600px) {
+  .home .k4-v2 .k4-v2InfoBlocks {
+    gap: 0;
+    padding-top: 0;
+  }
+  .home .k4-v2 .k4-v2Links {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  /* Nagłówek „Bezpośredni kontakt” tylko dla czytników – wiersze mówią same za siebie. */
+  .home .k4-v2Block:first-child > .k4-v2BlockHead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .home .k4-v2 .k4-v2Link,
+  .home .k4-v2Block:last-child {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    align-content: center;
+    gap: 2px 16px;
+    min-height: 76px;
+    padding: 12px 0;
+    border-radius: 0;
+    background: none;
+  }
+  .home .k4-v2 .k4-v2Link {
+    border-bottom: 1px solid var(--home-talk-line);
+  }
+  .home .k4-v2 .k4-v2Link:active {
+    background: none;
+    color: var(--i4-acc);
+  }
+  .home .k4-directIcon,
+  .home .k4-v2Block:last-child::before {
+    grid-row: 1 / span 2;
+    align-self: center;
+    width: 22px;
+    height: 22px;
+    color: var(--i4-acc);
+  }
+  .home .k4-v2Block:last-child::before {
+    content: "";
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .home .k4-directLabel,
+  .home .k4-v2Block:last-child > .k4-v2BlockHead {
+    grid-column: 2;
+    margin: 0;
+    color: var(--i4-muted);
+    font-family: var(--i4-font-body), system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+  .home .k4-directValue {
+    grid-column: 2;
+    color: inherit;
+    font-family: var(--i4-font-head), system-ui, sans-serif;
+    font-size: 19px;
+    letter-spacing: -0.02em;
+  }
+  .home .k4-v2Meta {
+    grid-column: 2;
+    font-size: 19px; /* jak numer i e-mail */
+    line-height: 1.35;
+  }
+}

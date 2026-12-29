@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { Header } from "@/components/iteracja4/Header";
 import "@/components/iteracja4/iteracja4.css";
 import "@/components/kontakt/kontakt.css";
-import { OnasSection } from "@/components/onas/Onas";
-import "@/components/onas/onas.css";
+import { Rozdzialy, RozdzialOnas } from "@/components/strona/Rozdzialy";
 
 export const metadata: Metadata = {
   title: "O nas – K3Flow",
@@ -17,7 +16,9 @@ export default function OnasPage() {
       <div className="k4-headerBar">
         <Header />
       </div>
-      <OnasSection />
+      <Rozdzialy>
+        <RozdzialOnas />
+      </Rozdzialy>
     </div>
   );
 }

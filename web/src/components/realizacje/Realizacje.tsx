@@ -12,15 +12,15 @@ const ALL_PROJECTS = [...PROJECTS, ...EXTRA_PROJECTS];
 
 /**
  * Sekcja „Realizacje” (iteracja 4) – ta sama na „/” i w podglądzie /realizacje.
- * `phoneSwitch` (2026-12-29, na razie tylko /propozycja-3) – do 600 px zamiast kart jeden telefon, w którym ekrany
- * przełączają się jak aplikacje (PhoneSwitch).
+ * Do 600 px jeden telefon, w którym ekrany przełączają się jak aplikacje (PhoneSwitch, 2026-12-29), do 900 px karty
+ * przesuwane palcem (StageSwipe), wyżej scena z listą (Stage).
  */
-export function RealizacjeSection({ phoneSwitch = false }: { phoneSwitch?: boolean }) {
+export function RealizacjeSection() {
   return (
     <section id="realizacje" className="rz" aria-labelledby="rz-title">
       <div className="rz-in i4-container">
         <Head />
-        {phoneSwitch && <PhoneSwitch projects={ALL_PROJECTS} />}
+        <PhoneSwitch projects={ALL_PROJECTS} />
         <StageSwipe projects={ALL_PROJECTS} />
         <Stage projects={ALL_PROJECTS} />
       </div>

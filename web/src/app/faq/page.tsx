@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { Header } from "@/components/iteracja4/Header";
 import "@/components/iteracja4/iteracja4.css";
 import "@/components/kontakt/kontakt.css";
-import { FaqSection } from "@/components/faq/Faq";
-import "@/components/faq/faq.css";
+import { Rozdzialy, RozdzialRozmowa } from "@/components/strona/Rozdzialy";
 
 export const metadata: Metadata = {
   title: "FAQ – K3Flow",
@@ -18,7 +17,9 @@ export default function FaqPage() {
         <Header />
       </div>
       <main className="fq-previewMain">
-        <FaqSection />
+        <Rozdzialy>
+          <RozdzialRozmowa kontakt={false} stopka={false} />
+        </Rozdzialy>
       </main>
     </div>
   );

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/iteracja4/Header";
 import "@/components/iteracja4/iteracja4.css";
-import { KontaktSection } from "@/components/kontakt/Kontakt";
-import "@/components/kontakt/kontakt.css";
+import { Rozdzialy, RozdzialRozmowa } from "@/components/strona/Rozdzialy";
 
 export const metadata: Metadata = {
   title: "Kontakt – K3Flow",
@@ -16,7 +15,9 @@ export default function KontaktPage() {
       <div className="k4-headerBar">
         <Header />
       </div>
-      <KontaktSection />
+      <Rozdzialy>
+        <RozdzialRozmowa faq={false} stopka={false} />
+      </Rozdzialy>
     </div>
   );
 }
