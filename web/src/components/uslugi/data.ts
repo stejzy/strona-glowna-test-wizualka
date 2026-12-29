@@ -97,7 +97,7 @@ export const SERVICES: Service[] = [
 export const SECTION = {
   title: "Usługi",
   lead: {
-    now: "Robimy strony, sklepy i aplikacje dla firm – takie, z których klienci po prostu korzystają.",
+    now: "Nie wiesz, co wybrać? Doradzimy na bezpłatnej rozmowie.",
     all: "Strona, sklep czy aplikacja – a wkrótce także to, żeby klienci je znajdowali. Wszystko u jednego zespołu.",
   },
   soon: "Wkrótce",

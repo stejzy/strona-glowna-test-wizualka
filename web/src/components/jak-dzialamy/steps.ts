@@ -7,7 +7,7 @@
 export type Step = {
   title: string;
   text: string;
-  /** Jedno zdanie do układu na telefon i tablet (Road.tsx). */
+  /** Jedno zdanie na karty na telefonie i tablecie (Stack.tsx). */
   short: string;
   color: string;
   ink: string;

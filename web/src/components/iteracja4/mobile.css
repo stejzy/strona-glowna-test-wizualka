@@ -5,7 +5,6 @@
 
 @media (orientation: portrait) {
   .i4-copy .i4-landscapeOnly { display: none; }
-  .i4-ribbon[data-static] { background-image: url("/iteracja4/mobile-c1.webp"); }
 
   .i4-hero {
     --bottom: max(clamp(16px, 4.5svh, 52px), env(safe-area-inset-bottom));
@@ -88,22 +87,30 @@
       font-weight: 500;
       letter-spacing: -.04em;
     }
-    /* Wspólny ruch płótna i pola dotykowego znaku. Bez JS przesuwamy też kadr statyczny. */
-    .i4-ribbon { translate: 0 var(--i4-scene-shift, 1.25svh); }
-    .i4-spin {
+    /* Wspólne przesunięcie wstęgi i pola dotykowego znaku. Dokładną wartość liczy ribbonEngine.ts, tu stoi
+       zbliżona (dla obrazu zastępczego). */
+    --i4-scene-shift: 1.3svh;
+    .i4-ribbon { translate: 0 var(--i4-scene-shift); }
+    :is(.i4-spin, .i4-posterMark) {
       left: 73%;
       top: 39%;
       width: min(46vw, 22svh);
-      translate: -50% calc(-50% + var(--i4-scene-shift, 1.25svh));
     }
+    .i4-spin { translate: -50% calc(-50% + var(--i4-scene-shift)); }
   }
   /* Małe telefony (2026-12-21): hasło co najmniej 14 px pod nagłówkiem – wcześniej przy 320–375 px wchodziło pod niego
      i kleiło się do logo. Na wyższych (np. 390×844) wygrywa dotychczasowy odstęp, więc nic się tam nie zmienia.
-     Znak 3D sam ustawia się na środku między hasłem a „Porozmawiajmy” (RibbonWide.tsx). */
+     Znak 3D sam ustawia się na środku między hasłem a „Porozmawiajmy” (ribbonEngine.ts). */
   @media (max-width: 460px) {
     .i4-hero .i4-copy {
       padding-top: max(var(--i4-header-h) + 14px, clamp(49px, 23.8svh - var(--measure) * .27, 15svh));
     }
+  }
+  @media (max-height: 720px) {
+    .i4-hero { --i4-scene-shift: 2.3svh; }
+  }
+  @media (min-width: 601px) {
+    .i4-hero { --i4-scene-shift: 2svh; }
   }
   @media (max-width: 339px) {
     .i4-hero .i4-eyebrow { letter-spacing: -.015em; }

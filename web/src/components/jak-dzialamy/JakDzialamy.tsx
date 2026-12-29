@@ -3,7 +3,8 @@
 import { getImageProps } from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { STEPS, type Step } from "./steps";
-import { Road } from "./Road";
+import { PhotoSlot } from "./PhotoSlot";
+import { Stack } from "./Stack";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -22,10 +23,9 @@ const STEP_GAP = 280;
  *
  * Numery 01–06 stoją przy tytułach etapów (2026-12-21), na zdjęciach nie ma już żadnych napisów.
  *
- * Na wąskich i niskich ekranach (jak-dzialamy.css) sekcja nie jest przyklejona: zamiast listy i zdjęć stoją etapy
- * jeden pod drugim, połączone kropkowanym śladem (Road.tsx). W HTML są oba układy, a CSS pokazuje jeden (display: none
- * ukrywa drugi także przed czytnikiem ekranu i klawiaturą) – bez sprawdzania szerokości w JS, więc nic nie przeskakuje
- * przy ładowaniu.
+ * Na wąskich i niskich ekranach (jak-dzialamy.css) sekcja nie jest przyklejona: zamiast listy i zdjęć stoi stos kart
+ * (Stack.tsx). W HTML są oba układy, a CSS pokazuje jeden (display: none ukrywa drugi także przed czytnikiem ekranu
+ * i klawiaturą) – bez sprawdzania szerokości w JS, więc nic nie przeskakuje przy ładowaniu.
  */
 export function JakDzialamy() {
   const trackRef = useRef<HTMLElement>(null);
@@ -269,7 +269,7 @@ export function JakDzialamy() {
             </div>
           </div>
 
-          <Road />
+          <Stack />
         </div>
       </div>
     </section>
@@ -320,14 +320,7 @@ function Slide({ step, pos, skip }: { step: Step; pos: "past" | "now" | "next"; 
         <Photo src={step.image} />
       ) : (
         <div className="jd-slideIn">
-          <span className="jd-ph">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="3" />
-              <circle cx="9" cy="9" r="2" />
-              <path d="m21 15-5-5L5 21" />
-            </svg>
-            Miejsce na zdjęcie
-          </span>
+          <PhotoSlot />
         </div>
       )}
     </div>

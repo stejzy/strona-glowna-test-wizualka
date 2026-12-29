@@ -102,7 +102,7 @@ export const EXTRA_PROJECTS: Project[] = EXTRA.map(([client, service, kind, colo
 
 export const SECTION = {
   title: "Realizacje",
-  lead: "Strony, sklepy i aplikacje, z których nasi klienci korzystają na co dzień.",
+  lead: "Zobacz, co zrobiliśmy dla firm takich jak Twoja.",
   more: "Zobacz szczegóły",
   all: "Wszystkie realizacje",
 };

@@ -30,8 +30,8 @@ const SOCIALS = [
 ];
 
 /**
- * Menu mobilne (do 900 px, „Pełny ekran” – wybrane 2026-12-21): kurtyna z góry, te same linki co w nagłówku, duże
- * i numerowane, odsłaniają się linia po linii jak hasło w hero; pod nimi kontakt i przycisk główny. Zamyka je przycisk
+ * Menu mobilne (do 900 px, „Pełny ekran” – wybrane 2026-12-21): kurtyna z góry, te same linki co w nagłówku, duże,
+ * do prawej, w pionie na środku nad kontaktem (wybrane 2026-12-29; telefon poziomo: w lewej kolumnie), odsłaniają się linia po linii jak hasło w hero; pod nimi kontakt i przycisk główny. Zamyka je przycisk
  * w nagłówku. Zawsze w DOM; zamknięte ma visibility: hidden, więc nie łapie fokusu ani dotyku.
  */
 export function MobileMenu({
@@ -54,7 +54,6 @@ export function MobileMenu({
                 aria-current={active === link.href ? "true" : undefined}
                 onClick={() => onChoose(link.href)}
               >
-                <span className="i4-mmNum" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                 <span>{link.label}</span>
                 <CtaArrow size={18} />
               </a>

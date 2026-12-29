@@ -81,8 +81,8 @@ export function KontaktSection() {
           <div className="k4-v2Grid">
             <div className="k4-v2Left">
               <p className="k4-v2Lead">
-                Zostaw kontakt — wrócimy z&nbsp;konkretnym planem i&nbsp;wyceną. Odpowiadamy zwykle tego samego dnia
-                roboczego.
+                Napisz, czego potrzebujesz. Zwykle odpowiadamy tego samego dnia roboczego i&nbsp;umawiamy krótką,
+                bezpłatną rozmowę.
               </p>
 
               <div className="k4-v2InfoBlocks">
@@ -110,9 +110,9 @@ export function KontaktSection() {
                     Godziny rozmów
                   </p>
                   <p className="k4-v2Meta">
-                    Poniedziałek – Piątek
+                    Poniedziałek – Sobota
                     <br />
-                    9:00 – 17:00
+                    9:00 – 19:00
                   </p>
                 </div>
               </div>

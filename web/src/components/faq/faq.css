@@ -153,8 +153,10 @@
 .fq-3aItem:last-child {
   border-bottom: 0;
 }
-.fq-3aItem:hover {
-  color: var(--i4-ink);
+@media (hover: hover) and (pointer: fine) {
+  .fq-3aItem:hover {
+    color: var(--i4-ink);
+  }
 }
 .fq-3aItem.is-active {
   color: var(--i4-ink);

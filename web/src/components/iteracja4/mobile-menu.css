@@ -75,9 +75,15 @@ html[data-i4-menu] :is(body, .i4-header:not([data-state="top"]), .i4-site > .i4-
     flex: none;
     color: var(--i4-dim);
   }
-  .i4-mmNav a:is(:hover, [aria-current]),
-  .i4-mmNav a:is(:hover, [aria-current]) svg {
+  .i4-mmNav a[aria-current],
+  .i4-mmNav a[aria-current] svg {
     color: var(--i4-acc);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .i4-mmNav a:hover,
+    .i4-mmNav a:hover svg {
+      color: var(--i4-acc);
+    }
   }
   .i4-mm :focus-visible {
     outline-offset: -2px; /* obrys do środka – linki sięgają krawędzi przewijanego panelu */
@@ -116,7 +122,7 @@ html[data-i4-menu] :is(body, .i4-header:not([data-state="top"]), .i4-site > .i4-
   .i4-mm[data-open="true"] {
     clip-path: inset(0);
   }
-  /* Linki od samej góry; na dole blok Kontakt i pod nim przycisk. */
+  /* Linki w pionie na środku miejsca między nagłówkiem a blokiem Kontakt; kontakt i przycisk przy dole ekranu. */
   .i4-mm .i4-mmBody {
     gap: clamp(12px, 3svh, 36px);
   }
@@ -130,8 +136,8 @@ html[data-i4-menu] :is(body, .i4-header:not([data-state="top"]), .i4-site > .i4-
     }
   }
   /* Kontakt: wiersze rozdzielone liniami – podpis z lewej, wartość z prawej; cały wiersz jest linkiem. */
-  .i4-mmContact {
-    margin-top: auto;
+  .i4-mmNav {
+    margin-block: auto;
   }
   .i4-mmRow {
     display: flex;
@@ -168,17 +174,25 @@ html[data-i4-menu] :is(body, .i4-header:not([data-state="top"]), .i4-site > .i4-
     color: inherit;
     transition: color var(--i4-t-fast) var(--i4-ease-out);
   }
-  a.i4-mmRow:hover .i4-mmRowValue,
-  .i4-mmSocials a:hover {
-    color: var(--i4-acc);
+  @media (hover: hover) and (pointer: fine) {
+    a.i4-mmRow:hover .i4-mmRowValue,
+    .i4-mmSocials a:hover {
+      color: var(--i4-acc);
+    }
+  }
+  @media (hover: none), (pointer: coarse) {
+    .i4-mmNav a:active,
+    a.i4-mmRow:active .i4-mmRowValue,
+    .i4-mmSocials a:active {
+      transition-duration: 0s;
+      color: var(--i4-acc);
+    }
   }
   .i4-mm .i4-mmNav a {
     --mm-size: clamp(32px, min(11vw, 7svh), 64px);
-    --mm-num: clamp(15px, 2.2vw, 18px);
-    align-items: baseline;
-    justify-content: flex-start;
-    gap: clamp(10px, 1.8vw, 16px);
-    min-height: max(44px, 1.36em);
+    justify-content: flex-end; /* do prawej, równo z „Zamknij” i wartościami kontaktu (wybrane 2026-12-29) */
+    /* Odstępy między linkami; na niskich ekranach mniejsze, żeby menu mieściło się bez przewijania. */
+    min-height: max(44px, min(1.6em, (100svh - 312px) / 5));
     font-size: var(--mm-size);
     line-height: 1.2;
     letter-spacing: -0.04em;
@@ -196,16 +210,6 @@ html[data-i4-menu] :is(body, .i4-header:not([data-state="top"]), .i4-site > .i4-
     clip-path: inset(-0.2em);
     transition: translate var(--i4-t-slow) var(--i4-ease-out), clip-path var(--i4-t-slow) var(--i4-ease-out);
     transition-delay: calc(0.22s + var(--n) * 60ms);
-  }
-  /* Numerki 01–05 (2026-12-22): na wspólnej linii bazowej z linkiem – dół cyfr równo z dołem liter
-     (align-items: baseline wyżej). Odsłaniają się razem z linkiem. */
-  .i4-mm .i4-mmNum {
-    flex: none;
-    font-family: var(--i4-font-body), system-ui, sans-serif;
-    font-size: var(--mm-num);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0;
   }
   .i4-mm :is(.i4-mmContact, .i4-mmFoot) {
     opacity: 0;
@@ -261,10 +265,12 @@ html[data-i4-menu] :is(body, .i4-header:not([data-state="top"]), .i4-site > .i4-
     }
     .i4-mm .i4-mmNav a {
       --mm-size: 34px;
+      min-height: max(44px, min(1.55em, (100svh - 90px) / 5));
+      justify-content: flex-start; /* linki są tu lewą kolumną */
       font-size: var(--mm-size);
     }
-    .i4-mmContact {
-      margin-top: 0;
+    .i4-mmNav {
+      margin-block: 0;
     }
     .i4-mmRow:first-child {
       border-top: 0;

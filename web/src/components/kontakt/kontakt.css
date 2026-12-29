@@ -180,8 +180,10 @@
   font-weight: 600;
   cursor: pointer;
 }
-.k4-sentReset:hover {
-  border-color: var(--i4-acc);
+@media (hover: hover) and (pointer: fine) {
+  .k4-sentReset:hover {
+    border-color: var(--i4-acc);
+  }
 }
 
 /* =========================================================
@@ -283,9 +285,11 @@
   padding-bottom: 3px;
   transition: color 0.16s ease, border-color 0.16s ease;
 }
-.k4-v2Link:hover {
-  color: #0756d6;
-  border-bottom-color: var(--i4-acc);
+@media (hover: hover) and (pointer: fine) {
+  .k4-v2Link:hover {
+    color: #0756d6;
+    border-bottom-color: var(--i4-acc);
+  }
 }
 
 .k4-v2Meta {
@@ -416,8 +420,10 @@
 .k4-stage .k4-v2Form .k4-lineInput {
   border-bottom-color: #5c6678;
 }
-.k4-stage .k4-v2Form .k4-lineInput:hover {
-  border-bottom-color: var(--i4-ink);
+@media (hover: hover) and (pointer: fine) {
+  .k4-stage .k4-v2Form .k4-lineInput:hover {
+    border-bottom-color: var(--i4-ink);
+  }
 }
 .k4-stage .k4-v2Form .k4-lineInput:focus {
   border-bottom-color: var(--i4-acc);

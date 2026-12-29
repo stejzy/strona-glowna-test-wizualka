@@ -8,7 +8,8 @@
    czeka na JavaScript. Linie hasła NIE startują z opacity 0 – są od razu nieprzezroczyste, tylko przycięte
    (clip-path) i przesunięte, więc Chrome liczy LCP od pierwszego malowania. Przy wejściu przez przenikanie
    z opacity 0 LCP wychodziło ok. 6,5 s – nie zmieniać na fade. Ruch tylko translate / clip-path (bez zmian układu).
-   Wstęga (canvas WebGL, nie liczy się do LCP) wchodzi, gdy jest gotowa (data-ready).
+   Wstęga (canvas WebGL, nie liczy się do LCP) wchodzi z pierwszą narysowaną klatką (data-ready), od razu w ruchu. Silnik
+   jest wpisany w HTML (RibbonWide.tsx), więc klatka jest gotowa przed pierwszym malowaniem i wstęga rusza razem z tekstem.
    „Ogranicz ruch” – bez animacji.
    ========================================================================== */
 
@@ -36,12 +37,20 @@
     .i4-header {
       animation: i4-enter-drop var(--i4-t-enter) var(--i4-enter-ease) backwards;
     }
+    /* Maska jest trzy razy szersza od wstęgi i jedzie w prawo, a płótno w niej o tyle samo w lewo, więc stoi w miejscu.
+       Sam ruch (translate) liczy karta graficzna: wejście nie zacina się, gdy telefon uruchamia kod strony. */
     .i4-ribbon[data-ready] {
-      mask-image: linear-gradient(90deg, black 30%, transparent 70%);
-      mask-size: 300% 100%;
-      mask-repeat: no-repeat;
-      mask-position: 0 0;
-      animation: i4-in-sweep 1.7s var(--i4-ease-move) backwards;
+      overflow: clip;
+      .i4-sweep {
+        width: 300%;
+        mask-image: linear-gradient(90deg, black 34%, rgb(0 0 0 / 62%) 44%, rgb(0 0 0 / 22%) 55%, rgb(0 0 0 / 5%) 63%, transparent 70%);
+        --i4-sweep-from: -66.6667%;
+      }
+      canvas {
+        width: 33.3333%;
+        --i4-sweep-from: 200%;
+      }
+      :is(.i4-sweep, canvas) { animation: i4-in-sweep 1.5s cubic-bezier(0.25, 0.6, 0.35, 1) backwards; }
     }
   }
 }
@@ -72,12 +81,6 @@
 }
 /* Wstęga wpływa od lewej: maska z miękką krawędzią przesuwa się przez całą szerokość. */
 @keyframes i4-in-sweep {
-  from {
-    -webkit-mask-position: 100% 0;
-    mask-position: 100% 0;
-  }
-  to {
-    -webkit-mask-position: 0 0;
-    mask-position: 0 0;
-  }
+  from { translate: var(--i4-sweep-from) 0; }
+  to { translate: 0 0; }
 }

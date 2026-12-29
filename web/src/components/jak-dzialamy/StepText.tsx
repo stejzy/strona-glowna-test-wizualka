@@ -1,6 +1,6 @@
 import { STEPS } from "./steps";
 
-/** Numer, tytuł i jedno zdanie etapu w układzie na telefon i tablet. */
+/** Numer, tytuł i jedno zdanie etapu na karcie (Stack.tsx). */
 export function StepText({ index }: { index: number }) {
   return (
     <div className="jd-mText">

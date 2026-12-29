@@ -456,9 +456,11 @@
 }
 /* Najechanie (2026-12-20): szare tło i ciemny tekst – tak, jak dotąd wyglądała wybrana pozycja. Wybrana (aktywna)
    to czarna pigułka z białym tekstem, jak wybrane przyciski w systemie. Scenę zmienia tylko kliknięcie. */
-.rz-stageBtn:hover {
-  background: var(--i4-surface);
-  color: var(--i4-ink);
+@media (hover: hover) and (pointer: fine) {
+  .rz-stageBtn:hover {
+    background: var(--i4-surface);
+    color: var(--i4-ink);
+  }
 }
 .rz-stageBtn[aria-pressed="true"] {
   background: var(--i4-ink);
@@ -476,8 +478,10 @@
   color: var(--i4-muted);
   transition: color var(--i4-t-fast) var(--i4-ease-out);
 }
-.rz-stageBtn:hover i {
-  color: var(--i4-acc);
+@media (hover: hover) and (pointer: fine) {
+  .rz-stageBtn:hover i {
+    color: var(--i4-acc);
+  }
 }
 .rz-stageBtn[aria-pressed="true"] i {
   color: rgb(255 255 255 / 60%);
@@ -865,6 +869,48 @@
   .rz-swipe {
     display: block;
   }
+}
+
+/* ---- Telefon do 600 px (PhoneSwitch, 2026-12-29): jeden duży telefon, dołem schowany za krawędzią karty, ekrany
+   przełączają się w nim jak aplikacje. Rozmiar telefonu to 21% szerokości makiety, więc makieta jest dużo szersza od
+   karty, a karta ucina jej puste boki. ---- */
+.rz-phoneSwitch {
+  display: none;
+}
+@media (max-width: 600px) {
+  .rz-phoneSwitch {
+    display: block;
+  }
+  .rz-phoneSwitch ~ .rz-swipe {
+    display: none;
+  }
+}
+.rz-phoneSwitch .rz-swipeCard {
+  aspect-ratio: 10 / 11;
+  user-select: none;
+  touch-action: pan-y; /* w pionie przewija się strona, w bok – karty w telefonie */
+}
+.rz-phoneSwitch .rz-stageSlide {
+  inset: 48px 0 0; /* u góry podpis zastępnika */
+  align-items: flex-start;
+}
+.rz-phoneSwitch .rz-devices {
+  width: 314cqw; /* telefon ma ok. 66% szerokości karty */
+  translate: none;
+}
+.rz-phoneSwitch .rz-phone {
+  inset: 0 auto auto 50%;
+  translate: -50% 0;
+}
+/* Zmniejszamy względem widocznej części ekranu, bo dół telefonu chowa się za krawędzią karty. */
+.rz-phoneSwitch .rz-pZoom {
+  transform-origin: 50% 36%;
+}
+.rz-phoneSwitch [data-mode="drag"] .rz-pStrip {
+  transition: none;
+}
+.rz-phoneSwitch [data-mode="settle"] .rz-pStrip {
+  transition: translate 300ms var(--i4-ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {

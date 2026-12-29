@@ -14,11 +14,11 @@ export const TEAM_MEMBERS: TeamMember[] = [
   {
     id: "kacper-ui",
     fullName: "Kacper Stasiak",
-    role: "Web Developer / Digital Marketing Specialist",
+    role: "Web Developer",
     linkedin: "https://www.linkedin.com",
     photo: "/o-nas/kacper-1.jpg",
     cutoutPhoto: "/o-nas/kacper-1.png",
-    alt: "Kacper Stasiak — Web Developer / Digital Marketing Specialist w K3Flow",
+    alt: "Kacper Stasiak — Web Developer w K3Flow",
   },
   {
     id: "kacper-sklepy",

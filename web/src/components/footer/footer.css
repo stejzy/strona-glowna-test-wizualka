@@ -39,11 +39,13 @@
   transform: scaleX(0);
   transition: transform var(--i4-t-base) var(--i4-ease-out);
 }
-.ft-link:is(:hover, :focus-visible) {
-  color: var(--ft-hover);
-}
-.ft-link:is(:hover, :focus-visible)::after {
-  transform: none;
+@media (hover: hover) and (pointer: fine) {
+  .ft-link:is(:hover, :focus-visible) {
+    color: var(--ft-hover);
+  }
+  .ft-link:is(:hover, :focus-visible)::after {
+    transform: none;
+  }
 }
 .ft-colTitle {
   margin-bottom: calc(12 * var(--i4-u)) !important;
@@ -135,8 +137,17 @@
   color: inherit;
   transition: color var(--i4-t-fast) var(--i4-ease-out);
 }
-.ft2-social a:is(:hover, :focus-visible) {
-  color: var(--ft-hover);
+@media (hover: hover) and (pointer: fine) {
+  .ft2-social a:is(:hover, :focus-visible) {
+    color: var(--ft-hover);
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .ft-link:active,
+  .ft2-social a:active {
+    transition-duration: 0s;
+    color: var(--ft-hover);
+  }
 }
 .ft2-social svg {
   width: calc(22 * var(--i4-u));

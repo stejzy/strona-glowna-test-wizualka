@@ -137,10 +137,18 @@
     color var(--i4-t-fast) ease,
     box-shadow var(--i4-t-fast) ease;
 }
-.on-tgLinkedIn:is(:hover, :focus-visible) {
-  background: #0a66c2;
-  color: #fff;
-  box-shadow: inset 0 0 0 1px #0a66c2;
+@media (hover: hover) and (pointer: fine) {
+  .on-tgLinkedIn:is(:hover, :focus-visible) {
+    background: #0a66c2;
+    color: #fff;
+    box-shadow: inset 0 0 0 1px #0a66c2;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .on-tgLinkedIn:active {
+    transition-duration: 0s;
+    color: #0a66c2;
+  }
 }
 
 /* Ostatnia karta – zobacz więcej */
@@ -217,9 +225,11 @@
     background: #fff content-box;
     box-shadow: none;
   }
-  .on-tgLinkedIn:is(:hover, :focus-visible) {
-    background: #0a66c2 content-box;
-    box-shadow: none;
+  @media (hover: hover) and (pointer: fine) {
+    .on-tgLinkedIn:is(:hover, :focus-visible) {
+      background: #0a66c2 content-box;
+      box-shadow: none;
+    }
   }
 }
 
@@ -241,14 +251,16 @@
   pointer-events: none;
   transition: opacity 0.5s ease;
 }
-.on-tgCard:is(:hover, :focus-within) .on-tgGlow {
-  opacity: 1;
-}
-.on-tgCard:is(:hover, :focus-within) .on-tgPhoto {
-  scale: 1.03;
-}
-.on-tgCard:is(:hover, :focus-within) .on-tgName {
-  color: var(--i4-acc);
+@media (hover: hover) and (pointer: fine) {
+  .on-tgCard:is(:hover, :focus-within) .on-tgGlow {
+    opacity: 1;
+  }
+  .on-tgCard:is(:hover, :focus-within) .on-tgPhoto {
+    scale: 1.03;
+  }
+  .on-tgCard:is(:hover, :focus-within) .on-tgName {
+    color: var(--i4-acc);
+  }
 }
 
 /* Niebieski gradient z ziarnem i małą białą poświatą wychodzącą zza klatki piersiowej.

@@ -143,17 +143,28 @@ export function SwitchDevices({
           <span className="rz-notch" />
         </div>
       </div>
-      <div className="rz-phone">
-        <span className="rz-island" />
-        <div className="rz-pView">
-          <div className="rz-pZoom">
-            <div className="rz-pStrip" style={{ "--k": active } as CSSProperties}>
-              {projects.map((q) => (
-                <div key={q.id} className="rz-pCard" style={tone(q)}>
-                  <Screen kind={q.kind} phone />
-                </div>
-              ))}
-            </div>
+      <SwitchPhone projects={projects} position={active} />
+    </div>
+  );
+}
+
+/**
+ * Telefon z ekranami realizacji w rzędzie, jak przełącznik aplikacji w iPhonie: na laptopowej scenie obok laptopa
+ * (SwitchDevices), na telefonie sam (PhoneSwitch w Realizacje.tsx). `position` – ekran na środku; ułamek w trakcie
+ * przeciągania palcem. Zmniejszenie do kart włącza `data-switching` na .rz-devices.
+ */
+export function SwitchPhone({ projects, position }: { projects: Project[]; position: number }) {
+  return (
+    <div className="rz-phone">
+      <span className="rz-island" />
+      <div className="rz-pView">
+        <div className="rz-pZoom">
+          <div className="rz-pStrip" style={{ "--k": position } as CSSProperties}>
+            {projects.map((q) => (
+              <div key={q.id} className="rz-pCard" style={tone(q)}>
+                <Screen kind={q.kind} phone />
+              </div>
+            ))}
           </div>
         </div>
       </div>

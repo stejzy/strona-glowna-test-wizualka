@@ -1,15 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
-import { ArrowNav } from "@/components/iteracja4/ArrowNav";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { OPINIONS, type Opinion } from "./data";
 import { Avatar, Head } from "./parts";
 
 /* ---------------------------------------------------------------------------------------------------------------
  * Karuzela opinii (2026-12-21). Pełne karty w równych odstępach jadą
  * same w lewo, bez końca. Najechanie kursorem zatrzymuje; karty da się przeciągać myszą i palcem, a po puszczeniu
- * i zjechaniu kursorem ruszają dalej z miejsca, w którym stoją. Strzałki przesuwają o jedną kartę. Zatrzymuje też
- * fokus klawiatury i rozwinięta opinia. Na telefonie dłuższy cytat jest skrócony i ma „Czytaj więcej”.
+ * i zjechaniu kursorem ruszają dalej z miejsca, w którym stoją. Przycisków strzałek nie ma (od 2026-12-29); o jedną
+ * kartę przesuwają strzałki na klawiaturze. Zatrzymuje też fokus klawiatury i rozwinięta opinia. Na telefonie dłuższy cytat jest skrócony i ma „Czytaj więcej”.
  *
  * Zapętlenie: trzy takie same grupy kart (kopia, oryginał, kopia). `b` – o ile px taśma odjechała od położenia
  * startowego (pierwsza karta oryginału równo z nagłówkiem), zawsze w zakresie jednej grupy. Dzięki temu karta stojąca
@@ -18,7 +17,6 @@ import { Avatar, Head } from "./parts";
 const ITEMS = OPINIONS.slice(0, 5);
 const SECONDS_PER_CARD = 10; // tempo samoczynnego ruchu
 const TOUCH_REST = 500; // ms postoju po puszczeniu palca
-const ARROW_REST = 1100; // ms od kliknięcia strzałki: ok. 0,9 s trwa samo przesunięcie karty, potem od razu ruch
 const ENTER_REST = 1300; // ms na wlot kart, zanim ruszą
 const DRAG_START = 6; // px ruchu, od których to przeciąganie, a nie kliknięcie
 
@@ -42,10 +40,9 @@ function useInView(ref: RefObject<HTMLElement | null>) {
   return shown;
 }
 
-/** Ruch taśmy: samoczynny, przeciąganie, strzałki. Zwraca funkcję „przesuń o kartę”. */
+/** Ruch taśmy: samoczynny, przeciąganie, strzałki na klawiaturze. */
 function useFlow(rootRef: RefObject<HTMLDivElement | null>, open: boolean) {
   const openRef = useRef(open);
-  const stepRef = useRef<(dir: 1 | -1) => void>(() => {});
 
   useEffect(() => {
     openRef.current = open;
@@ -62,7 +59,7 @@ function useFlow(rootRef: RefObject<HTMLDivElement | null>, open: boolean) {
     let set = group.getBoundingClientRect().width; // szerokość jednej grupy razem z odstępem na końcu
     let b = 0;
     let v = 0; // px/s
-    let goal: number | null = null; // cel strzałki / fokusu
+    let goal: number | null = null; // cel strzałki na klawiaturze / fokusu
     let restUntil = 0;
     let started = false;
     let hoverField = false;
@@ -116,11 +113,10 @@ function useFlow(rootRef: RefObject<HTMLDivElement | null>, open: boolean) {
       goal = null;
       apply();
     };
-    stepRef.current = (dir) => {
+    const step = (dir: 1 | -1) => {
       const at = (goal ?? b) / cardStep();
       // 0.15: karta, która już prawie stoi równo z nagłówkiem, liczy się jako bieżąca
       const to = dir > 0 ? Math.floor(at + 0.15) + 1 : Math.ceil(at - 0.15) - 1;
-      restUntil = performance.now() + ARROW_REST;
       go(to * cardStep());
     };
 
@@ -201,7 +197,7 @@ function useFlow(rootRef: RefObject<HTMLDivElement | null>, open: boolean) {
       if (e.target !== field || e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       e.preventDefault();
-      stepRef.current(e.key === "ArrowRight" ? 1 : -1);
+      step(e.key === "ArrowRight" ? 1 : -1);
     };
 
     const ro = new ResizeObserver(() => {
@@ -233,7 +229,6 @@ function useFlow(rootRef: RefObject<HTMLDivElement | null>, open: boolean) {
     field.addEventListener("click", onClick, { signal, capture: true });
     field.addEventListener("mousedown", onMouseDown, { signal });
     field.addEventListener("keydown", onKey, { signal });
-    // tylko karty: kursor zostawiony na strzałce po kliknięciu nie zatrzymuje ruchu
     field.addEventListener("pointerenter", onHover, { signal });
     field.addEventListener("pointerleave", onHover, { signal });
     root.addEventListener("focusin", onFocusIn, { signal });
@@ -245,8 +240,6 @@ function useFlow(rootRef: RefObject<HTMLDivElement | null>, open: boolean) {
       cancelAnimationFrame(frame);
     };
   }, [rootRef]);
-
-  return useCallback((dir: 1 | -1) => stepRef.current(dir), []);
 }
 
 /**
@@ -342,7 +335,7 @@ export function OpinieSection() {
   const cut = useCut(root);
   // po poszerzeniu okna cytat może już nie być skrócony – wtedy nie ma czego trzymać rozwiniętego
   const opened = open !== null && cut.includes(open) ? open : null;
-  const step = useFlow(root, opened !== null);
+  useFlow(root, opened !== null);
   const shown = useInView(root);
 
   return (
@@ -376,9 +369,6 @@ export function OpinieSection() {
               </ul>
             ))}
           </div>
-        </div>
-        <div className="op-acFoot i4-container">
-          <ArrowNav onPrev={() => step(-1)} onNext={() => step(1)} label="opinie" />
         </div>
       </div>
     </section>

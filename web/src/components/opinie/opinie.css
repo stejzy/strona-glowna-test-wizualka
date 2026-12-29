@@ -122,7 +122,7 @@
   align-items: flex-start;
   width: max-content;
   margin-left: calc(var(--i4-gutter) - var(--op-set));
-  padding: calc(8 * var(--i4-u)) 0 calc(40 * var(--i4-u));
+  padding-top: calc(8 * var(--i4-u));
   will-change: transform;
 }
 .op-acGroup {
@@ -176,8 +176,16 @@
   cursor: pointer;
   transition: color var(--i4-t-fast) var(--i4-ease-out);
 }
-.op-acMore:hover {
-  color: var(--i4-ink);
+@media (hover: hover) and (pointer: fine) {
+  .op-acMore:hover {
+    color: var(--i4-ink);
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .op-acMore:active {
+    transition-duration: 0s;
+    color: var(--i4-ink);
+  }
 }
 .op-acMore svg {
   transition: transform var(--i4-t-base) var(--i4-ease-out);
@@ -203,10 +211,6 @@
 }
 .op-ac:not([data-measure]) .op-acCard[data-open] .op-acText {
   display: block;
-}
-.op-acFoot {
-  display: flex;
-  justify-content: flex-end;
 }
 /* Wlot: karty czekają za prawą krawędzią i wjeżdżają jedna po drugiej, gdy sekcja pokaże się w ekranie. */
 @media (prefers-reduced-motion: no-preference) {
@@ -249,9 +253,6 @@
   }
   .op-acCard .op-avatar {
     --op-av: 40px; /* z węższym marginesem karty: „rola, firma” mieści się w jednej linii */
-  }
-  .op-acTrack {
-    padding-bottom: 32px;
   }
 }
 @media (max-width: 640px) {

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Devices, ShotTag, SwitchDevices } from "./Devices";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { Devices, ShotTag, SwitchDevices, SwitchPhone } from "./Devices";
 import { ArrowNav } from "@/components/iteracja4/ArrowNav";
 import { CtaArrow, CtaButton } from "@/components/iteracja4/CtaButton";
 import { EXTRA_PROJECTS, PROJECTS, SECTION, projectHref, type Project } from "./data";
@@ -10,12 +10,17 @@ import { Chip, Head, useFollow } from "./parts";
 /** Lista obok sceny – na razie prawdziwe i przykładowe realizacje razem. */
 const ALL_PROJECTS = [...PROJECTS, ...EXTRA_PROJECTS];
 
-/** Sekcja „Realizacje” (iteracja 4) – ta sama na „/” i w podglądzie /realizacje. */
-export function RealizacjeSection() {
+/**
+ * Sekcja „Realizacje” (iteracja 4) – ta sama na „/” i w podglądzie /realizacje.
+ * `phoneSwitch` (2026-12-29, na razie tylko /propozycja-3) – do 600 px zamiast kart jeden telefon, w którym ekrany
+ * przełączają się jak aplikacje (PhoneSwitch).
+ */
+export function RealizacjeSection({ phoneSwitch = false }: { phoneSwitch?: boolean }) {
   return (
     <section id="realizacje" className="rz" aria-labelledby="rz-title">
       <div className="rz-in i4-container">
         <Head />
+        {phoneSwitch && <PhoneSwitch projects={ALL_PROJECTS} />}
         <StageSwipe projects={ALL_PROJECTS} />
         <Stage projects={ALL_PROJECTS} />
       </div>
@@ -168,7 +173,6 @@ function StageSwipe({ projects }: { projects: Project[] }) {
   const frame = useRef(0);
   /** Karta, do której właśnie jedzie pas po strzałce – do tego czasu przewijanie nie zmienia wyboru. */
   const goal = useRef<number | null>(null);
-  const p = items[index];
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
@@ -214,6 +218,16 @@ function StageSwipe({ projects }: { projects: Project[] }) {
           </li>
         ))}
       </ul>
+      <SwipeInfo items={items} index={index} go={go} />
+    </div>
+  );
+}
+
+/** Pod kartami albo telefonem: licznik ze strzałkami, opis wybranej realizacji i przycisk. */
+function SwipeInfo({ items, index, go }: { items: Project[]; index: number; go: (i: number) => void }) {
+  const p = items[index];
+  return (
+    <>
       <div className="rz-swipeNav">
         <p className="rz-swipeCount" aria-live="polite">
           <span className="sr-only">{`Realizacja ${index + 1} z ${items.length}: ${p.client}`}</span>
@@ -239,6 +253,94 @@ function StageSwipe({ projects }: { projects: Project[] }) {
         ))}
       </div>
       <CtaButton href={projectHref(p)} label={SECTION.more} size="page" tone="light" className="rz-swipeGo" />
+    </>
+  );
+}
+
+/** Po ilu ms od wyboru ekran wraca na cały telefon: po strzałce (najpierw zmniejszenie) i po puszczeniu palca. */
+const PHONE_BACK = { tap: 650, drag: 340 };
+
+/**
+ * Telefon (do 600 px, 2026-12-29): jeden duży telefon stoi w miejscu, a ekrany realizacji przełączają się w nim jak
+ * aplikacje w iPhonie – ekran zmniejsza się do karty, karty jadą w bok i wybrana wraca na cały ekran. Strzałkami albo
+ * palcem w bok (karty idą za palcem). Przewijanie strony w pionie działa normalnie (touch-action: pan-y w CSS).
+ */
+function PhoneSwitch({ projects }: { projects: Project[] }) {
+  const items = projects.slice(0, SWIPE_MAX);
+  const last = items.length - 1;
+  const [index, setIndex] = useState(0);
+  /** tap – po strzałce, drag – palec trzyma karty, settle – karty dojeżdżają po puszczeniu. */
+  const [mode, setMode] = useState<"idle" | "tap" | "drag" | "settle">("idle");
+  /** Przesunięcie palcem, w kartach (-1…1). */
+  const [offset, setOffset] = useState(0);
+  const start = useRef<{ x: number; y: number; t: number; card: number; moving: boolean } | null>(null);
+  const back = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(back.current), []);
+
+  const settle = (i: number, next: "tap" | "settle") => {
+    setIndex(i);
+    setOffset(0);
+    window.clearTimeout(back.current);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setMode("idle");
+    setMode(next);
+    back.current = window.setTimeout(() => setMode("idle"), next === "tap" ? PHONE_BACK.tap : PHONE_BACK.drag);
+  };
+
+  const go = (i: number) => {
+    if (i >= 0 && i <= last) settle(i, "tap");
+  };
+
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    const screen = e.currentTarget.querySelector<HTMLElement>(".rz-pView");
+    // Karta w przełączniku ma 74% ekranu telefonu, a odstęp to 8% karty (.rz-pZoom, .rz-pStrip).
+    start.current = { x: e.clientX, y: e.clientY, t: e.timeStamp, card: (screen?.offsetWidth ?? 200) * 0.74 * 1.08, moving: false };
+  };
+
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const s = start.current;
+    if (!s) return;
+    const dx = e.clientX - s.x;
+    if (!s.moving) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - s.y)) return;
+      window.clearTimeout(back.current);
+      s.moving = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setMode("drag");
+    }
+    const k = Math.max(-1, Math.min(1, -dx / s.card));
+    // Za pierwszą i ostatnią kartą palec ciągnie z oporem.
+    setOffset(index + k < 0 || index + k > last ? k * 0.25 : k);
+  };
+
+  const onPointerEnd = (e: PointerEvent<HTMLDivElement>) => {
+    const s = start.current;
+    start.current = null;
+    if (!s?.moving) return;
+    const dx = e.clientX - s.x;
+    const flick = Math.abs(dx) / Math.max(1, e.timeStamp - s.t) > 0.35;
+    const step = e.type !== "pointercancel" && (flick || Math.abs(dx) > s.card * 0.4) ? -Math.sign(dx) : 0;
+    settle(Math.max(0, Math.min(last, index + step)), "settle");
+  };
+
+  return (
+    <div className="rz-phoneSwitch">
+      <div
+        className="rz-swipeCard"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
+      >
+        <div className="rz-stageSlide">
+          <div className="rz-devices" data-switching={mode !== "idle" || undefined} data-mode={mode} aria-hidden="true">
+            <SwitchPhone projects={items} position={index + offset} />
+          </div>
+        </div>
+        <ShotTag className="rz-stageTag" />
+      </div>
+      <SwipeInfo items={items} index={index} go={go} />
     </div>
   );
 }

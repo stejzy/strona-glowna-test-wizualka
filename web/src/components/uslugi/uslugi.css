@@ -147,9 +147,11 @@
   margin-block: max(8px, 12 * var(--i4-u)) max(2px, 4 * var(--i4-u));
 }
 /* Najechanie i fokus: tylko kolory, rozmiar i układ bez zmian. */
-.sv-card:not([data-soon]):is(:hover, :focus-within) {
-  border-color: var(--i4-line-strong);
-  background: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .sv-card:not([data-soon]):is(:hover, :focus-within) {
+    border-color: var(--i4-line-strong);
+    background: #fff;
+  }
 }
 
 @media (max-width: 900px) {
@@ -301,13 +303,15 @@
 .sv-pcBtn .i4-skewTile {
   transition: color 0.45s var(--i4-ease-out);
 }
-.sv-pcBtn.i4-ctaSkew:is(:hover, :focus-visible) .i4-skewMain {
-  --i4-fill: var(--i4-acc);
-  color: #fff;
-}
-.sv-pcBtn.i4-ctaSkew:is(:hover, :focus-visible) .i4-skewTile {
-  --i4-fill: #fff;
-  color: var(--i4-ink);
+@media (hover: hover) and (pointer: fine) {
+  .sv-pcBtn.i4-ctaSkew:is(:hover, :focus-visible) .i4-skewMain {
+    --i4-fill: var(--i4-acc);
+    color: #fff;
+  }
+  .sv-pcBtn.i4-ctaSkew:is(:hover, :focus-visible) .i4-skewTile {
+    --i4-fill: #fff;
+    color: var(--i4-ink);
+  }
 }
 /* Biały obrys fokusu, bo niebieski ginie na niebieskiej karcie. */
 .sv-pcBtn:focus-visible {
@@ -478,9 +482,11 @@
     border-color var(--i4-t-fast) var(--i4-ease-out),
     background-color var(--i4-t-fast) var(--i4-ease-out);
 }
-.sd-others a:hover {
-  border-color: var(--i4-line-strong);
-  background: var(--i4-surface);
+@media (hover: hover) and (pointer: fine) {
+  .sd-others a:hover {
+    border-color: var(--i4-line-strong);
+    background: var(--i4-surface);
+  }
 }
 @media (max-width: 900px) {
   .sd-hero {

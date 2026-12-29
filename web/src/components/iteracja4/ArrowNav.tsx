@@ -2,7 +2,7 @@ import { CtaArrow } from "./CtaButton";
 
 /**
  * Para przycisków „poprzedni / następny” (2026-12-21) – jeden wzór dla przechodzenia między elementami
- * (pytania w FAQ, opinie w karuzeli, realizacje). Same strzałki bez tła i napisu, na hover niebieskie i przesuwają się
+ * (pytania w FAQ, realizacje). Same strzałki bez tła i napisu, na hover niebieskie i przesuwają się
  * w swoją stronę; opis dla czytnika ekranu w aria-label („Poprzednie pytanie”…). Strzałka ta sama co w całym systemie
  * (CtaArrow). Style: iteracja4.css, „Przyciski strzałek”. `tone` – „inverse” na ciemnym tle, bez niego na jasnym.
  * `canPrev`/`canNext` = false – przycisk wyszarzony.

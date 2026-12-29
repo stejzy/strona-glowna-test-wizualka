@@ -136,8 +136,10 @@
   cursor: pointer;
   transition: color 0.45s var(--jd-ease);
 }
-.jd-btn:hover {
-  color: var(--i4-muted);
+@media (hover: hover) and (pointer: fine) {
+  .jd-btn:hover {
+    color: var(--i4-muted);
+  }
 }
 .jd-item[data-active="true"] .jd-btn {
   color: var(--i4-ink);
@@ -289,12 +291,10 @@
   opacity: 0.7;
 }
 
-/* Telefon, wąskie okno albo bardzo niski ekran: bez przyklejenia – zamiast listy i zdjęć etapy z kropkowanym śladem
-   (Road.tsx). Zdjęcia nie pobierają się też – <picture> w JakDzialamy.tsx, z tym samym warunkiem. */
-.jd-road {
+/* Telefon, tablet, wąskie okno albo bardzo niski ekran: bez przyklejenia – zamiast listy i zdjęć stos kart (Stack.tsx).
+   Zdjęcia listy nie pobierają się też – <picture> w JakDzialamy.tsx, z tym samym warunkiem. */
+.jd-stack {
   display: none;
-  position: relative;
-  isolation: isolate;
 }
 @media (max-width: 900px), (max-height: 560px) {
   .jd {
@@ -315,7 +315,7 @@
   .jd-body {
     display: none;
   }
-  .jd-road {
+  .jd-stack {
     display: block;
   }
 }
@@ -341,116 +341,93 @@
   line-height: 1.5;
   text-wrap: pretty;
 }
-.jd-mScene {
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--i4-acc) 9%, #fff);
-}
-
-/* Scenki. */
-.jd-scene {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.jd-scene text {
-  fill: #0b0f19;
-  font-size: 12px;
-  font-weight: 600;
-}
-.sc-paper {
-  fill: #fff;
-  filter: drop-shadow(0 3px 6px rgb(11 15 25 / 12%));
-}
-.sc-line {
-  fill: none;
-  stroke: #e6edf5;
-}
-.sc-ink {
-  fill: #0b0f19;
-}
-.sc-soft {
-  fill: #dfe6f0;
-}
-.sc-acc {
-  fill: #0a6aff;
-}
-.sc-mid {
-  opacity: 0.6;
-}
-.sc-low {
-  opacity: 0.3;
-}
-.sc-check {
-  fill: none;
-  stroke: #0a6aff;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.sc-onAcc {
-  stroke: #fff;
-}
-.sc-drop {
-  fill: rgb(10 106 255 / 10%);
-  stroke: #0a6aff;
-  stroke-width: 1.4;
-  stroke-dasharray: 4 3;
-}
-.sc-cursor {
-  fill: #0b0f19;
-  stroke: #fff;
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-}
-
-/* Etapy i kropkowany ślad w odstępach między nimi – w tle, pod tekstem i scenkami. */
-.jd-road ol {
+/* Stos kart. Karty mają równą wysokość, więc następna zawsze zakrywa
+   całą poprzednią – zostaje tylko jej brzeg. */
+.jd-stack {
+  --jd-stackTop: calc(var(--i4-header-h, 64px) + 12px);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.jd-road li {
-  display: grid;
-  gap: 14px;
-  margin-bottom: 96px;
+.jd-stack > li {
+  position: sticky;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-sizing: border-box;
+  min-height: calc((100vw - 2 * var(--i4-gutter)) * 0.64 + 126px);
+  margin-bottom: 16px;
+  padding: 24px 10px 10px;
+  border-radius: 22px;
+  background: #e9f1ff;
+  box-shadow: 0 -1px 0 #fff, 0 -10px 24px -14px rgb(16 52 120 / 35%);
 }
-.jd-road li:last-child {
+/* Najwęższe telefony: dłuższy tytuł albo opis łamie się o wiersz więcej. */
+@media (max-width: 374px) {
+  .jd-stack > li {
+    min-height: calc((100vw - 2 * var(--i4-gutter)) * 0.64 + 158px);
+  }
+}
+.jd-stack > li:last-child {
   margin-bottom: 0;
 }
-@media (min-width: 600px) {
-  .jd-road li {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 280px);
-    gap: 32px;
+.jd-stack .jd-mText {
+  padding-inline: 12px;
+}
+/* Zdjęcie bierze resztę karty, więc karty są równe także przy dłuższym tekście. */
+.jd-stackPhoto {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #cfdffa;
+  color: #33415c;
+}
+.jd-stackPhoto img {
+  object-fit: cover;
+  object-position: 50% 35%;
+}
+.jd-stackPhoto .jd-ph {
+  opacity: 1;
+}
+.jd-stack .jd-mTitle {
+  font-size: 24px;
+}
+.jd-stack .jd-num {
+  font-size: 15px;
+}
+/* Powyżej 600 px: tekst z lewej (numer u góry, tytuł i opis na dole), zdjęcie z prawej. Wysokość mieści się pod
+   nagłówkiem razem z brzegami poprzednich kart (5 × 8 px), także na telefonie w poziomie. */
+@media (min-width: 601px) {
+  .jd-stack > li {
+    flex-direction: row;
+    gap: 12px;
+    height: min(clamp(270px, 40vw, 360px), max(190px, 100svh - var(--jd-stackTop) - 56px));
+    min-height: 0;
+    margin-bottom: 20px;
+    padding: 12px;
+    border-radius: 26px;
   }
-  /* Co drugi etap ma obrazek z lewej, a tekst z prawej. */
-  .jd-road li:nth-child(even) {
-    grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  .jd-stack .jd-mText {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 20px 14px 16px;
   }
-  .jd-road li:nth-child(even) .jd-mScene {
-    order: -1;
+  .jd-stack .jd-mTitle {
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: clamp(26px, 3.6vw, 32px);
   }
-}
-.jd-roadSvg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: -1;
-  overflow: visible;
-  pointer-events: none;
-}
-.jd-roadSvg path {
-  fill: none;
-  stroke-linecap: round;
-}
-
-.jd-roadBase,
-.jd-roadFill {
-  stroke: #d3dce8;
-  stroke-width: 3;
-  stroke-dasharray: 0.1 9;
-}
-.jd-roadFill {
-  stroke: #6ea6ff;
+  .jd-stack .jd-mText p {
+    font-size: 17px;
+  }
+  .jd-stackPhoto {
+    border-radius: 16px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

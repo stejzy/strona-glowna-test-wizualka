@@ -1,0 +1,242 @@
+/*
+ * PROPOZYCJA 3 (2026-12-29) – tylko /propozycja-3: fala w Opiniach i Zespole.
+ * Reszta wyglądu z propozycja.css (.pr, .p1).
+ */
+
+/* ---------- Fala na tle arkusza, pod treścią ----------
+   Ten sam kadr wstęgi z hero co w stopce, ale wyrenderowany w 3840 px (RibbonWide.tsx, t = 14 s, 2× nadpróbkowanie) –
+   obraz stopki ma 1800 px i na dużym ekranie było widać piksele. */
+.p3 .pr-sheet {
+  position: relative;
+  isolation: isolate;
+}
+.p3-wave {
+  position: absolute;
+  z-index: -1;
+  aspect-ratio: 3840 / 2400;
+  background: url("/iteracja4/ribbon-wide-4k.webp") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+/* Opinie: tylko rozjaśnia błękit arkusza. Płynie z lewego dołu za kartami w prawy górny róg, więc omija tytuł
+   i zaproszenie pod kartami. */
+.p3-waveOp {
+  --p3-sway: 2.5%; /* mniejszy ruch: szersza fala ma mniej miejsca między opisem a zaproszeniem */
+  aspect-ratio: 3840 / 3100; /* wyższy kadr = szersza fala (2026-12-29) */
+  top: calc(75px - 29vw); /* górny brzeg fali tuż pod opisem, a dolny nad zaproszeniem – na każdej szerokości */
+  left: -8%;
+  width: 116%;
+  mix-blend-mode: screen;
+  opacity: 0.95;
+}
+/* Zespół: odbita, wychodzi spod wstępu z lewej i chowa się za zdjęciami. */
+.p3-waveOn {
+  top: 5%;
+  left: -8%;
+  width: 116%;
+  scale: -1 1;
+  filter: drop-shadow(0 0 60px rgb(10 106 255 / 45%));
+}
+/* Wąskie ekrany: większy kadr, żeby fala nie była cienką nitką. */
+@media (max-width: 900px) {
+  .p3-wave {
+    background-image: url("/iteracja4/ribbon-wide-2k.webp");
+  }
+  .p3-waveOp {
+    top: -10%;
+  }
+  .p3-waveOn {
+    top: auto;
+    bottom: -3%;
+    left: -60%;
+    width: 220%;
+  }
+}
+/* Telefon: karta zajmuje całą szerokość, więc fala płynie pod zaproszeniem, w pustym dole arkusza. */
+@media (max-width: 700px) {
+  .p3-waveOp {
+    top: auto;
+    bottom: -12%;
+    left: -6%;
+    width: 240%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .p3-wave {
+      animation: p3-drift linear both;
+      animation-duration: auto;
+      animation-timeline: --pr-sheet; /* oś czasu arkusza z propozycja.css */
+    }
+  }
+}
+@keyframes p3-drift {
+  from {
+    translate: -3% var(--p3-sway, 5%);
+  }
+  to {
+    translate: 3% calc(-1 * var(--p3-sway, 5%));
+  }
+}
+
+/* ---------- Zaproszenie pod Opiniami: przycisk pod pytaniem, na każdej szerokości ---------- */
+.p3 .pr-ask {
+  flex-direction: column;
+  gap: calc(24 * var(--i4-u));
+  text-align: center;
+}
+@media (max-width: 700px) {
+  .p3 .pr-ask {
+    gap: 18px;
+  }
+}
+
+/* ---------- Telefon i tablet: Usługi zaraz pod przyciskiem hero (2026-12-29) ---------- */
+@media (max-width: 900px) {
+  .p3 > .pr-sheet:first-child {
+    margin-top: 12px;
+  }
+}
+
+/* ---------- FAQ i Kontakt: ciemniejszy błękit, białe karty z cieniem (2026-12-29) ----------
+   Na #f4f8fe karta z odpowiedzią i formularz prawie znikały (kontrast 1,07 : 1). Stopka zaczyna się od tego samego
+   koloru, więc między Kontaktem a stopką nie widać łączenia. */
+.p3 .pr-talk {
+  --p3-talk: #eef4ff;
+  --i4-muted: #3c4557; /* szary tekst jak w stopce – na błękicie #4b5363 był za blady */
+  --p3-talk-line: #b9cbe8; /* linie z propozycja.css (#dbe5f3) zniknęłyby na tym tle */
+  --p3-card-shadow: 0 1px 2px rgb(16 52 120 / 8%), 0 18px 44px -12px rgb(16 52 120 / 22%);
+  background: var(--p3-talk);
+}
+.p3 .pr-talk :is(.fq-3aItem, .fq-3eRow, .fq-3eRow:not(:last-of-type) .fq-3aItem) {
+  border-color: var(--p3-talk-line);
+}
+.p3 .pr-talk .k4-v2InfoBlocks {
+  border-top-color: var(--p3-talk-line);
+}
+.p3 .pr-talk .k4-v2Right {
+  box-shadow: var(--p3-card-shadow);
+}
+.p3 .pr-talk .fq-stage {
+  overflow: visible; /* inaczej ucina cień karty */
+}
+@media (min-width: 961px) {
+  .p3 .pr-talk .fq-3aStage {
+    box-shadow: var(--p3-card-shadow);
+  }
+}
+.p3 .pr-talk .ft2-card > .ft2-in {
+  background: linear-gradient(var(--p3-talk), #dfebfd);
+}
+/* Podkreślenia e-maila i telefonu mocniejsze – na nowym tle zanikały. */
+@media (min-width: 601px) {
+  .p3 .pr-talk .k4-v2Link:not(:hover) {
+    border-bottom-color: #8fa8d0;
+  }
+}
+
+/* ---------- Kolorowe sekcje stoją w miejscu, od razu na 100% szerokości (2026-12-29) ----------
+   Bez wsuwania od dołu (pr-sheet), białych pasków po bokach i zaokrąglonych rogów (pr-open, pr-tuck z propozycja.css) –
+   przy przewijaniu zostawało nad nimi dużo pustej bieli. --pr-lift: 0 wyrównuje też kotwice z menu.
+   Oś czasu --pr-sheet zostaje, bo napędza falę. */
+.p3 .pr-sheet {
+  --pr-lift: 0px;
+  animation: none;
+}
+
+/* ---------- Zespół na telefonie: luźniejsze podpisy (2026-12-29) ----------
+   Szersze kafelki (mniejszy odstęp między nimi), a w podpisie więcej miejsca dookoła tekstu. Każdy rząd ma wysokość
+   swojej treści, więc pod krótką rolą nie zostaje pusty pas. */
+@media (max-width: 560px) {
+  .p3 .on-tgGrid {
+    grid-template-rows: none;
+    gap: 12px;
+  }
+  .p3 .on-tgCaption {
+    padding: 14px 12px 18px;
+  }
+  .p3 .on-tgName {
+    font-size: clamp(13px, 4vw, 17px); /* najdłuższe nazwisko w jednej linii od 320 px */
+  }
+  .p3 .on-tgRole {
+    margin-top: 5px;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+}
+
+/* ---------- Kontakt na telefonie: jedna lista zamiast dwóch kafelków i osobnych godzin (2026-12-29) ----------
+   Trzy takie same wiersze (telefon, e-mail, godziny): ikona, mały podpis i duża, czytelna treść. Cały wiersz
+   telefonu i e-maila jest linkiem. */
+@media (max-width: 600px) {
+  .p3 .k4-v2 .k4-v2InfoBlocks {
+    gap: 0;
+    padding-top: 0;
+  }
+  .p3 .k4-v2 .k4-v2Links {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  /* Nagłówek „Bezpośredni kontakt” tylko dla czytników – wiersze mówią same za siebie. */
+  .p3 .k4-v2Block:first-child > .k4-v2BlockHead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .p3 .k4-v2 .k4-v2Link,
+  .p3 .k4-v2Block:last-child {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    align-content: center;
+    gap: 2px 16px;
+    min-height: 76px;
+    padding: 12px 0;
+    border-radius: 0;
+    background: none;
+  }
+  .p3 .k4-v2 .k4-v2Link {
+    border-bottom: 1px solid var(--p3-talk-line);
+  }
+  .p3 .k4-v2 .k4-v2Link:active {
+    background: none;
+    color: var(--i4-acc);
+  }
+  .p3 .k4-directIcon,
+  .p3 .k4-v2Block:last-child::before {
+    grid-row: 1 / span 2;
+    align-self: center;
+    width: 22px;
+    height: 22px;
+    color: var(--i4-acc);
+  }
+  .p3 .k4-v2Block:last-child::before {
+    content: "";
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .p3 .k4-directLabel,
+  .p3 .k4-v2Block:last-child > .k4-v2BlockHead {
+    grid-column: 2;
+    margin: 0;
+    color: var(--i4-muted);
+    font-family: var(--i4-font-body), system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+  .p3 .k4-directValue {
+    grid-column: 2;
+    color: inherit;
+    font-family: var(--i4-font-head), system-ui, sans-serif;
+    font-size: 19px;
+    letter-spacing: -0.02em;
+  }
+  .p3 .k4-v2Meta {
+    grid-column: 2;
+    font-size: 19px; /* jak numer i e-mail */
+    line-height: 1.35;
+  }
+}
