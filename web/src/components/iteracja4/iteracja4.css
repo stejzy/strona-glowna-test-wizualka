@@ -172,18 +172,21 @@
 .i4-header:is([data-state="shown"], [data-state="hidden"], [data-state="docked"]) {
   transition: translate var(--i4-t-base) var(--i4-ease-out);
 }
-/* Tło nad treścią – osobna warstwa, nie na samym nagłówku (backdrop-filter na nim zmieniłby układ odniesienia). */
+/* Tło nad treścią („Szkło”, kolory --h-* zależnie od sekcji: naglowek.css) – osobna warstwa, nie na samym nagłówku (backdrop-filter na nim zmieniłby układ odniesienia). */
 .i4-header::before {
   content: "";
   position: absolute;
   inset: 0 0 var(--i4-header-lift);
   z-index: -1;
-  border-bottom: 1px solid var(--i4-line);
-  background: rgb(255 255 255 / 92%);
-  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--h-line);
+  background-color: color-mix(in srgb, var(--h-bg) var(--h-tint), transparent);
+  backdrop-filter: blur(22px) saturate(1.7);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--i4-t-base) var(--i4-ease-out);
+  transition:
+    opacity var(--i4-t-base) var(--i4-ease-out),
+    background-color 0.35s var(--i4-ease-out),
+    border-color 0.35s var(--i4-ease-out);
 }
 .i4-header:not([data-state="top"], [data-state="docked"])::before {
   opacity: 1;

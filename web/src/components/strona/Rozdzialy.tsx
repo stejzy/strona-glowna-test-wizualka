@@ -17,6 +17,8 @@ import "@/components/realizacje/realizacje.css";
 import { UslugiSection } from "@/components/uslugi/Uslugi";
 import "@/components/uslugi/uslugi.css";
 import "./strona.css"; // na końcu: nakładka na style sekcji
+import "./granat.css"; // granatowe karty: odpowiedź w FAQ i formularz w Kontakcie
+import "./nasuwanie.css"; // przejścia między rozdziałami, tylko na „/”
 
 /*
  * Rozdziały strony (2026-12-29): sekcja razem ze swoim tłem. Używa ich „/” (page.tsx) i podglądy sekcji (/uslugi, /opinie…),
@@ -38,7 +40,11 @@ export function RozdzialUslugi() {
 }
 
 export function RozdzialRealizacje() {
-  return <RealizacjeSection />;
+  return (
+    <div className="home-light">
+      <RealizacjeSection />
+    </div>
+  );
 }
 
 /** Opinie i zaproszenie do rozmowy zaraz po nich. */
@@ -56,7 +62,11 @@ export function RozdzialOpinie() {
 }
 
 export function RozdzialProces() {
-  return <JakDzialamy />;
+  return (
+    <div className="home-light">
+      <JakDzialamy />
+    </div>
+  );
 }
 
 export function RozdzialOnas() {

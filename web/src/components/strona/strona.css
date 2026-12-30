@@ -52,7 +52,7 @@
   --i4-focus-ring: 2px solid #fff;
 }
 :is(.home-dark, .home-blue) {
-  padding-bottom: var(--i4-section-space);
+  padding-bottom: calc(var(--i4-section-space) + var(--home-waveEnd, 0px));
   background: var(--i4-bg);
   color: var(--i4-ink);
 }
@@ -306,7 +306,7 @@
   border-color: #dbe5f3;
 }
 @media (min-width: 961px) {
-  /* Te same dwie kolumny co w Kontakcie – biała karta z odpowiedzią stoi równo nad kartą z formularzem. */
+  /* Te same dwie kolumny co w Kontakcie – karta z odpowiedzią stoi równo nad kartą z formularzem. */
   .home .fq-3aGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
@@ -320,7 +320,6 @@
     padding: calc(36 * var(--i4-u)) calc(40 * var(--i4-u)) calc(24 * var(--i4-u));
     border-left: 0;
     border-radius: var(--home-r-card);
-    background: #fff;
   }
   .home .fq-3StageQ {
     color: var(--i4-muted);
@@ -340,7 +339,7 @@
   }
 }
 
-/* ---------- Kontakt: duże hasło z lewej jak w hero, z prawej biała karta z formularzem ---------- */
+/* ---------- Kontakt: duże hasło z lewej jak w hero, z prawej karta z formularzem (kolor: granat.css) ---------- */
 .home .k4-stage {
   padding-top: var(--i4-section-space);
 }
@@ -372,7 +371,6 @@
 .home .k4-v2Right {
   padding: clamp(24px, 3vw, 48 * var(--i4-u)) clamp(20px, 3vw, 48 * var(--i4-u));
   border-radius: var(--home-r-card);
-  background: #fff;
 }
 .home .k4-v2Form {
   max-width: none;
@@ -463,7 +461,7 @@
   /* Kontakt: linie pól rysują się po kolei i prowadzą wzrok do pierwszego pola. */
   .home .k4-stage .k4-v2Form .k4-lineInput:not(:hover, :focus) {
     border-bottom-color: transparent;
-    background: linear-gradient(#5c6678, #5c6678) 0 100% / 100% 1.5px no-repeat border-box;
+    background: linear-gradient(var(--k4-line, #5c6678), var(--k4-line, #5c6678)) 0 100% / 100% 1.5px no-repeat border-box;
   }
   html[data-head-anim] .home .k4-lineInput {
     animation: home-draw 0.9s var(--i4-ease-move) backwards paused;
@@ -598,9 +596,12 @@
 }
 /* Telefon: karta zajmuje całą szerokość, więc fala płynie pod zaproszeniem, w pustym dole arkusza. */
 @media (max-width: 700px) {
+  .home-blue {
+    --home-waveEnd: 38px; /* dodatkowe miejsce na dole, żeby następna sekcja ucinała mniej fali (2026-12-30) */
+  }
   .home-waveOp {
     top: auto;
-    bottom: -12%;
+    bottom: calc(var(--home-waveEnd) - 12%);
     left: -6%;
     width: 240%;
   }
@@ -642,14 +643,12 @@
   }
 }
 
-/* ---------- FAQ i Kontakt: ciemniejszy błękit, białe karty z cieniem (2026-12-29) ----------
-   Na #f4f8fe karta z odpowiedzią i formularz prawie znikały (kontrast 1,07 : 1). Stopka zaczyna się od tego samego
-   koloru, więc między Kontaktem a stopką nie widać łączenia. */
+/* ---------- FAQ i Kontakt: jasny błękit, na nim granatowe karty (granat.css, 2026-12-30) ----------
+   Stopka zaczyna się od tego samego koloru, więc między Kontaktem a stopką nie widać łączenia. */
 .home .home-talk {
-  --home-talk: #eef4ff;
+  --home-talk: #f6f9ff; /* jaśniejsze od 2026-12-30, było #eef4ff */
   --i4-muted: #3c4557; /* szary tekst jak w stopce – na błękicie #4b5363 był za blady */
-  --home-talk-line: #b9cbe8; /* jaśniejsze linie (#dbe5f3) zniknęłyby na tym tle */
-  --home-card-shadow: 0 1px 2px rgb(16 52 120 / 8%), 0 18px 44px -12px rgb(16 52 120 / 22%);
+  --home-talk-line: #c6d5ed; /* jaśniejsze linie (#dbe5f3) zniknęłyby na tym tle */
   background: var(--home-talk);
 }
 .home .home-talk :is(.fq-3aItem, .fq-3eRow, .fq-3eRow:not(:last-of-type) .fq-3aItem) {
@@ -658,16 +657,8 @@
 .home .home-talk .k4-v2InfoBlocks {
   border-top-color: var(--home-talk-line);
 }
-.home .home-talk .k4-v2Right {
-  box-shadow: var(--home-card-shadow);
-}
 .home .home-talk .fq-stage {
   overflow: visible; /* inaczej ucina cień karty */
-}
-@media (min-width: 961px) {
-  .home .home-talk .fq-3aStage {
-    box-shadow: var(--home-card-shadow);
-  }
 }
 .home .home-talk .ft2-card > .ft2-in {
   background: linear-gradient(var(--home-talk), #dfebfd);

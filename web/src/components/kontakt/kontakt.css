@@ -107,14 +107,16 @@
 }
 /* Przycisk główny z systemu (CtaSubmit) – odstęp daje formularz, nie domyślny margines przycisku z hero. */
 .k4-submitRow .i4-cta {
-  margin-top: 0;
+  margin: 0 0 0 auto;
 }
 
 .k4-rodo {
-  margin: -10px 0 0;
+  flex: 1 1 190px;
+  margin: 0;
+  max-width: 340px;
   font-size: 13px;
-  line-height: 1.55;
-  max-width: 560px;
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 .k4-rodoLight {
   color: #556074;
@@ -418,7 +420,7 @@
 
 /* Pola formularza: sama linia pod spodem, o kontraście ok. 5,8:1. */
 .k4-stage .k4-v2Form .k4-lineInput {
-  border-bottom-color: #5c6678;
+  border-bottom-color: var(--k4-line, #5c6678);
 }
 @media (hover: hover) and (pointer: fine) {
   .k4-stage .k4-v2Form .k4-lineInput:hover {
@@ -426,8 +428,8 @@
   }
 }
 .k4-stage .k4-v2Form .k4-lineInput:focus {
-  border-bottom-color: var(--i4-acc);
-  box-shadow: 0 1px 0 var(--i4-acc);
+  border-bottom-color: var(--k4-focus, var(--i4-acc));
+  box-shadow: 0 1px 0 var(--k4-focus, var(--i4-acc));
 }
 
 /* E-mail i telefon: na szerokim ekranie zwykłe linki, na telefonie dwa przyciski. */

@@ -7,6 +7,8 @@ import { CtaButton } from "./CtaButton";
 import { AgencyWordmark, MARK_PATH } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
 import { useHeaderScroll } from "./useHeaderScroll";
+import { useHeaderTone } from "./useHeaderTone";
+import "./naglowek.css";
 
 /** Do tej szerokości zamiast linków jest przycisk Menu (ta sama granica w iteracja4.css i mobile-menu.css). */
 const MOBILE = "(max-width: 900px)";
@@ -26,6 +28,7 @@ export function Header() {
   const menu = useRef<HTMLButtonElement>(null);
   const [active, setActive] = useActiveNav();
   const [state, reveal] = useHeaderScroll(slot, header, open);
+  useHeaderTone(header);
 
   /** Zamknięcie bez wyboru (krzyżyk, Escape, dotknięcie obok) – fokus wraca na przycisk Menu. */
   const returnFocus = useRef(false);

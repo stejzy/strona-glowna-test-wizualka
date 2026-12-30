@@ -1,0 +1,73 @@
+/*
+ * Nagłówek w kolorze sekcji („Szkło”, wybrany 2026-12-30): nad treścią półprzezroczysty pasek zabarwiony kolorem sekcji,
+ * nad którą stoi, a logo, linki i przycisk dobierają się do niego. Sekcję podaje data-tone (useHeaderTone.ts), sam pasek
+ * (::before) jest w iteracja4.css. Na górze strony nagłówek jest bez tła. Przy otwartym menu mobilnym zawsze jasny,
+ * bo panel menu jest biały.
+ */
+.i4-root .i4-header {
+  --h-bg: #fff;
+  --h-tint: 60%; /* ile koloru sekcji w szkle – reszta to rozmyta treść pod spodem */
+  --h-ink: var(--i4-ink);
+  --h-line: rgb(11 15 25 / 9%);
+  --h-active: var(--i4-acc);
+
+  &:not([data-open="true"]) {
+    &[data-tone="dark"] {
+      --h-bg: #0b0f19;
+      --h-tint: 72%;
+      --h-ink: #f5f8fd;
+      --h-line: rgb(255 255 255 / 13%);
+      --h-active: #7db4ff;
+    }
+    &[data-tone="blue"] {
+      --h-bg: #0a6aff;
+      --h-tint: 86%; /* pod spodem są białe karty – mniej koloru i biały tekst ginie */
+      --h-ink: #fff;
+      --h-line: rgb(255 255 255 / 26%);
+      --h-active: #fff;
+      --i4-focus-ring: 2px solid #fff;
+    }
+    &[data-tone="talk"] {
+      --h-bg: #f6f9ff;
+      --h-line: #cbdaf2;
+    }
+    /* Przycisk „Skos”: na ciemnym biała część z napisem, na niebieskim czarny kafelek (jak w sekcjach, strona.css). */
+    &:is([data-tone="dark"], [data-tone="blue"]) .i4-ctaSkew {
+      & .i4-skewMain {
+        --i4-fill: #fff;
+        color: #0b0f19;
+      }
+      & .i4-skewTile {
+        --i4-fill: var(--i4-acc);
+        color: #fff;
+      }
+    }
+    &[data-tone="blue"] .i4-ctaSkew .i4-skewTile {
+      --i4-fill: #0b0f19;
+    }
+  }
+  & .i4-bar {
+    color: var(--h-ink);
+    transition: color 0.35s var(--i4-ease-out);
+  }
+  & .i4-nav a[aria-current]::after {
+    background: var(--h-active);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .i4-root .i4-header:not([data-open="true"]) {
+    &:is([data-tone="dark"], [data-tone="blue"]) .i4-ctaSkew:is(:hover, :focus-visible) {
+      & .i4-skewMain {
+        --i4-fill: var(--i4-acc);
+        color: #fff;
+      }
+      & .i4-skewTile {
+        --i4-fill: #fff;
+        color: #0b0f19;
+      }
+    }
+    &[data-tone="blue"] .i4-ctaSkew:is(:hover, :focus-visible) .i4-skewMain {
+      --i4-fill: #0b0f19;
+    }
+  }
+}

@@ -216,13 +216,13 @@ export function KontaktSection() {
                     </p>
                   )}
 
+                  {/* Tekst z lewej, przycisk z prawej; gdy brakuje miejsca (telefon) – tekst nad przyciskiem. */}
                   <div className="k4-submitRow">
+                    <p className="k4-rodo k4-rodoLight">
+                      Dane wykorzystamy wyłącznie do odpowiedzi na Twoje zapytanie. Bez spamu i&nbsp;bez zobowiązań.
+                    </p>
                     <CtaSubmit label="Wyślij wiadomość" />
                   </div>
-
-                  <p className="k4-rodo k4-rodoLight">
-                    Dane wykorzystamy wyłącznie do odpowiedzi na Twoje zapytanie. Bez spamu i&nbsp;bez zobowiązań.
-                  </p>
                 </form>
               )}
             </div>

@@ -1,0 +1,128 @@
+/*
+ * „Granat” (wybrany 2026-12-30): granatowa karta ze wstęgą z hero na dole. Wspólna dla karty z odpowiedzią w FAQ
+ * (od 961 px, niżej tej karty nie ma) i formularza w Kontakcie (każda szerokość).
+ */
+.home .home-talk :is(.fq-3e .fq-3aStage, .k4-v2Right) {
+  --i4-ink: #f5f8fd;
+  --i4-muted: #8fbcff; /* pytanie nad odpowiedzią */
+  --i4-focus-ring: 2px solid #7db4ff;
+  --granat-blue: #7db4ff; /* akcent na granacie: #0a6aff jest tu za ciemny na tekst */
+  position: relative;
+  top: 0;
+  isolation: isolate;
+  overflow: clip;
+  background: radial-gradient(120% 90% at 100% 100%, #0d2a6b, transparent 62%), #0b0f19;
+  color: var(--i4-ink);
+  box-shadow: 0 22px 50px -16px rgb(11 24 60 / 50%);
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    /* Rozmiar od --i4-u, nie od karty: grzbiet wstęgi kończy się zawsze pod najdłuższą odpowiedzią. */
+    right: calc(-188 * var(--i4-u));
+    bottom: calc(-192 * var(--i4-u));
+    width: calc(940 * var(--i4-u));
+    aspect-ratio: 3840 / 2400;
+    background: url("/iteracja4/ribbon-wide-2k.webp") center / 100% 100% no-repeat;
+    mask-image: linear-gradient(90deg, transparent 12%, #000 60%);
+    pointer-events: none;
+  }
+  /* Przygasza wstęgę pod tekstem na dole karty. */
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0;
+    height: calc(104 * var(--i4-u));
+    background: linear-gradient(transparent, rgb(8 14 32 / 78%) 55%);
+    pointer-events: none;
+  }
+}
+
+/* ---------- FAQ: stopka karty ---------- */
+.home .home-talk .fq-3e .fq-3aStage {
+  & .fq-3Foot {
+    margin-top: calc(56 * var(--i4-u));
+    border-color: rgb(255 255 255 / 20%);
+  }
+  & .i4-arrowNav {
+    --an-hover: var(--granat-blue);
+  }
+}
+
+/* ---------- Kontakt: formularz ---------- */
+/* .k4-stage w selektorze: bez niego wygrywa wspólna reguła karty (ma cztery klasy przez .fq-3e). */
+.home .home-talk .k4-stage .k4-v2Right {
+  --k4-line: #8596b8;
+  --k4-focus: var(--granat-blue);
+  color-scheme: dark; /* podpowiedzi przeglądarki (autouzupełnianie) i uchwyt pola wiadomości */
+
+  /* Wstęga niżej niż w FAQ: grzbiet pod linią pola „Wiadomość”… */
+  &::before {
+    bottom: calc(-214 * var(--i4-u));
+  }
+  & :is(.k4-label, .k4-pairHint, .k4-optLight) {
+    color: #b4c4e0;
+  }
+  & .k4-rodo {
+    color: #cfdbef;
+  }
+  & .k4-acc {
+    color: var(--granat-blue);
+  }
+  & .k4-lineInput::placeholder {
+    color: #8e9dba;
+  }
+  & .k4-error {
+    border-color: rgb(255 140 140 / 45%);
+    background: #35141d;
+    color: #ffc2c2;
+  }
+  /* Przycisk: czarna część zniknęłaby na granacie, więc jest biała z ciemnym napisem. */
+  & .i4-skewMain {
+    color: #0b0f19;
+    transition: color var(--i4-skew);
+  }
+  /* Podziękowanie po wysłaniu: bez karty w karcie. */
+  & .k4-sent {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  & .k4-sentDesc {
+    color: #cfdbef;
+  }
+  & .k4-sentReset {
+    border-color: rgb(255 255 255 / 40%);
+  }
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+  .home .home-talk .k4-stage .k4-v2Right::before {
+    bottom: calc(-232 * var(--i4-u));
+  }
+}
+/* …a tam, gdzie tekst stoi nad przyciskiem (nie mieszczą się obok siebie) – dopiero za przyciskiem. */
+@media (max-width: 600px), (min-width: 961px) and (max-width: 1270px) {
+  .home .home-talk .k4-stage .k4-v2Right::before {
+    bottom: calc(-252 * var(--i4-u));
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home .home-talk .fq-3e .fq-3aStage .fq-3eStageAsk:hover {
+    color: var(--granat-blue);
+  }
+  .home .home-talk .k4-stage .k4-v2Right {
+    & .i4-ctaSkew:is(:hover, :focus-visible) .i4-skewMain {
+      color: #fff;
+    }
+    & .i4-ctaSkew:is(:hover, :focus-visible) .i4-skewTile {
+      color: #0b0f19;
+    }
+    & .k4-sentReset:hover {
+      border-color: var(--granat-blue);
+    }
+  }
+}

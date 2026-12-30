@@ -35,7 +35,7 @@ export function SectionHeads() {
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          // W ekranie albo już nad nim (np. po odświeżeniu w połowie strony) – pokazujemy.
+          // W ekranie albo już nad nim (odświeżenie w połowie strony, skok na dół) – pokazujemy.
           if (entry.isIntersecting || entry.boundingClientRect.bottom < 0) {
             io.unobserve(entry.target);
             waiting.add(entry.target as HTMLElement);
@@ -43,7 +43,8 @@ export function SectionHeads() {
         }
         if (waiting.size && !frame) flush();
       },
-      { rootMargin: "0px 0px -12% 0px" },
+      // Wielki margines u góry: nagłówek przeskoczony jednym ruchem (End, szybkie przewinięcie) też liczy się jako widziany.
+      { rootMargin: "100000px 0px -12% 0px" },
     );
 
     const scan = () => {

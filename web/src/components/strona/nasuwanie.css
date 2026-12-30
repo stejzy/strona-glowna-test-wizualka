@@ -1,0 +1,115 @@
+/*
+ * Przejścia między rozdziałami na „/” (wybrane 2026-12-30): każdy rozdział ma zaokrągloną górę, a mocne kolory (granat,
+ * niebieski: Usługi, Opinie, O nas) nasuwają się na poprzedni rozdział, który prawie staje i ciemnieje. Jasne rozdziały
+ * przyjeżdżają zwyczajnie – nasuwa się więc co drugi.
+ *
+ * Zatrzymuje się rozdział PRZED nasuwanym: hero i białe (.home-light). Zostaje w układzie strony tam, gdzie był, tylko
+ * na czas wyjazdu z ekranu translate cofa większość ruchu. Ruch prowadzi samo przewijanie (animation-timeline), bez
+ * JavaScriptu; w przeglądarkach bez tej funkcji i przy ograniczonym ruchu strona przewija się zwyczajnie.
+ *
+ * Żeby następny rozdział nie wjeżdżał od razu po treści, biały rozdział ma na dole większy odstęp (--home-end). Bez
+ * zatrzymywania strony (przystanek z 2026-12-30 odrzucony) – przewijanie cały czas coś przesuwa.
+ *
+ * .i4-site ma tylko cała strona, więc podglądy sekcji są bez tych przejść.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .i4-site {
+      --home-pin: 0.86; /* 1 = poprzedni rozdział stoi zupełnie w miejscu */
+      --home-end: calc(1.6 * var(--i4-section-space)); /* odstęp pod treścią białego rozdziału */
+      --home-round: clamp(24px, 3vw, 44px);
+    }
+
+    /* Rozdziały stykają się ze sobą, odstępy są w środku – nigdzie nie prześwituje pusta biel. */
+    .i4-site .home > :is(.home-sheet, .home-light) {
+      position: relative;
+      isolation: isolate;
+      margin-top: 0;
+      overflow: clip;
+      border-radius: var(--home-round) var(--home-round) 0 0;
+      box-shadow: 0 -12px 50px rgb(6 10 20 / 22%);
+    }
+
+    /* Jasny rozdział po mocnym kolorze: lekko na niego zachodzi, więc pod jego rogami widać ten kolor. */
+    .i4-site .home > :is(.home-dark, .home-blue) {
+      padding-bottom: calc(var(--i4-section-space) + var(--home-waveEnd, 0px) + var(--home-round));
+
+      & + * {
+        margin-top: calc(-1 * var(--home-round));
+      }
+    }
+
+    /* Rozdziały, które się zatrzymują. */
+    .i4-site :is(.i4-hero, .home-light) {
+      view-timeline: --home-sheet;
+    }
+    .i4-site :is(.i4-hero, .home-light) {
+      animation: home-pin linear;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+    .i4-site .home > .home-light {
+      box-sizing: border-box;
+      min-height: 100svh; /* niższy niż ekran odsłaniałby nad sobą poprzedni */
+      padding-bottom: var(--home-end);
+      background: var(--i4-bg);
+    }
+    .i4-site :is(.i4-hero, .home-light)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background: #060a14;
+      opacity: 0;
+      pointer-events: none;
+      animation: home-dim linear;
+      animation-timeline: --home-sheet;
+      animation-range: exit 0% exit 100%;
+    }
+    /* Kotwice z menu kliknięte w trakcie przejścia: ten sam ruch w scroll-margin wyrównuje przesunięcie rozdziału. */
+    .i4-site .home-light > section {
+      scroll-margin-top: var(--home-pinned);
+      animation: home-pinAnchor linear;
+      animation-timeline: --home-sheet;
+      animation-range: exit 0% exit 100%;
+    }
+
+    /* „Jak działamy” jako stos kart (te same warunki co w jak-dzialamy.css): karty same się przyklejają, więc
+       zatrzymanie całego rozdziału by je rozjechało. Ostatnia karta odjeżdża zwyczajnie. */
+    @media (max-width: 900px), (max-height: 560px) {
+      .i4-site .home > .home-light:has(.jd) {
+        min-height: 0;
+        padding-bottom: var(--i4-section-space);
+        animation: none;
+
+        &::after {
+          display: none;
+        }
+        & > section {
+          scroll-margin-top: 0;
+          animation: none;
+        }
+      }
+    }
+  }
+}
+@property --home-pinned {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes home-pin {
+  to {
+    translate: 0 calc(var(--home-pin) * min(100%, 100dvh));
+  }
+}
+@keyframes home-pinAnchor {
+  to {
+    --home-pinned: calc(var(--home-pin) * 100dvh);
+  }
+}
+@keyframes home-dim {
+  to {
+    opacity: 0.5;
+  }
+}
