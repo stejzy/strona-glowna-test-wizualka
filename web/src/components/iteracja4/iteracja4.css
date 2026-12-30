@@ -138,7 +138,7 @@
   position: absolute;
   inset: 0 0 auto;
 }
-.i4-site > .i4-hero {
+.i4-site .i4-hero {
   padding-top: var(--i4-header-h);
 }
 .i4-header {

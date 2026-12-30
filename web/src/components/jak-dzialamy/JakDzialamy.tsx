@@ -28,7 +28,8 @@ const STEP_GAP = 280;
  * i klawiaturą) – bez sprawdzania szerokości w JS, więc nic nie przeskakuje przy ładowaniu.
  */
 export function JakDzialamy() {
-  const trackRef = useRef<HTMLElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
@@ -90,13 +91,15 @@ export function JakDzialamy() {
   /** Ile pikseli przewijania przypada na całą sekcję (run) i o ile później niż na górze sekcji ramka się przykleja
    *  (shift); null, gdy układ nie jest przyklejony (telefon). */
   const measure = useCallback(() => {
+    const section = sectionRef.current;
     const track = trackRef.current;
     const sticky = stickyRef.current;
-    if (!track || !sticky) return null;
+    if (!section || !track || !sticky) return null;
     const style = getComputedStyle(sticky);
     if (style.position !== "sticky") return null;
-    const rect = track.getBoundingClientRect();
-    const run = rect.height - window.innerHeight;
+    // Góra z sekcji, nie z .jd-track: ten na „/” bywa przyklejony, gdy nasuwa się następna sekcja.
+    const rect = section.getBoundingClientRect();
+    const run = track.offsetHeight - window.innerHeight;
     const shift = -(parseFloat(style.top) || 0);
     return run > 0 ? { rect, run, shift } : null;
   }, []);
@@ -215,61 +218,63 @@ export function JakDzialamy() {
 
   return (
     <section
-      ref={trackRef}
+      ref={sectionRef}
       className="jd"
       id="jak-dzialamy"
       aria-labelledby="jd-title"
       style={{ "--jd-n": STEPS.length } as CSSProperties}
     >
-      <div ref={stickyRef} className="jd-sticky">
-        <div className="jd-inner i4-container">
-          <header className="jd-head" data-head>
-            <h2 id="jd-title" className="jd-title">
-              Jak działamy
-            </h2>
-            <p className="jd-lead">
-              Sześć prostych kroków – od pierwszej wiadomości do działającej strony. I{" "}dalej.
-            </p>
-          </header>
+      <div ref={trackRef} className="jd-track">
+        <div ref={stickyRef} className="jd-sticky">
+          <div className="jd-inner i4-container">
+            <header className="jd-head" data-head>
+              <h2 id="jd-title" className="jd-title">
+                Jak działamy
+              </h2>
+              <p className="jd-lead">
+                Sześć prostych kroków – od pierwszej wiadomości do działającej strony. I{" "}dalej.
+              </p>
+            </header>
 
-          <div ref={bodyRef} className="jd-body">
-            <ol ref={listRef} className="jd-list">
-              {STEPS.map((step, i) => (
-                <li key={step.title} className="jd-item" data-active={i === active}>
-                  <h3 className="jd-h">
-                    <button
-                      type="button"
-                      className="jd-row jd-btn"
-                      aria-current={i === active ? "step" : undefined}
-                      onClick={event => goTo(i, event.timeStamp)}
-                    >
-                      <StepName step={step} index={i} />
-                    </button>
-                  </h3>
-                  <div className="jd-more">
-                    <div className="jd-moreIn">
-                      <p className="jd-text">{step.text}</p>
+            <div ref={bodyRef} className="jd-body">
+              <ol ref={listRef} className="jd-list">
+                {STEPS.map((step, i) => (
+                  <li key={step.title} className="jd-item" data-active={i === active}>
+                    <h3 className="jd-h">
+                      <button
+                        type="button"
+                        className="jd-row jd-btn"
+                        aria-current={i === active ? "step" : undefined}
+                        onClick={event => goTo(i, event.timeStamp)}
+                      >
+                        <StepName step={step} index={i} />
+                      </button>
+                    </h3>
+                    <div className="jd-more">
+                      <div className="jd-moreIn">
+                        <p className="jd-text">{step.text}</p>
+                      </div>
                     </div>
-                  </div>
-                </li>
-              ))}
-              {/* Dolna linia listy jako osobny wiersz – jedzie razem z wierszami (FLIP), zamiast przeskakiwać. */}
-              <li className="jd-end" aria-hidden="true" />
-            </ol>
+                  </li>
+                ))}
+                {/* Dolna linia listy jako osobny wiersz – jedzie razem z wierszami (FLIP), zamiast przeskakiwać. */}
+                <li className="jd-end" aria-hidden="true" />
+              </ol>
 
-            <div className="jd-frame" aria-hidden="true">
-              {STEPS.map((step, i) => (
-                <Slide
-                  key={step.title}
-                  step={step}
-                  pos={i < active ? "past" : i === active ? "now" : "next"}
-                  skip={skip !== null && i > skip[0] && i < skip[1]}
-                />
-              ))}
+              <div className="jd-frame" aria-hidden="true">
+                {STEPS.map((step, i) => (
+                  <Slide
+                    key={step.title}
+                    step={step}
+                    pos={i < active ? "past" : i === active ? "now" : "next"}
+                    skip={skip !== null && i > skip[0] && i < skip[1]}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
 
-          <Stack />
+            <Stack />
+          </div>
         </div>
       </div>
     </section>

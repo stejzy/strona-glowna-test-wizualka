@@ -52,6 +52,11 @@
 }
 
 /* ---------- Kontakt: formularz ---------- */
+/* Nad stopką: ma własne tło i ucinała cień karty równą linią. */
+.home .home-talk .k4-stage {
+  position: relative;
+  z-index: 1;
+}
 /* .k4-stage w selektorze: bez niego wygrywa wspólna reguła karty (ma cztery klasy przez .fq-3e). */
 .home .home-talk .k4-stage .k4-v2Right {
   --k4-line: #8596b8;

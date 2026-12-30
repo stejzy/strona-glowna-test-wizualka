@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/iteracja4/Header";
+import { PinHeights } from "@/components/strona/PinHeights";
 import "@/components/iteracja4/iteracja4.css";
 import "@/components/iteracja4/entrance.css";
 import "./mobile.css";
@@ -24,10 +25,14 @@ export default function SiteFrame({
     <div className="i4-root i4-site">
       {/* Nagłówek poza hero (od 2026-12-21): wraca nad kolejne sekcje, a .i4-hero ma własny kontekst warstw. */}
       <Header />
-      <div className="i4-hero">
-        {children}
+      {/* Pokój hero: hero stoi w nim przyklejone, gdy nasuwają się Usługi (strona/nasuwanie.css). */}
+      <div className="i4-heroRoom">
+        <div className="i4-hero">
+          {children}
+        </div>
       </div>
       {sections}
+      {sections && <PinHeights />}
     </div>
   );
 }

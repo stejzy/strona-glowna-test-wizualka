@@ -27,9 +27,11 @@ Jak to utrzymać:
   w `web/src/components/strona/granat.css` – zmiana tam zmienia obie. Tło rozdziału „rozmowa” (`--home-talk`) jest też
   w `iteracja4/naglowek.css`; zmieniaj je razem.
 - Przejścia między sekcjami (od 2026-12-30, tylko na `/`): mocne kolory – Usługi, Opinie, O nas – nasuwają się na
-  poprzednią sekcję, która prawie staje i ciemnieje; jasne sekcje przyjeżdżają zwyczajnie i mają większy odstęp na dole
+  poprzednią sekcję, która staje i ciemnieje; jasne sekcje przyjeżdżają zwyczajnie i mają większy odstęp na dole
   (`--home-end`), żeby następna nie wjeżdżała od razu. Bez zatrzymywania przewijania (odrzucone 2026-12-30). Wszystko
   w `web/src/components/strona/nasuwanie.css`. Nowy rozdział dostaje `home-dark` / `home-blue` albo `home-light`, na zmianę.
+  Poprzednią sekcję trzyma `position: sticky`, nie animacja od przewijania – z animacją treść skakała pod palcem
+  i kółkiem myszy; wysokości podaje `PinHeights.tsx`.
 - Od 2026-12-23 każda sekcja ma jedną, wybraną wersję – pozostałe warianty i ich przełączniki są usunięte (kopia sprzed
   usunięcia: ref git `refs/kopie/przed-usunieciem-wariantow`).
 - Nowe warianty do porównania: wybór zapisujemy w adresie (`?…=`) i w localStorage, wybrany pokazuje się także na `/`,

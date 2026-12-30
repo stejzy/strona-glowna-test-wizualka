@@ -1,11 +1,12 @@
 /*
  * Przejścia między rozdziałami na „/” (wybrane 2026-12-30): każdy rozdział ma zaokrągloną górę, a mocne kolory (granat,
- * niebieski: Usługi, Opinie, O nas) nasuwają się na poprzedni rozdział, który prawie staje i ciemnieje. Jasne rozdziały
+ * niebieski: Usługi, Opinie, O nas) nasuwają się na poprzedni rozdział, który staje i ciemnieje. Jasne rozdziały
  * przyjeżdżają zwyczajnie – nasuwa się więc co drugi.
  *
- * Zatrzymuje się rozdział PRZED nasuwanym: hero i białe (.home-light). Zostaje w układzie strony tam, gdzie był, tylko
- * na czas wyjazdu z ekranu translate cofa większość ruchu. Ruch prowadzi samo przewijanie (animation-timeline), bez
- * JavaScriptu; w przeglądarkach bez tej funkcji i przy ograniczonym ruchu strona przewija się zwyczajnie.
+ * Zatrzymuje się rozdział PRZED nasuwanym: hero i białe (.home-light). Robi to position: sticky: rozdział ma na dole
+ * dodatkowy ekran miejsca (--home-room), na który wjeżdża następny, a treść stoi w tym czasie przyklejona. Nie
+ * zastępować tego animacją od przewijania (tak było do 2026-12-30): cofała ruch strony chwilę po przewinięciu i treść
+ * skakała pod palcem i kółkiem myszy. Animacja prowadzi tylko ciemnienie, w nim opóźnienia nie widać.
  *
  * Żeby następny rozdział nie wjeżdżał od razu po treści, biały rozdział ma na dole większy odstęp (--home-end). Bez
  * zatrzymywania strony (przystanek z 2026-12-30 odrzucony) – przewijanie cały czas coś przesuwa.
@@ -15,7 +16,7 @@
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .i4-site {
-      --home-pin: 0.86; /* 1 = poprzedni rozdział stoi zupełnie w miejscu */
+      --home-room: 100svh; /* svh, nie dvh: pasek adresu na telefonie nie zmienia ruchu */
       --home-end: calc(1.6 * var(--i4-section-space)); /* odstęp pod treścią białego rozdziału */
       --home-round: clamp(24px, 3vw, 44px);
     }
@@ -39,21 +40,38 @@
       }
     }
 
-    /* Rozdziały, które się zatrzymują. */
-    .i4-site :is(.i4-hero, .home-light) {
-      view-timeline: --home-sheet;
-    }
-    .i4-site :is(.i4-hero, .home-light) {
-      animation: home-pin linear;
-      animation-timeline: view();
-      animation-range: exit 0% exit 100%;
-    }
+    /* Rozdziały, które się zatrzymują: dodatkowe miejsce na dole, na które nasuwa się następny. */
     .i4-site .home > .home-light {
       box-sizing: border-box;
-      min-height: 100svh; /* niższy niż ekran odsłaniałby nad sobą poprzedni */
+      min-height: calc(100svh + var(--home-room)); /* niższy niż ekran odsłaniałby nad sobą poprzedni */
       padding-bottom: var(--home-end);
       background: var(--i4-bg);
     }
+    .i4-site :is(.i4-heroRoom:has(+ .home), .home > .home-light) {
+      margin-bottom: calc(-1 * var(--home-room));
+      view-timeline: --home-sheet;
+    }
+    .i4-site :is(.i4-heroRoom:has(+ .home), .home-light > section)::after {
+      content: "";
+      display: block;
+      height: var(--home-room);
+    }
+
+    /* Przyklejona treść – nie cały <section>, żeby kotwice z menu trafiały dokładnie. Dół rozdziału (bez dodatkowego
+       miejsca) stoi równo z dołem ekranu. --pin-h mierzy PinHeights.tsx; przed pomiarem białe się nie przyklejają. */
+    .i4-site .i4-hero {
+      position: sticky;
+      top: min(0px, 100svh - var(--pin-h, 100svh));
+    }
+    .i4-site .home-light > section > :is(.rz-in, .jd-track) {
+      --home-before: 0px; /* odstęp sekcji nad przyklejaną treścią */
+      position: sticky;
+      top: calc(100svh + var(--home-room) + var(--home-before) - var(--pin-h, 9999vh));
+    }
+    .i4-site .home-light > section > .rz-in {
+      --home-before: var(--i4-section-space);
+    }
+
     .i4-site :is(.i4-hero, .home-light)::after {
       content: "";
       position: absolute;
@@ -64,14 +82,7 @@
       pointer-events: none;
       animation: home-dim linear;
       animation-timeline: --home-sheet;
-      animation-range: exit 0% exit 100%;
-    }
-    /* Kotwice z menu kliknięte w trakcie przejścia: ten sam ruch w scroll-margin wyrównuje przesunięcie rozdziału. */
-    .i4-site .home-light > section {
-      scroll-margin-top: var(--home-pinned);
-      animation: home-pinAnchor linear;
-      animation-timeline: --home-sheet;
-      animation-range: exit 0% exit 100%;
+      animation-range: exit calc(0% - var(--home-room)) exit 0%;
     }
 
     /* „Jak działamy” jako stos kart (te same warunki co w jak-dzialamy.css): karty same się przyklejają, więc
@@ -79,33 +90,18 @@
     @media (max-width: 900px), (max-height: 560px) {
       .i4-site .home > .home-light:has(.jd) {
         min-height: 0;
+        margin-bottom: 0;
         padding-bottom: var(--i4-section-space);
-        animation: none;
 
-        &::after {
+        &::after,
+        & > section::after {
           display: none;
         }
-        & > section {
-          scroll-margin-top: 0;
-          animation: none;
+        & .jd-track {
+          position: static;
         }
       }
     }
-  }
-}
-@property --home-pinned {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-@keyframes home-pin {
-  to {
-    translate: 0 calc(var(--home-pin) * min(100%, 100dvh));
-  }
-}
-@keyframes home-pinAnchor {
-  to {
-    --home-pinned: calc(var(--home-pin) * 100dvh);
   }
 }
 @keyframes home-dim {

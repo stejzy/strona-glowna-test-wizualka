@@ -2,7 +2,7 @@
  * Sekcja „Jak działamy” (iteracja 4, 2026-12-15). Klasy z przedrostkiem jd-; kolory, czcionki i jednostka --i4-u
  * z iteracja4.css (.i4-root). Onest – tytuły, Figtree – numery, opisy i etykiety.
  *
- * Przewijanie: sekcja ma wysokość ekranu + (liczba etapów − 1) × --jd-step, a jej wnętrze (.jd-sticky) stoi
+ * Przewijanie: .jd-track ma wysokość ekranu + (liczba etapów − 1) × --jd-step, a jej wnętrze (.jd-sticky) stoi
  * przyklejone do ekranu. JakDzialamy.tsx liczy, który etap wypada na obecny stopień przewinięcia.
  */
 .jd {
@@ -11,6 +11,9 @@
   --jd-line: var(--i4-line);
   --jd-dim: #697182; /* nieaktywne etapy: kontrast 4,9:1 na bieli (--i4-dim ma 2,6:1 – za blady dla tytułów) */
   position: relative;
+}
+/* Droga przewijania etapów. Osobno od .jd, bo na „/” całość stoi jeszcze, gdy nasuwa się O nas (strona/nasuwanie.css). */
+.jd-track {
   height: calc(100svh + (var(--jd-n) - 1) * var(--jd-step));
 }
 
@@ -297,7 +300,7 @@
   display: none;
 }
 @media (max-width: 900px), (max-height: 560px) {
-  .jd {
+  .jd-track {
     height: auto;
   }
   .jd-sticky {
